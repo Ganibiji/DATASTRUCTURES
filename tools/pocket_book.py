@@ -211,9 +211,16 @@ HL = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*"|\'(?:\\.|[
                 % "|".join(KEYWORDS), re.S)
 
 
-def highlight(code):
+JS_KEYWORDS = ("async await break case catch class const continue default delete do else export extends false "
+               "finally for from function get if import in instanceof let new null of return set static super switch "
+               "this throw true try typeof undefined var void while yield").split()
+JS_HL = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|`(?:\\.|[^`\\])*`)'
+                   r'|(?P<k>\b(?:%s)\b)|(?P<n>\b\d[\d_]*n?\b)' % "|".join(JS_KEYWORDS), re.S)
+
+
+def highlight(code, pattern=None):
     out, pos = [], 0
-    for m in HL.finditer(code):
+    for m in (pattern or HL).finditer(code):
         out.append(html.escape(code[pos:m.start()], quote=False))
         out.append('<i class="%s">%s</i>' % (m.lastgroup, html.escape(m.group(), quote=False)))
         pos = m.end()
@@ -221,9 +228,9 @@ def highlight(code):
     return "".join(out)
 
 
-def numbered(code):
+def numbered(code, pattern=None):
     """Highlighted code, one <span> per line so the viewer can number them."""
-    text = highlight(code.rstrip("\n"))
+    text = highlight(code.rstrip("\n"), pattern)
     text = re.sub(r'<i class="c">([^<]*)</i>',  # a block comment must not straddle two lines
                   lambda m: "\n".join('<i class="c">%s</i>' % l for l in m.group(1).split("\n")), text)
     return "\n".join("<span>%s</span>" % l for l in text.split("\n"))
@@ -328,13 +335,14 @@ def build():
                     '<div class="secret"><p class="hook">{bulb}<span>{hook}</span></p><p class="keyline"><code>{line}</code></p>{warn}'
                     '<p class="big"><span>Time <b>{time}</b></span><span>Space <b>{space}</b></span></p>'
                     '<div class="code"><button class="ib copy" type="button" title="Copy file" aria-label="Copy file">{copy}</button>'
-                    '{body}<template class="src">{full}</template><template class="q">{question}</template></div></div>'
+                    '{body}<template class="src">{full}</template><template class="q">{question}</template><template class="js">{js}</template></div></div>'
                     '<button class="reveal" type="button">Show answer</button></article>'.format(
                         id="p%d" % n, key=key, n=n, title=html.escape(topic["title"]), name=key.split("/")[1],
                         lc=links(key), eye=icon("eye"), mark=icon("mark"), check=icon("check"), bulb=icon("bulb"),
                         copy=icon("copy"), hook=html.escape(remember), line=html.escape(keyline), warn=warn,
                         time=html.escape(time), space=html.escape(space), body=body, full=numbered(full),
-                        question=question(key, statements[ex["file"]])))
+                        question=question(key, statements[ex["file"]]),
+                        js=numbered((ROOT / "code-js" / (key + ".js")).read_text(encoding="utf-8"), JS_HL)))
         if not cards:
             continue
         extra = ""

@@ -150,7 +150,7 @@ dialog::backdrop{background:rgba(5,12,30,.6)}
 .vtabs button{padding:6px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft);font-weight:700;font-size:14px}
 .vtabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
 .pane{flex:1;min-height:0;display:flex;flex-direction:column}
-.pane[hidden]{display:none}
+.pane[hidden],#vq[hidden]{display:none}
 #vcode{flex:1;min-height:0;margin:8px 10px 10px;font-size:14px;line-height:1.55}
 #vq{display:block;overflow:auto;padding:12px 18px 18px;font-size:15px;line-height:1.55}
 #vq .lc{margin:0 0 8px}
@@ -326,14 +326,15 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
   </div>
   <div class="vtabs" role="tablist">
     <button type="button" role="tab" id="tab-q" data-tab="q" aria-controls="vq">Question</button>
-    <button type="button" role="tab" id="tab-code" data-tab="code" aria-controls="vcodepane">Code</button>
+    <button type="button" role="tab" id="tab-java" data-tab="java" aria-controls="vcodepane">Java</button>
+    <button type="button" role="tab" id="tab-js" data-tab="js" aria-controls="vcodepane">JavaScript</button>
   </div>
   <div id="vq" class="pane" role="tabpanel" aria-labelledby="tab-q">
     <div id="vlinks"></div>
     <div id="vqbody"></div>
     <details class="hint"><summary>Show hint</summary><p class="hook" id="vhook"></p></details>
   </div>
-  <div id="vcodepane" class="pane" role="tabpanel" aria-labelledby="tab-code">
+  <div id="vcodepane" class="pane" role="tabpanel" aria-labelledby="tab-java">
     <pre class="ln" id="vcode"></pre>
   </div>
 </dialog>
@@ -426,7 +427,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     });
     c.querySelector(".view").addEventListener("click", function(){ tab("q"); show(c); });
     var expand = c.querySelector(".expand");
-    if (expand) expand.addEventListener("click", function(){ tab("code"); show(c); });
+    if (expand) expand.addEventListener("click", function(){ tab("java"); show(c); });
   });
 
   /* full code viewer */
@@ -440,7 +441,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     $("vlinks").textContent = "";
     if (links) $("vlinks").appendChild(links.cloneNode(true));
     vcode.textContent = "";
-    vcode.appendChild(card.querySelector("template.src").content.cloneNode(true));
+    fill(card);
     $("vqbody").textContent = "";
     $("vqbody").appendChild(card.querySelector("template.q").content.cloneNode(true));
     document.querySelector(".hint").open = false;
@@ -448,12 +449,23 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     if (!viewer.open) viewer.showModal();
     vcode.scrollTop = vcode.scrollLeft = $("vq").scrollTop = 0;
   }
+  var lang = "src", shown = null;
   var tabs = [].slice.call(document.querySelectorAll(".vtabs button"));
   function tab(name){
     tabs.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab === name); });
     $("vq").hidden = name !== "q";
-    $("vcodepane").hidden = name !== "code";
-    $("vsmall").hidden = $("vbig").hidden = $("vcopy").hidden = name !== "code";
+    $("vcodepane").hidden = name === "q";
+    $("vcodepane").setAttribute("aria-labelledby", "tab-" + (name === "js" ? "js" : "java"));
+    $("vsmall").hidden = $("vbig").hidden = $("vcopy").hidden = name === "q";
+    lang = name === "js" ? "js" : "src";
+    if (shown) fill(shown);
+  }
+  function fill(card){
+    shown = card;
+    vcode.textContent = "";
+    vcode.appendChild(card.querySelector("template." + lang).content.cloneNode(true));
+    vcode.scrollTop = vcode.scrollLeft = 0;
+    $("vcopy").textContent = "Copy";
   }
   tabs.forEach(function(b){ b.addEventListener("click", function(){ tab(b.dataset.tab); }); });
   function step(by){
