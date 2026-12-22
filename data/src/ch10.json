@@ -1,0 +1,339 @@
+[
+ {
+  "id": "t10-1",
+  "title": "LeetCode 232: queue using two stacks",
+  "source": "12-STACKS & QUEUES -INTERVIEWQUESTIONS.docx (Lecture 62)",
+  "simple": "A stack reverses order. Reversing twice gives the original order back, so two stacks can behave like a queue.",
+  "detailed": [
+   "Use `first` as the main stack and `second` as a helper.",
+   "**Insert efficient:** `add` just pushes into `first`; removal has to flip everything into `second`, take the top and flip back.",
+   "**Remove efficient:** `add` moves everything to `second`, pushes the new item into `first`, then moves it all back. The oldest item is always on top, so `remove` is one `pop`.",
+   "The code shown is the remove-efficient version. The added example also has the common amortized version that never moves items back."
+  ],
+  "why": "A favourite interview question about how data structures can imitate each other.",
+  "internals": "Course version: `add` `O(n)`, `remove` `O(1)`. Amortized version: each item moves at most once, so both are `O(1)` on average.",
+  "concepts": [
+   "Two stacks reverse twice",
+   "Choose which operation is cheap",
+   "Amortized analysis"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "sqq-001",
+    "Section 12 outline",
+    "Lectures 62 and 63."
+   ],
+   [
+    "sqq-002",
+    "LeetCode 232 statement",
+    "Implement `push`, `peek`, `pop`, `empty` using only two stacks."
+   ],
+   [
+    "sqq-003",
+    "Two empty stacks",
+    "`first` (main) and `second`, next to the queue `1 2 3 4 5`."
+   ],
+   [
+    "sqq-004",
+    "Moving items across",
+    "Popping `3, 2, 1` from `first` and pushing into `second` puts `1` on top. `add()` just inserts into `first`."
+   ],
+   [
+    "sqq-005",
+    "Remove efficient",
+    "Items sit in `second` while the new one goes to the bottom of `first`."
+   ],
+   [
+    "sqq-006",
+    "Oldest on top",
+    "`first` holds `1..5` with 1 on top: removal `O(1)`, insert `O(n)`."
+   ],
+   [
+    "sqq-007",
+    "Class setup",
+    "Two `Stack<Integer>` fields."
+   ],
+   [
+    "sqq-008",
+    "add and remove",
+    "Move, push, move back.",
+    {
+     "code": "public void add(int item) {\n    while (!first.isEmpty()) {\n        second.push(first.pop());\n    }\n    first.push(item);\n    while (!second.isEmpty()) {\n        first.push(second.pop());\n    }\n}\n\npublic int remove() throws Exception {\n    return first.pop();\n}"
+    }
+   ],
+   [
+    "sqq-009",
+    "peek and isEmpty",
+    "Both use `first` directly."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Both strategies",
+    "file": "t10-1/QueueUsingStacks.java",
+    "walk": [
+     [
+      "while (!second.isEmpty()) first.push(second.pop());",
+      "Restore, with the new item at the bottom."
+     ],
+     [
+      "if (out.isEmpty()) ...",
+      "Flip only when the output stack runs dry."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "In the amortized version, moving items while `out` is not empty: this breaks the order."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the amortized remove O(1)?",
+    "Each element is pushed and popped at most twice in total."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Implement a stack using two queues (LeetCode 225)."
+   ]
+  ],
+  "summary": [
+   "Flip once to get FIFO."
+  ],
+  "related": [
+   "t10-2"
+  ]
+ },
+ {
+  "id": "t10-2",
+  "title": "HackerRank: Game of Two Stacks",
+  "source": "12-STACKS & QUEUES -INTERVIEWQUESTIONS.docx (Lecture 62)",
+  "simple": "Take numbers from the top of either stack. Take as many as you can while the total stays within the limit.",
+  "detailed": [
+   "At each step there are two choices: take from `a` or take from `b`. The board draws this as a recursion tree of `(a, b, sum, count)`.",
+   "A branch stops when `sum > maxSum`; the answer is the largest count seen, minus the item that broke the limit.",
+   "Picking the smaller top each time (greedy) does **not** work, which is why both branches are explored.",
+   "The recursion is exponential. The added `fast` method solves it in `O(n + m)`."
+  ],
+  "why": "Practice in turning \"two choices at each step\" into recursion, then finding a faster way.",
+  "internals": "Recursion: `O(2^(n+m))` and it copies arrays. Two pointers: `O(n + m)`.",
+  "concepts": [
+   "Two choices per step",
+   "Recursion tree",
+   "Exceeding the limit ends a branch",
+   "Two pointer optimisation"
+  ],
+  "corrections": [
+   "In the second recursive call the course adds `a[0]`; it must add **`b[0]`**.",
+   "`if (a.length == 0 || b.length == 0) return count;` stops when **either** stack is empty, although the other can still be used. The final `- 1` is then also wrong. The program output shows both failures; the sample input happens to give the right answer."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "sqq-010",
+    "HackerRank statement",
+    "Remove from the top of `a` or `b`; the score is how many you removed without exceeding `maxSum`."
+   ],
+   [
+    "sqq-011",
+    "Sample",
+    "`a = 4 2 4 6 1`, `b = 2 1 8 5`, `maxSum = 10` gives 4."
+   ],
+   [
+    "sqq-012",
+    "Why greedy fails",
+    "Choosing the smaller top is compared with other choices; `4+2+2+1` gives 4 items."
+   ],
+   [
+    "sqq-013",
+    "Parameters",
+    "`(a, b, s, m)` becomes `(a.pop(), b, s + popped)`."
+   ],
+   [
+    "sqq-014",
+    "First two calls",
+    "From `(…, 0, 0)` to taking `4` or taking `2`."
+   ],
+   [
+    "sqq-015",
+    "Recursion tree",
+    "Each node lists what is left, the sum and the count."
+   ],
+   [
+    "sqq-016",
+    "Returning counts",
+    "Branches that pass 10 return 4."
+   ],
+   [
+    "sqq-017",
+    "Full tree",
+    "The `-1` note: subtract the item that pushed the sum over.",
+    {
+     "unclear": "Dense handwriting with overlapping marks."
+    }
+   ],
+   [
+    "sqq-018",
+    "Wrapper and base case",
+    "`twoStacks(x, a, b, 0, 0) - 1`."
+   ],
+   [
+    "sqq-019",
+    "Recursive case",
+    "Two calls with `copyOfRange`.",
+    {
+     "code": "private static int twoStacks(int x, int[] a, int[] b, int sum, int count) {\n    if (sum > x) {\n        return count;\n    }\n    if (a.length == 0 || b.length == 0) {\n        return count;\n    }\n    int ans1 = twoStacks(x, Arrays.copyOfRange(a, 1, a.length), b, sum + a[0], count + 1);\n    int ans2 = twoStacks(x, a, Arrays.copyOfRange(b, 1, b.length), sum + a[0], count + 1);\n    return Math.max(ans1, ans2);\n}"
+    }
+   ],
+   [
+    "sqq-020",
+    "main",
+    "Reads `t` games from the input."
+   ],
+   [
+    "sqq-021",
+    "Run",
+    "The sample prints 4."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Course code against correct versions",
+    "file": "t10-2/GameOfTwoStacks.java",
+    "walk": [
+     [
+      "sum + a[0]  (second call)",
+      "The bug: it should be `b[0]`."
+     ],
+     [
+      "if (i < a.length && ...)",
+      "Each stack is checked on its own."
+     ],
+     [
+      "while (sum > x && i > 0) sum -= a[--i];",
+      "Give back items of `a` to afford items of `b`."
+     ]
+    ],
+    "flow": "The sample hides the bugs; the other two inputs expose them.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `a[0]` in the branch that takes from `b`.",
+   "Stopping as soon as one stack is empty."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why does greedy fail?",
+    "A large item on top may hide many small ones underneath."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Run the course code by hand on `a=[5]`, `b=[1,1,1]`, `maxSum=3`."
+   ]
+  ],
+  "summary": [
+   "Explore both choices; better, use two pointers."
+  ],
+  "related": [
+   "t10-1",
+   "t10-3"
+  ]
+ },
+ {
+  "id": "t10-3",
+  "title": "LeetCode 84: largest rectangle in a histogram",
+  "source": "12-STACKS & QUEUES -INTERVIEWQUESTIONS.docx (Lecture 63)",
+  "simple": "Find the biggest rectangle that fits under the bars. For each bar, ask how far it can stretch left and right before hitting a shorter one.",
+  "detailed": [
+   "**Brute force (board):** track the best rectangle ending at each index.",
+   "**Stack method:** keep indexes of bars with increasing height. When a shorter bar arrives, pop the taller ones; each popped bar’s rectangle ends just before the new bar and starts just after the next index in the stack.",
+   "`width = i - stack.peek() - 1` (or `i` when the stack is empty). For example `2 × (5 - 1)`.",
+   "A final height of 0 flushes whatever is left."
+  ],
+  "why": "The classic example of a monotonic stack.",
+  "internals": "Brute force `O(n²)`; stack `O(n)` because each index is pushed and popped once.",
+  "concepts": [
+   "Monotonic stack",
+   "Width between smaller neighbours",
+   "Flush with a zero"
+  ],
+  "corrections": [],
+  "review": [
+   "No solution code for this problem was captured. The code here is an added example."
+  ],
+  "shots": [
+   [
+    "sqq-022",
+    "LeetCode 84 statement",
+    "`[2,1,5,6,2,3]` has largest area 10."
+   ],
+   [
+    "sqq-023",
+    "Brute force on the board",
+    "\"Max till each index\": the best area for every end position.",
+    {
+     "unclear": "Crowded handwriting; individual values are partly hidden."
+    }
+   ],
+   [
+    "sqq-024",
+    "Stack trace",
+    "The stack holds indexes `1, 4, 5` while `max` grows 2, 6, 10. Width shown as `2 * (5 - 1)`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Brute force and monotonic stack",
+    "file": "t10-3/LargestRectangle.java",
+    "walk": [
+     [
+      "while (... h[stack.peek()] > current)",
+      "A shorter bar closes all taller ones."
+     ],
+     [
+      "int width = stack.isEmpty() ? i : i - stack.peek() - 1;",
+      "Between the two nearest smaller bars."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Storing heights instead of indexes: the width can no longer be computed.",
+   "Forgetting to flush the stack at the end."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is it O(n)?",
+    "Each index enters and leaves the stack exactly once."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "LeetCode 85: maximal rectangle in a binary matrix."
+   ]
+  ],
+  "summary": [
+   "Pop when shorter; width comes from the neighbours."
+  ],
+  "related": [
+   "t10-2"
+  ]
+ }
+]

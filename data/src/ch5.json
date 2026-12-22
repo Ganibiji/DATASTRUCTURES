@@ -1,0 +1,735 @@
+[
+ {
+  "id": "t5-1",
+  "title": "Skipping characters and words in a string",
+  "source": "RECURSION2.docx (Lecture 42, Part 1)",
+  "simple": "Build a new string with unwanted characters or words removed: `baccad` without `a` is `bccd`, and `bacapplecdah` without `apple` is `baccdah`. Look at the start of the unprocessed string, decide to drop or keep it, then recurse on the rest.",
+  "detailed": [
+   "This is the first string question of Section 7 (*Recursion Subset, Subsequence, String Questions*). The slide gives `str = baccad` and `ans = bccd`, and lists **two ways to carry the answer**: (1) **pass the `ans` string in the argument**, (2) **create the `ans` variable inside the function**.",
+   "**Way 1 (answer in the arguments):** keep two strings, `processed` (the answer so far) and `unprocessed` (what is left). When `unprocessed` is empty, print `processed`. Otherwise look at its first character: if it is `a` recurse with the same `processed`; else recurse with `processed + ch`. Both calls shorten `unprocessed` by one character.",
+   "**Way 2 (answer in the function):** `skip2(unprocessed)` returns a String. Base case: empty string returns `\"\"`. If the first character is `a` return `skip2(rest)`, otherwise return `ch + skip2(rest)`. It is the same 'argument vs return value' choice you met in *Find all indices*.",
+   "**Slides after the question:** they trace `baccad` with a slash `/` splitting the processed part (left) from the unprocessed part (right): `/baccad` -> `b/accad` -> `b/ccad` -> `bc/cad` -> `bcc/ad` -> `bcc/d` -> `bccd/`, with arrows showing that each line is a function call and that the answer `bccd` is returned from the deepest call. The last three slides start the second way: each call has `ch = <first character> +` the answer from the call below it (an empty string when the first character is `a`).",
+   "**Status:** this topic is **in progress**. `RECURSION2.docx` has 12 images at the last scan and **no lecture code is captured yet**, so the Java here is an added example matching the two ways on the slides.",
+   "**Lecture 42 code, way 1** (`skip(p, up)`, called as `skip(\"\", \"baccdah\")`): base case `up.isEmpty()` prints `p`; `ch = up.charAt(0)`; if `ch == 'a'` recurse with `p` unchanged, else with `p + ch`. Both calls pass `up.substring(1)`.",
+   "**Way 2** (`String skip(String up)`): the return type is underlined in red in the video because the function now *returns* the answer. Base case returns `\"\"`; for `a` return `skip(up.substring(1))`; otherwise return `ch + skip(up.substring(1))`.",
+   "**Skipping a word.** The hand-drawn trace for `bcdapplefg` shows `ans = b +` and the call for `cdapplefg`, then `ans = d + ...` handing the rest down. The instructor circles `apple` and writes `up.substring(5)`: when the string *starts with* the word, skip all 5 letters in one call. The code uses `up.startsWith(\"apple\")` and `up.charAt(0) + skipApple(up.substring(1))` for the else branch (one screenshot still shows `ch + ...`, which is the version before `ch` was replaced).",
+   "**Skip `app` but not `apple`:** `if (up.startsWith(\"app\") && !up.startsWith(\"apple\"))` skip 3 characters, else keep the first one. This is the 'Skip app not apple' item listed in the lecture."
+  ],
+  "why": "String problems with recursion (skip a character, subsets, permutations) all build on this: look at one character, make a choice, recurse on the rest. The two ways of carrying the answer are the same trade-off as in the array questions.",
+  "internals": "`substring(1)` creates a new String each time (O(n) copy), so this version is O(n^2) in the worst case; passing an index instead of a substring avoids copies. Depth is the string length. Strings are immutable, so `processed + ch` also creates a new String per call.",
+  "concepts": [
+   "processed / unprocessed split",
+   "Answer as argument vs returned value",
+   "String immutability",
+   "Character-by-character choice"
+  ],
+  "review": [
+   "In rec3-019 the else branch reads `ch + skipApple(...)` but `ch` is not declared in that frame (the next screenshot, rec3-020, uses `up.charAt(0)`). The portal uses the corrected form.",
+   "RECURSION2.docx is still growing (52 images at last scan). Lecture 44 (Part 3) has not appeared in it yet."
+  ],
+  "shots": [
+   [
+    "rec3-001",
+    "Section 7 header",
+    "Sidebar: Section 7 Recursion Subset, Subsequence, String Questions, 4 lectures, 1hr 47min, 0/4. Lecture 42 (Part 1, 25 min), 43 (Part 2, 28 min), 44 (Part 3, 30 min), 45 Recursion - Permutations (24 min).",
+    {}
+   ],
+   [
+    "rec3-002",
+    "Lecture 42 header",
+    "Sidebar crop: 42. Recursion Subset, Subsequence, String Questions Part 1 (25 min).",
+    {}
+   ],
+   [
+    "rec3-003",
+    "Q: skip a character",
+    "'Q:' `str = baccad`, `ans = bccd`. (1) Pass the ans string in argument -> can be passed to future calls. (2) Create the ans variable in function body -> new (the rest of the line is cut off; presumably 'new for every call').",
+    {
+     "unclear": "The end of option 2 is cut off at the right edge ('new' is underlined, the following words are not visible)."
+    }
+   ],
+   [
+    "rec3-004",
+    "The input string",
+    "Only the string `/ b a c c a d` is shown with a slash drawn before the first character: the slash divides processed (left) from unprocessed (right) characters. It is the start state: nothing processed yet.",
+    {}
+   ],
+   [
+    "rec3-005",
+    "First character: b",
+    "`/ (b) a c c a d` with b circled in red and a bracket under the unprocessed `accad`; the arrow leads to `b / a c c a d`: b was kept, so the slash moved after it and the processed part is `b`.",
+    {}
+   ],
+   [
+    "rec3-006",
+    "Next characters: a is skipped",
+    "`b / (a) c c a d` (a circled as the current character) -> `b / (c) c a d`: the `a` was skipped, so the processed part is still `b`; then `bc / c a d` below.",
+    {
+     "unclear": "The image is made of two crops joined by a dark bar; the join sits between `b / (c) c a d` and `bc / c a d`."
+    }
+   ],
+   [
+    "rec3-007",
+    "Continuing to the end",
+    "`bc / (c) a d` -> `bcc / (a) d` -> `bcc / (d)` -> `bccd /`: the unprocessed part is empty and the processed part is the answer `bccd`.",
+    {}
+   ],
+   [
+    "rec3-008",
+    "Each line is a function call",
+    "The same trace with curved arrows from a circled `main` down to each call (`/baccad`, `b / accad`, `b / cad`, `bc / ad`): every line is one function call that waits for the next.",
+    {
+     "unclear": "Cropped at the top and bottom; a thumbnail of the video player (bottom right) overlaps the image."
+    }
+   ],
+   [
+    "rec3-009",
+    "The answer returns up",
+    "`bcc / (d)` = `bccd` and `bccd /` with a double circle and a curved arrow pointing back up: the final answer is returned from the deepest call to its callers.",
+    {
+     "unclear": "A video-player edge at the lower right overlaps the image."
+    }
+   ],
+   [
+    "rec3-010",
+    "Way 2: each call builds its own answer",
+    "`( b a c c a d )` with `[ ch = b + ]` inside and an arrow to `( a c c a d )`: the call for `baccad` takes the first character `b` and adds the result of the smaller call `accad` to it.",
+    {}
+   ],
+   [
+    "rec3-011",
+    "Way 2: skipping the a",
+    "`( a c c a d )` with `[ ch = \"\" + ]` and an arrow to `( c c a d )`: since the first character is `a` it contributes nothing (an empty string); only the answer from the rest `ccad` counts.",
+    {
+     "unclear": "The quotes in `ch = \"\"` are small and hard to read; the meaning follows from the previous slide and the answer bccd."
+    }
+   ],
+   [
+    "rec3-012",
+    "Way 2: c is kept",
+    "`[ ch = \"\" + ]` above `( c c a d )` with `[ ch = c + ]` and an arrow continuing downward: `c` is added in front of the answer from the call below.",
+    {
+     "unclear": "The bottom of the image is cropped at the arrow."
+    }
+   ],
+   [
+    "rec3-013",
+    "Way 1 code: skip(p, up)",
+    "`main` calls `skip(p: \"\", up: \"baccdah\")`. `skip(String p, String up)`: if `up.isEmpty()` print `p` and return; `char ch = up.charAt(0)`; if `ch == 'a'` -> `skip(p, up.substring(1))` else `skip(p + ch, up.substring(1))`.",
+    {}
+   ],
+   [
+    "rec3-014",
+    "Way 2 code: returning a String",
+    "`static String skip(String up)`; the word `String` is underlined in red. Empty returns `\"\"`, `'a'` returns `skip(up.substring(1))`, else `return ch + skip(up.substring(1))`. The `ch +` part is highlighted while the instructor explains it.",
+    {}
+   ],
+   [
+    "rec3-015",
+    "Hand trace: bcdapplefg",
+    "Handwritten `Q:` with the string `bcdapplefg` and empty square brackets where the answer will be built.",
+    {}
+   ],
+   [
+    "rec3-016",
+    "Trace: ans = b + ...",
+    "`bdapplefg` with `ans = b +`, an arrow down to `dapplefg` with `ans = d + ...`. Each call keeps one character and passes the rest down.",
+    {
+     "unclear": "The first line is written `b d apple f g`; the `c` of the original string is not in this frame."
+    }
+   ],
+   [
+    "rec3-017",
+    "Trace: up.substring(5)",
+    "Same trace at 24:50 of the video. The word `apple` is circled in red, an arrow carries the remaining `fg` to the next call, and the instructor writes `up.substring(5)` on the right. The video-player overlay covers the bottom of the drawing.",
+    {
+     "unclear": "Part of the lower brackets is hidden by the DSA IN JAVA overlay."
+    }
+   ],
+   [
+    "rec3-018",
+    "main for skipApple",
+    "`main` prints `skipApple(\"bacapplecdah\")`. This is a new function that returns a String.",
+    {}
+   ],
+   [
+    "rec3-019",
+    "skipApple, work in progress",
+    "`skipApple(String up)`: empty returns `\"\"`; `if (up.startsWith(\"apple\"))` returns `skipApple(up.substring(1))`; else returns `ch + skipApple(up.substring(1))`. An IDE hint box covers the bottom.",
+    {}
+   ],
+   [
+    "rec3-020",
+    "skipApple, final",
+    "`if (up.startsWith(\"apple\")) return skipApple(up.substring(5));` else `return up.charAt(0) + skipApple(up.substring(1));`. A recursive-call marker appears in the gutter beside both returns.",
+    {}
+   ],
+   [
+    "rec3-021",
+    "skipAppNotApple",
+    "`static String skipAppNotApple(String up)`: empty returns `\"\"`; `if (up.startsWith(\"app\") && !up.startsWith(\"apple\"))` returns `skipAppNotApple(up.substring(3))`; else `return up.charAt(0) + skipAppNotApple(up.substring(1))`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Skip every 'a': answer as argument and answer as return value",
+    "file": "t5-1/SkipChar.java",
+    "walk": [
+     [
+      "skip(String processed, String unprocessed)",
+      "Way 1: the answer so far travels as an argument."
+     ],
+     [
+      "if (unprocessed.isEmpty())",
+      "Base condition: print the finished answer."
+     ],
+     [
+      "ch == 'a' -> skip(processed, unprocessed.substring(1))",
+      "Drop the character: the answer does not change."
+     ],
+     [
+      "skip(processed + ch, ...)",
+      "Keep the character by appending it to the answer."
+     ],
+     [
+      "return ch + skip2(unprocessed.substring(1));",
+      "Way 2: this call's character plus the answer from the smaller problem."
+     ]
+    ],
+    "flow": "For baccad: b kept, a dropped, c, c kept, a dropped, d kept -> bccd, via both ways.",
+    "edge": [
+     "`aaa` gives an empty string.",
+     "Empty input returns an empty string.",
+     "Very long strings: recursion depth equals the string length (use a loop or StringBuilder)."
+    ]
+   },
+   {
+    "title": "Skip a whole word: skipApple and skipAppNotApple",
+    "file": "t5-1/SkipApple.java",
+    "walk": [
+     [
+      "up.startsWith(\"apple\")",
+      "Checks several characters at the start, not just the first."
+     ],
+     [
+      "skipApple(up.substring(5))",
+      "The word has 5 letters, so drop all of them in one step."
+     ],
+     [
+      "up.charAt(0) + skipApple(up.substring(1))",
+      "Otherwise keep one character and move one position."
+     ],
+     [
+      "startsWith(\"app\") && !startsWith(\"apple\")",
+      "Drop `app` only when it is not the beginning of `apple`."
+     ]
+    ],
+    "flow": "For bacapplecdah the call that sees `apple` jumps five characters; every other character is kept, giving baccdah.",
+    "edge": [
+     "`apple` alone returns an empty string.",
+     "`appl` is kept: startsWith(\"apple\") is false.",
+     "For skipAppNotApple, `appapple` becomes `apple`."
+    ]
+   }
+  ],
+  "uses": [
+   "Filtering characters, cleaning text, building subsets and permutations next."
+  ],
+  "mistakes": [
+   "Forgetting the empty-string base case.",
+   "Calling `substring(1)` on an empty string (throws).",
+   "Using `==` to compare Strings instead of characters or equals.",
+   "Skipping a 5-letter word with `substring(1)`: only one character is removed.",
+   "Putting the `apple` check after the keep branch so it never runs."
+  ],
+  "practices": [
+   "Prefer an index argument over repeated substring for efficiency."
+  ],
+  "qa": [
+   [
+    "Two ways to carry the answer?",
+    "Pass it as an argument (processed string), or build it in the function and return it."
+   ],
+   [
+    "Why are Strings special here?",
+    "They are immutable, so each append creates a new String."
+   ],
+   [
+    "How do you skip a whole word?",
+    "Check `up.startsWith(word)` and recurse on `up.substring(word.length())`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Skip the letter 'b' instead."
+   ],
+   [
+    "Intermediate",
+    "Skip the word `apple` from `bcdapplefg`."
+   ],
+   [
+    "Advanced",
+    "Skip `app` only when it is not part of `apple`, then return all subsequences of a string."
+   ]
+  ],
+  "summary": [
+   "Peel one character, decide, recurse on the rest.",
+   "Two styles: answer as argument (void, prints at the base) or answer returned (String).",
+   "`startsWith` lets you skip a whole word: drop as many characters as the word has.",
+   "Lecture 42 is covered; Lecture 43 starts in the next topic."
+  ],
+  "related": [
+   "t4-3",
+   "t3-7",
+   "t5-2"
+  ],
+  "corrections": [
+   "rec3-019: At this point the code still skips only one character, and `ch` is not declared. The next screenshot fixes both."
+  ]
+ },
+ {
+  "id": "t5-2",
+  "title": "Subsets and subsequences",
+  "source": "RECURSION2.docx (Lecture 43, Part 2)",
+  "simple": "A subset (or subsequence) keeps some elements and leaves out others. For each element you have a choice: take it or leave it. The number of choices doubles every time, so `n` elements give `2^n` subsets.",
+  "detailed": [
+   "Lecture 43 (*Recursion Subset, Subsequence, String Questions Part 2*, 28 min) starts with **ASCII values**: `char ch = 'a'; System.out.println(ch + 0);` prints `97`, because adding an int turns the character into its numeric code.",
+   "**Recursion with a third choice.** `subseqAscii(p, up)` makes three calls: `p + ch` (take), `p` (leave) and `p + (ch + 0)` (take the ASCII code instead). The base case prints `p` when `up` is empty. A version returning an `ArrayList<String>` (`subseqAsciiRet`) builds a list in the base case, calls itself three times, and merges the results with `first.addAll(second)` and `first.addAll(third)`.",
+   "**Subsets of an array, iterative way.** Start with `[[]]` (one empty subset). For `arr = [1, 2, 3]` the hand drawing shows `[]` splitting into `[]` and `[1]`; with 2 you copy both and add 2 to the copies: `[], [1], [2], [1,2]`; with 3 the list doubles again to 8 subsets. Code: `outer` holds the subsets; for each `num` take `n = outer.size()` first, then for `i < n` create `internal = new ArrayList<>(outer.get(i))`, add `num`, and add it to `outer`.",
+   "**Complexity (handwritten).** Time: `O(N * 2^N)`; the note beside it reads 'no. of subsets' (the text is partly cut). Space: `O(2^N * N)`: `2^N` is the total number of subsets and each subset needs up to `O(N)`.",
+   "**Duplicates.** For `arr = [1, 2, 2]` the drawing circles the first 2 and the second 2. The second 2 must **only be added to the subsets created in the previous step**, otherwise you create `[2]` and `[1,2]` twice (the repeated ones are crossed out). The final list is `[], [1], [2], [1,2], [2,2], [1,2,2]`. The two blue notes say: (1) when you find a duplicate element, only add it to the newly created subsets of the previous step; (2) because of that, duplicates have to be together, so **sort the array**."
+  ],
+  "why": "Subsets are the base of many problems: combinations, knapsack-style choices, backtracking, and (next) permutations. The take-or-leave pattern appears everywhere.",
+  "internals": "With the string recursion the tree has depth `n` and `2^n` leaves (3^n with the ASCII branch). The iterative version has no recursion stack at all: it just loops and copies lists. Copying each subset costs O(size), hence the `N * 2^N` bound.",
+  "concepts": [
+   "Take / leave decision",
+   "ASCII value of a char (ch + 0)",
+   "Iterative subset building",
+   "Fixing the loop size before adding",
+   "Duplicates: sort, then extend only the last batch"
+  ],
+  "review": [
+   "Lecture 43 is covered up to the duplicates code. The code for `subsetDuplicate` in the portal now follows your screenshots (rec3-038 to rec3-041).",
+   "rec3-032 (time complexity) has a handwritten note on the right that is cut off; it is read as 'no. of subsets'."
+  ],
+  "shots": [
+   [
+    "rec3-022",
+    "Lecture 43 header",
+    "Sidebar crop: 43. Recursion Subset, Subsequence, String Questions Part 2, 28 min.",
+    {}
+   ],
+   [
+    "rec3-023",
+    "ASCII value",
+    "`class Ascii`: `char ch = 'a'; System.out.println(ch + 0);` with `ch + 0` highlighted. Prints 97.",
+    {}
+   ],
+   [
+    "rec3-024",
+    "subseqAscii (void)",
+    "`subseqAscii(String p, String up)`: base case prints `p`; `char ch = up.charAt(0)`; three calls: `p + ch`, `p`, and `p + (ch+0)`, each with `up.substring(1)`.",
+    {}
+   ],
+   [
+    "rec3-025",
+    "subseqAsciiRet (returns a list)",
+    "`ArrayList<String> subseqAsciiRet(p, up)`: base case builds `list`, adds `p`, returns it. Otherwise `first`, `second`, `third` hold the three recursive results; then `first.addAll(second)`, `first.addAll(third)`, `return first`.",
+    {
+     "unclear": "The video overlay covers the bottom-right corner."
+    }
+   ],
+   [
+    "rec3-026",
+    "Tree: first split",
+    "Handwritten `[ ]` with two arrows to `[ ]` and `[1]`: the first element is either left out or taken.",
+    {}
+   ],
+   [
+    "rec3-027",
+    "arr = [1, 2, 3]",
+    "`arr = [1, 2, 3]` with the first element circled; the instructor starts building subsets one element at a time.",
+    {}
+   ],
+   [
+    "rec3-028",
+    "Adding 2",
+    "`[ ]` and `[1]` in a blue box; a red arrow leads to `[ ], [1], [2], [1,2]`: the old subsets plus copies with 2 added. A further arrow leads to the next row that starts `[ ], [1], [2], [1,2], [3], [1,3], [2,3]...`.",
+    {
+     "unclear": "The end of the bottom row is hidden by the video overlay."
+    }
+   ],
+   [
+    "rec3-029",
+    "All 8 subsets",
+    "`[ ], [1], [2], [1,2]` in a blue box (the old ones) and `[3], [1,3], [2,3], [1,2,3]` circled in red (the old ones with 3 added). `Ans` is written at the bottom right.",
+    {}
+   ],
+   [
+    "rec3-030",
+    "main of SubSet",
+    "`int[] arr = {1, 2, 3}; List<List<Integer>> ans = subset(arr); for (List<Integer> list : ans) System.out.println(list);`",
+    {}
+   ],
+   [
+    "rec3-031",
+    "Iterative subset code",
+    "`outer = new ArrayList<>()`; `outer.add(new ArrayList<>())`; `for (int num : arr)`: `int n = outer.size()`; `for (int i = 0; i < n; i++)`: `List<Integer> internal = new ArrayList<>(outer.get(i)); internal.add(num);` ... `return outer;` (the line `outer.add(internal)` is not visible in this frame).",
+    {
+     "unclear": "The line that adds `internal` back to `outer` is hidden or missing; the added example includes it."
+    }
+   ],
+   [
+    "rec3-032",
+    "Time complexity",
+    "`Time complexity: O(N * 2^N)`. A note at the top right underlined, apparently 'no. of subsets'.",
+    {
+     "unclear": "The note at the top right is partly cut off."
+    }
+   ],
+   [
+    "rec3-033",
+    "Space complexity",
+    "`Space: O(2^N * N)`. An arrow from `2^N` reads 'Total subsets'; an arrow from `N` reads 'Space taken by each subset = O(N)'.",
+    {}
+   ],
+   [
+    "rec3-034",
+    "Duplicates: arr = 1, 2, 2",
+    "`arr = 1, 2, 2` with the two 2s circled and `[2, 1, 2]` written in blue on the right. Tree: `[ ]` -> `[ ]` and `[1]` -> `[ ], [1]` and `[2], [1,2]`. A blue note `only add next 2 in this` starts at the right edge.",
+    {
+     "unclear": "Note on the right edge is cut off by the overlay."
+    }
+   ],
+   [
+    "rec3-035",
+    "Duplicates: what gets crossed out",
+    "Row `[ ], [1], [2], [1,2]` then a second `[2]` and `[1,2]` that are crossed out (they would be repeats), and `[2,2]`, `[1,2,2]`. Bottom note: 'When you find a duplicate element, only add it in the newly created subsets of previous step.' (partly covered).",
+    {
+     "unclear": "The bottom note is cut and partly covered; read together with the next screenshot."
+    }
+   ],
+   [
+    "rec3-036",
+    "Rules for duplicates",
+    "Two blue notes: (1) 'When you find a duplicate element, only add it in the newly created subset of previous step.' (2) 'Because of above point, duplicates have to be together. Sort the array' (circled).",
+    {}
+   ],
+   [
+    "rec3-037",
+    "Duplicates tree, full",
+    "Full tree for `arr = 1, 2, 2`: `[ ]` -> `[ ]`,`[1]` (boxed) -> `[ ], [1]` (red box) and `[2], [1,2]` (blue box, note 'only add next 2 in this'). Bottom row `[ ], [1], [2], [1,2]`, then the crossed-out `[2]`, `[1,2]`, then `[2,2] [1,2,2]`.",
+    {
+     "unclear": "The bottom of the image is covered by the video overlay."
+    }
+   ],
+   [
+    "rec3-038",
+    "main for subsetDuplicate",
+    "`int[] arr = {1, 2, 2}; List<List<Integer>> ans = subsetDuplicate(arr);` then a for-each loop printing each `list`.",
+    {}
+   ],
+   [
+    "rec3-039",
+    "subsetDuplicate: setup",
+    "`static List<List<Integer>> subsetDuplicate(int[] arr)`: `Arrays.sort(arr)`; `outer = new ArrayList<>()`; `outer.add(new ArrayList<>())`; `int start = 0; int end = 0;`.",
+    {}
+   ],
+   [
+    "rec3-040",
+    "The duplicate check",
+    "In `for (int i = 0; i < arr.length; i++)`: `start = 0;` then the comment `// if current and previous element is same, s = e + 1` and `if (i > 0 && arr[i] == arr[i-1]) { start = end + 1; }`. Then `end = outer.size() - 1; int n = outer.size();` and `for (int j = start; j < n; j++) { List<Integer> internal = new ArrayList<>(outer.get(j));`.",
+    {}
+   ],
+   [
+    "rec3-041",
+    "End of the method",
+    "`internal.add(arr[i]); outer.add(internal);` then both loops close and `return outer;`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Subsequences with recursion, ASCII branch, iterative subsets, duplicates",
+    "file": "t5-2/Subsets.java",
+    "walk": [
+     [
+      "subseq(p + ch, ...); subseq(p, ...)",
+      "Take the character, or leave it."
+     ],
+     [
+      "p + (ch + 0)",
+      "`ch + 0` is an int, so the code (e.g. 97) is appended instead of the letter."
+     ],
+     [
+      "first.addAll(second); first.addAll(third);",
+      "Merge the lists returned by the three branches."
+     ],
+     [
+      "int n = outer.size();",
+      "Fix the size before the inner loop; otherwise new subsets would be copied again forever."
+     ],
+     [
+      "new ArrayList<>(outer.get(i))",
+      "A copy, so adding `num` does not change the old subset."
+     ],
+     [
+      "start = end + 1",
+      "For a duplicate, only extend subsets added in the previous step."
+     ]
+    ],
+    "flow": "For {1,2,3}: [] -> [],[1] -> [],[1],[2],[1,2] -> 8 subsets. For {2,1,2} after sorting: [1,2,2] gives 6 subsets, not 8.",
+    "edge": [
+     "An empty array returns `[[]]`.",
+     "Forgetting to sort breaks the duplicate rule.",
+     "The result has 2^N lists, so N around 25 already uses a lot of memory."
+    ]
+   }
+  ],
+  "uses": [
+   "Combination and subset-sum problems.",
+   "Generating test cases.",
+   "Backtracking problems such as permutations (next lecture)."
+  ],
+  "mistakes": [
+   "Using `outer.size()` in the loop condition: the list grows while you loop.",
+   "Adding `num` to `outer.get(i)` directly instead of a copy.",
+   "Not sorting before handling duplicates."
+  ],
+  "practices": [
+   "Compute the loop bound before modifying the list.",
+   "Copy the list when you branch.",
+   "Sort first when duplicates must be treated as equal."
+  ],
+  "qa": [
+   [
+    "How many subsets does an array of n elements have?",
+    "2^n (each element is in or out)."
+   ],
+   [
+    "Why `O(N * 2^N)` time?",
+    "There are 2^N subsets and copying each one costs up to O(N)."
+   ],
+   [
+    "How do you avoid duplicate subsets?",
+    "Sort the array; when an element equals the previous one, add it only to the subsets created in the previous step."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "List all subsets of {1,2}."
+   ],
+   [
+    "Intermediate",
+    "Print subsets of a string, then add the ASCII branch."
+   ],
+   [
+    "Advanced",
+    "Return subsets of [1,2,2] without duplicates, then subsets of sum K."
+   ]
+  ],
+  "summary": [
+   "Each element: take it or leave it.",
+   "Iterative: copy all existing subsets and add the new number.",
+   "Time O(N * 2^N), space O(2^N * N).",
+   "Duplicates: sort, then `start = end + 1` so only the newest subsets are extended."
+  ],
+  "related": [
+   "t5-1",
+   "t4-3"
+  ]
+ },
+ {
+  "id": "t5-3",
+  "title": "Permutations of a string",
+  "source": "RECURSION2.docx (Lecture 45: Permutations, Theory + Code + Tips, 24 min)",
+  "simple": "A permutation is one ordering of all the characters. `abc` has 6: abc, acb, bac, bca, cab, cba. Take the characters one at a time and insert each new one at every possible position of the orderings built so far.",
+  "detailed": [
+   "The lecture list shows **45. Recursion - Permutations (Theory + Code + Tips)**, 24 min. The handwritten question: `str = abc`, `permutations = [abc, bac, cab, bca, acb, ...]`.",
+   "**Counting:** for `ab` you get `ab` and `ba`; for 3 characters it is `3! = 6` (circled in red). For n characters it is `n!`.",
+   "**Tree.** Write the state as `processed / unprocessed`. Start with `\"\" / abc`. Take `a` (circled) and place it in the only position: `a / bc`. Take `b`: it can go before or after `a`: `ba / c` and `ab / c`. Take `c` into each of the 3 gaps of each: `cba, bca, bac` and `cab, acb, abc`. Each ends in `/ phi` (empty unprocessed), which is the base case, and the 6 leaves are the answers (ticked/circled in red).",
+   "**Splitting the answer.** The red notes show how to insert: loop `for (i = 0; i <= 2; i++)`. For `ba` and ch = `c`: `f = substring(0, i)` (the part before position i) and `s = substring(i, length)` (the part after), and the new string is `p = f + ch + s`. For i = 0 that is `\"\" + c + ba`, for i = 1 `b + c + a`, for i = 2 `ba + c`.",
+   "**Code (`permutations(p, up)`)**: base case prints `p`; `ch = up.charAt(0)`; `for (i = 0; i <= p.length(); i++)` build `f` and `s` and call `permutations(f + ch + s, up.substring(1))`. Note `<=`: the character can also be placed at the very end.",
+   "**Returning a list:** `permutationsList` creates `ans`, and in the loop does `ans.addAll(permutationsList(f + ch + s, up.substring(1)))`; the base case returns a list containing `p`.",
+   "**Counting only:** `permutationsCount` returns `1` when `up` is empty, otherwise sums `count = count + permutationsCount(...)` over the loop. The main in the last screenshot calls it with `\"abcd\"`. In between the video shows the earlier **CountZeros** helper (`helper(n, c)`, with the comment 'special pattern, how to pass a value to above calls') as a reminder of passing values up, which the count version uses in a different way (returning sums)."
+  ],
+  "why": "Permutations are the first problem where the loop sits inside the recursion, each call branching into several different positions. The same shape is behind backtracking problems such as N-Queens and sudoku.",
+  "internals": "The recursion has depth n (one character placed per level) and the branching factor grows: 1, 2, 3, ..., n. The leaves are n!, and each does O(n) string building, so time is about O(n * n!). The recursion stack is only n deep; the list version stores all n! strings.",
+  "concepts": [
+   "n! permutations",
+   "processed / unprocessed split",
+   "Insert at every position (i <= p.length())",
+   "substring(0, i) and substring(i, length)",
+   "Return a list vs print vs count"
+  ],
+  "review": [
+   "Lecture 44 (Part 3) is not in your notes yet; this topic follows from Lecture 45.",
+   "rec3-046 and rec3-047 are the same drawing: the second is the full frame with the video overlay (the bottom red lines are partly covered).",
+   "The IDE screenshot rec3-048 has the line `package com.kunal.strings;` at the top; it is not needed for the example."
+  ],
+  "shots": [
+   [
+    "rec3-042",
+    "Lecture 45 header",
+    "Sidebar crop: 45. Recursion - Permutations (Theory + Code + Tips), 24 min.",
+    {}
+   ],
+   [
+    "rec3-043",
+    "Question",
+    "`str = abc`, `permutations = [abc, bac, cab, bca, acb, ...]`.",
+    {
+     "unclear": "The list is written as an example and is not in generated order."
+    }
+   ],
+   [
+    "rec3-044",
+    "Start of the tree",
+    "`\"\" / abc` with `a` circled, arrow to `a / bc` with `b` circled. On the right `ab` and `ba` and a red box `3! = 6`.",
+    {}
+   ],
+   [
+    "rec3-045",
+    "Full tree",
+    "`a / bc` splits into `ba / c` and `ab / c`. `ba / c` gives `cba / phi`, `bca / phi`, `bac / phi`; `ab / c` gives `cab / phi`, `acb / phi`, `abc / phi`. All six leaves are circled in red.",
+    {}
+   ],
+   [
+    "rec3-046",
+    "How to build each string",
+    "Red: `for (i = 0; i <= 2; i++)`; `f = substring(0, i)`, `s = substring(i, length)`, `p = f + ch + s`. Examples: `(0,0) + ch + (0,2)`, `(0,1) + ch + (1,2)` = `b + ch + a`, `(0,2) + ch + (2,2)` = `ba + ch`.",
+    {
+     "unclear": "The brackets are handwritten ranges; the line `p = f + ch + s` is partly covered by the overlay."
+    }
+   ],
+   [
+    "rec3-047",
+    "Same drawing, wider",
+    "Same frame as rec3-046 with more of the left side visible. The oval around `p = f + ch + s` is easier to see.",
+    {}
+   ],
+   [
+    "rec3-048",
+    "permutations code",
+    "`main` calls `permutations(p: \"\", up: \"abc\")`. `permutations(String p, String up)`: empty `up` prints `p`; `char ch = up.charAt(0)`; `for (int i = 0; i <= p.length(); i++) { String f = p.substring(0, i); String s = p.substring(i, p.length()); permutations(f + ch + s, up.substring(1)); }`.",
+    {}
+   ],
+   [
+    "rec3-049",
+    "permutationsList",
+    "`ArrayList<String> permutationsList(String p, String up)`: base case returns a list with `p`; otherwise `ans = new ArrayList<>()`, same loop with `ans.addAll(permutationsList(f + ch + s, up.substring(1)))`, then `return ans`.",
+    {}
+   ],
+   [
+    "rec3-050",
+    "CountZeros (recap)",
+    "`count(int n)` returns `helper(n, 0)`; `helper(int n, int c)`: `n == 0` returns `c`; `rem = n % 10`; if `rem == 0` return `helper(n/10, c+1)`; else `helper(n/10, c)`. Comment: 'special pattern, how to pass a value to above calls'. Prints `count(30210004)`.",
+    {
+     "unclear": "This is an earlier lecture's code shown again as a recap; it is not part of the permutations code."
+    }
+   ],
+   [
+    "rec3-051",
+    "permutationsCount",
+    "`static int permutationsCount(String p, String up)`: empty `up` returns `1`; `int count = 0`; same loop; `count = count + permutationsCount(f + ch + s, up.substring(1))`. (The final `return count;` is below the visible area.)",
+    {
+     "unclear": "The end of the method is cropped."
+    }
+   ],
+   [
+    "rec3-052",
+    "main of Permutations",
+    "`permutations(\"\", \"abc\");` active; the `permutationsList` lines are commented out; `System.out.println(permutationsCount(\"\", \"abcd\"));` prints the count.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Permutations: print, return a list, count",
+    "file": "t5-3/Permutations.java",
+    "walk": [
+     [
+      "for (int i = 0; i <= p.length(); i++)",
+      "Try every gap of the string built so far, including the end."
+     ],
+     [
+      "f = p.substring(0, i); s = p.substring(i, p.length());",
+      "Split the answer at position i."
+     ],
+     [
+      "permutations(f + ch + s, up.substring(1))",
+      "Insert the next character between the two halves and recurse."
+     ],
+     [
+      "ans.addAll(...)",
+      "List version: collect the results of every position."
+     ],
+     [
+      "return 1",
+      "Count version: each finished permutation counts as one."
+     ]
+    ],
+    "flow": "For abc: a -> ba, ab -> cba, bca, bac, cab, acb, abc. For abcd the count is 24.",
+    "edge": [
+     "An empty string gives one permutation (the empty string).",
+     "Repeated characters give repeated permutations (aab gives 6 entries, not 3).",
+     "n! grows very quickly: 10 characters is 3,628,800."
+    ]
+   }
+  ],
+  "uses": [
+   "Anagrams, scheduling orders, brute-force search.",
+   "The base of backtracking problems (N-Queens, sudoku)."
+  ],
+  "mistakes": [
+   "Using `<` instead of `<=` in the loop: you never place the character at the end and lose permutations.",
+   "Taking `substring(i)` with the wrong bounds.",
+   "Expecting unique results when the string has repeated characters."
+  ],
+  "practices": [
+   "Name the halves `f` and `s` or `left` and `right` to make the insert obvious.",
+   "Use the count version to check your answer is n!."
+  ],
+  "qa": [
+   [
+    "How many permutations does a string of n distinct characters have?",
+    "n!"
+   ],
+   [
+    "Why `i <= p.length()`?",
+    "There are `length + 1` gaps, including after the last character."
+   ],
+   [
+    "What is the time complexity?",
+    "About O(n * n!)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Write all permutations of `ab` by hand."
+   ],
+   [
+    "Intermediate",
+    "Return the permutations of `abc` in a list and print its size."
+   ],
+   [
+    "Advanced",
+    "Skip duplicate permutations when the string has repeated letters."
+   ]
+  ],
+  "summary": [
+   "Peel one character and insert it into every gap of the answer so far.",
+   "Loop bound is `p.length()` inclusive.",
+   "Three styles: print, return a list, return a count.",
+   "n distinct characters give n! results."
+  ],
+  "related": [
+   "t5-2",
+   "t5-1"
+  ]
+ }
+]

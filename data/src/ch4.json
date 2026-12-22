@@ -1,0 +1,1904 @@
+[
+ {
+  "id": "t4-1",
+  "title": "Is an array sorted?",
+  "source": "RECURSION1.docx (Lecture 34, Part 1)",
+  "simple": "To check if an array is sorted, compare the first two elements; if they are in order, ask the **same question about the rest of the array**. The array is sorted only if every neighbouring pair is in order.",
+  "detailed": [
+   "Q: *find if array is sorted or not*. Two arrays are drawn: `[1, 2, 4, 8, 9, 12]` (ticks on each pair) and `[1, 2, 4, 3, 8, 9]` where the pair `4, 3` is circled as the first violation.",
+   "The recurrence: `arr[i] < arr[i+1] && (check the same for i+1)`. Each call looks at the pair starting at `index` and delegates the rest: `(arr, 0)` calls `(arr, 1)`, which calls `(arr, 2)`, and so on. If any pair is out of order the `&&` is false and everything above returns false.",
+   "**Base condition:** `index == arr.length - 1` means we are at the last element, so every earlier pair passed; return true.",
+   "Operator `&&` is **short-circuit**: once `arr[index] < arr[index+1]` is false, the recursive call is skipped."
+  ],
+  "why": "This is the first array recursion. It shows how an index argument replaces slicing the array: the 'smaller problem' is the same array starting one position later.",
+  "internals": "Depth is n-1 frames (one per adjacent pair), so time O(n) and space O(n) stack. The result is built on the way back: the innermost call returns true, and each outer call combines `its comparison && inner result`. A failing comparison stops the descent early, so best case is O(1).",
+  "concepts": [
+   "Index as argument",
+   "Short-circuit &&",
+   "Base condition at last element",
+   "Combine comparison with the rest"
+  ],
+  "corrections": [
+   "The course uses `<`, so [1,2,2,3] is reported as **not sorted**. For 'sorted in non-decreasing order' use `<=` (shown in the added example).",
+   "The course base `index == arr.length - 1` throws ArrayIndexOutOfBounds for an empty array; the added code uses `>=` which handles empty and single-element arrays."
+  ],
+  "review": [
+   "rec2-005: the line `1 < 2 && ...` uses numbers from a different example than the array at the top of the screenshot; a pause icon also covers part of the drawing."
+  ],
+  "shots": [
+   [
+    "rec2-001",
+    "Section 6 header",
+    "Sidebar: Section 6 Recursion - Array Questions (Theory + Code + Tips), lectures 34-41 (partly visible), 0/8, 3hr 43min.",
+    {}
+   ],
+   [
+    "rec2-002",
+    "Lecture 34 header",
+    "Sidebar crop: 34. Recursion - Array Questions (Theory + Code + Tips) Part 1 (19 min).",
+    {}
+   ],
+   [
+    "rec2-003",
+    "Q: Find if array is sorted",
+    "`arr = [1, 2, 4, 8, 9, 12]` with a tick/star on each pair, and `arr = [1, 2, 4, 3, 8, 9]` where `4, 3` are boxed in red and blue. Below, `[0, 1, 2, [4, 8, 9, 12]]` with `arr[i] < arr[i+1] &&` the same question for the rest.",
+    {
+     "unclear": "The right edge and bottom are cropped; the end of the expression is not visible."
+    }
+   ],
+   [
+    "rec2-004",
+    "Unfolding the checks",
+    "`(1, 2, 4, 8, 9, 12, 0)` -> `1 < 2 &&` `(1, 2, 4, 8, 9, 12, 1)` -> `2 < 4 &&` `(4, 8, ...)`. Each step compares one pair and passes the next index.",
+    {
+     "unclear": "The last tuple is cut off."
+    }
+   ],
+   [
+    "rec2-005",
+    "Call tree for [1, 3, 4, 5]",
+    "`arr = [1, 3, 4, 5]`; `(arr, 0)` -> `1 < 2 &&` `(arr, 1)` -> `2 < 4 &&` `(arr, 2)` ... with 'T' (true) marks that come back up.",
+    {
+     "unclear": "A pause icon from the video overlay covers part of the diagram, and the numbers inside the comparisons (1 < 2, 2 < 4) look like index positions rather than values."
+    }
+   ],
+   [
+    "rec2-006",
+    "Code: Sorted",
+    "Package com.kunal.arrays, class Sorted. main: `int[] arr = {1, 2, 3, 5, 16, 8}; System.out.println(sorted(arr, 0));` `static boolean sorted(int[] arr, int index) { // base condition if (index == arr.length - 1) { return true; } return arr[index] < arr[index + 1] && sorted(arr, index + 1); }`.",
+    {
+     "code": "package com.kunal.arrays;\n\npublic class Sorted {\n    public static void main(String[] args) {\n        int[] arr = {1, 2, 3, 5, 16, 8};\n        System.out.println(sorted(arr, 0));\n    }\n\n    static boolean sorted(int[] arr, int index) {\n        // base condition\n        if (index == arr.length - 1) {\n            return true;\n        }\n\n        return arr[index] < arr[index + 1] && sorted(arr, index + 1);\n    }\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Sorted check: strict, non-decreasing and edge cases",
+    "file": "t4-1/SortedCheck.java",
+    "fix": "Base condition widened to index >= arr.length - 1 so empty arrays do not crash.",
+    "walk": [
+     [
+      "if (index >= arr.length - 1) return true;",
+      "Nothing left to compare: all earlier pairs were in order."
+     ],
+     [
+      "arr[index] < arr[index + 1] && sorted(arr, index + 1)",
+      "Compare this pair; only if it passes, check the rest."
+     ],
+     [
+      "<=",
+      "Version that treats equal neighbours as sorted."
+     ]
+    ],
+    "flow": "For {1,2,3,5,16,8} the comparison 16 < 8 fails at index 4, so false travels back up. For the all-true array the base case returns true and every frame returns true.",
+    "edge": [
+     "Empty and one-element arrays are sorted (true).",
+     "Duplicates: strict `<` says false; `<=` says true.",
+     "Very large arrays could overflow the stack; a loop is safer."
+    ]
+   }
+  ],
+  "uses": [
+   "Validating that data is ordered before running binary search.",
+   "Unit test helpers: assert a sort function's output is ordered."
+  ],
+  "mistakes": [
+   "Reading `arr[index + 1]` at the last index (ArrayIndexOutOfBounds).",
+   "Using `<` when duplicates should count as sorted."
+  ],
+  "practices": [
+   "Decide strict vs non-decreasing up front.",
+   "Guard the empty array."
+  ],
+  "qa": [
+   [
+    "Time and space complexity?",
+    "O(n) time, O(n) recursion stack."
+   ],
+   [
+    "Why does && matter?",
+    "It short-circuits: the recursion stops at the first unsorted pair."
+   ],
+   [
+    "How would you do it iteratively?",
+    "A for loop over i from 0 to n-2, returning false if arr[i] > arr[i+1]."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Check {1,2,3,5,6,8} by hand."
+   ],
+   [
+    "Intermediate",
+    "Write `isSortedDescending` recursively."
+   ],
+   [
+    "Advanced",
+    "Check sortedness of a rotated array: sorted after one rotation point."
+   ]
+  ],
+  "summary": [
+   "Compare arr[i] and arr[i+1], then ask the same of i+1.",
+   "Base: reached the last element (true).",
+   "&& stops early at the first violation."
+  ],
+  "related": [
+   "t4-2",
+   "t3-1"
+  ]
+ },
+ {
+  "id": "t4-2",
+  "title": "Linear search with recursion",
+  "source": "RECURSION1.docx (Lecture 35, Part 2)",
+  "simple": "Look at the first element: if it is the target, done; otherwise search the rest. Do that with a function that takes an `index` and calls itself with `index + 1`.",
+  "detailed": [
+   "Typed heading in your document: *Find the target element in an array*. Array `[3, 2, 1, 18, 9]`, target 18: `(arr, target, 0)`: is `arr[0] == target` **OR** the answer for `(arr, target, 1)`? That nests: `arr[1] == target || (arr, target, 2)` and so on until the index passes the array length, which returns false.",
+   "Four variants in the course's main method: `find` (boolean: does it exist?), `findIndex` (first index or -1), `findIndexLast` (search from the end; base case `index == -1`) and `findAllIndex` (a static list collects every index).",
+   "**Return value shape.** `find` combines with `||`, `findIndex` returns the index through the `return` of the recursive call (nothing is combined, so the answer is passed unchanged all the way up), and `findAllIndex` is a `void` method that adds to a shared static `list`."
+  ],
+  "why": "Linear search with recursion practises the three essential shapes of array recursion: boolean combine (`||`), pass-through return, and side-effect collection.",
+  "internals": "All variants have O(n) time and O(n) stack depth in the worst case. For `find`, `||` short-circuits: once true, the remaining recursive call is not made, but frames above still return one by one. `findIndexLast` starts at `arr.length - 1` and moves to `index - 1`, so it finds the **last** occurrence first. The static list lives on the heap and is shared by all calls (see Memory: stack, heap and references).",
+  "concepts": [
+   "|| combine",
+   "Pass-through return",
+   "Search from the end",
+   "Static list side effect"
+  ],
+  "corrections": [
+   "`findAllIndex` with a static list keeps old results between calls (calling it twice doubles the list). The next topic shows two ways to avoid that."
+  ],
+  "review": [
+   "rec2-009: the lower right of the drawing (a circled word near 'array') is hard to read; it is a note about the end of the array."
+  ],
+  "shots": [
+   [
+    "rec2-007",
+    "Lecture 35 header (typed caption: 'Find the target element in an array')",
+    "Sidebar crop: 35. Recursion - Array Questions Part 2 (21 min). Your document has the typed caption *Find the target element in an array* on this image.",
+    {}
+   ],
+   [
+    "rec2-008",
+    "Q: target in [3, 2, 1, 18, 9]",
+    "`arr = [3, 2, 1, 18, 9]` with indexes 0 to 4 and `target = 18`. `(arr, target, 0)` then `if arr[0] == target || (arr, target, 1)`.",
+    {}
+   ],
+   [
+    "rec2-009",
+    "Chaining the checks",
+    "`if arr[0] == target || (arr, target, 1)` expands to `arr[1] == target || (arr, target, 2)` and so on down to the end of the array, where the last call answers false.",
+    {
+     "unclear": "A circled note at the bottom right is hard to read."
+    }
+   ],
+   [
+    "rec2-010",
+    "Code: main",
+    "`int[] arr = {2, 3, 1, 4, 4, 5};` then prints `find(arr, target: 4, index: 0)`, `findIndex(arr, 4, 0)`, `findIndexLast(arr, 4, arr.length-1)`, calls `findAllIndex(arr, 4, 0)` and prints `list`.",
+    {
+     "code": "    public static void main(String[] args) {\n        int[] arr = {2, 3, 1, 4, 4, 5};\n        System.out.println(find(arr, 4, 0));\n        System.out.println(findIndex(arr, 4, 0));\n        System.out.println(findIndexLast(arr, 4, arr.length-1));\n        findAllIndex(arr, 4, 0);\n        System.out.println(list);\n    }"
+    }
+   ],
+   [
+    "rec2-011",
+    "Code: find and findIndex",
+    "`static boolean find(int[] arr, int target, int index) { if (index == arr.length) { return false; } return arr[index] == target || find(arr, target, index + 1); }` and `static int findIndex(...)`: returns -1 at the end, `index` if equal, else `findIndex(arr, target, index + 1)`.",
+    {
+     "code": "    static boolean find(int[] arr, int target, int index) {\n        if (index == arr.length) {\n            return false;\n        }\n        return arr[index] == target || find(arr, target, index + 1);\n    }\n\n    static int findIndex(int[] arr, int target, int index) {\n        if (index == arr.length) {\n            return -1;\n        }\n        if (arr[index] == target) {\n            return index;\n        } else {\n            return findIndex(arr, target, index + 1);\n        }\n    }"
+    }
+   ],
+   [
+    "rec2-012",
+    "Code: findIndexLast",
+    "`findIndexLast(int[] arr, int target, int index)`: `if (index == -1) { return -1; }`, `if (arr[index] == target) { return index; } else { return findIndexLast(arr, target, index - 1); }`. The base case is `index == -1` because the search walks backwards.",
+    {
+     "code": "    static int findIndexLast(int[] arr, int target, int index) {\n        if (index == -1) {\n            return -1;\n        }\n        if (arr[index] == target) {\n            return index;\n        } else {\n            return findIndexLast(arr, target, index - 1);\n        }\n    }"
+    }
+   ],
+   [
+    "rec2-013",
+    "Code: findAllIndex with a static list",
+    "`static ArrayList<Integer> list = new ArrayList<>();` and `static void findAllIndex(int[] arr, int target, int index) { if (index == arr.length) { return; } if (arr[index] == target) { list.add(index); } findAllIndex(arr, target, index + 1); }`.",
+    {
+     "code": "    static ArrayList<Integer> list = new ArrayList<>();\n\n    static void findAllIndex(int[] arr, int target, int index) {\n        if (index == arr.length) {\n            return;\n        }\n        if (arr[index] == target) {\n            list.add(index);\n        }\n        findAllIndex(arr, target, index + 1);\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "find, findIndex, findIndexLast and findAllIndex",
+    "file": "t4-2/LinearSearchRec.java",
+    "walk": [
+     [
+      "arr[index] == target || find(...)",
+      "True if this element matches OR any later one does."
+     ],
+     [
+      "return -1 when index == arr.length",
+      "Not found anywhere."
+     ],
+     [
+      "findIndexLast(arr, target, arr.length - 1)",
+      "Starts at the last index and walks left."
+     ],
+     [
+      "static ArrayList<Integer> list",
+      "Shared result list (a side effect)."
+     ]
+    ],
+    "flow": "For {2,3,1,4,4,5} and target 4: find=true, findIndex=3, findIndexLast=4, list=[3, 4]. For 9: false, -1, -1.",
+    "edge": [
+     "Empty array: find returns false immediately.",
+     "Calling findAllIndex twice would give [3, 4, 3, 4] because the list is static."
+    ]
+   }
+  ],
+  "uses": [
+   "Searching small unsorted collections.",
+   "Pattern for 'does any element satisfy condition X'."
+  ],
+  "mistakes": [
+   "Missing the index == length (or -1) base case.",
+   "Using `&&` instead of `||` in find.",
+   "Reusing a static list across calls."
+  ],
+  "practices": [
+   "Keep search helpers free of global state where possible."
+  ],
+  "qa": [
+   [
+    "Complexity of recursive linear search?",
+    "O(n) time, O(n) stack."
+   ],
+   [
+    "How does findIndexLast differ?",
+    "It starts at the end and decrements the index; its base case is index == -1."
+   ],
+   [
+    "Why return the recursive call directly in findIndex?",
+    "The answer is already final; there is nothing to combine."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Count the occurrences of a target recursively."
+   ],
+   [
+    "Intermediate",
+    "Return the second occurrence's index."
+   ],
+   [
+    "Advanced",
+    "Make find tail-recursive and compare stack depth with the loop version."
+   ]
+  ],
+  "summary": [
+   "Index argument walks through the array.",
+   "|| for existence, pass-through return for first/last index.",
+   "Static lists are shared state; avoid them."
+  ],
+  "related": [
+   "t4-1",
+   "t4-3",
+   "t1-2"
+  ]
+ },
+ {
+  "id": "t4-3",
+  "title": "Find all indices (list as argument vs local lists)",
+  "source": "RECURSION1.docx (Lectures 35-37)",
+  "simple": "To return **all** positions of a target you need a list. You can pass one list down through every call (they all share it), or let every call create its own list and merge the answers coming back.",
+  "detailed": [
+   "Typed headings in your document: *Return indexes from arraylist (of elements)*, *Different list object for different calls*, *Return the function call*.",
+   "**Version 1: list in the arguments.** `findAllIndex(arr, target, index, list)`: at the end return `list`; if `arr[index] == target` add `index`; continue with `index + 1`, passing the same `list`. Example: `arr = {2,3,1,4,4,5}`, target 4, `main` prints `findAllIndex(arr, 4, 0, new ArrayList<>())` (the debugger shows `list size = 0` at the first call).",
+   "**Version 2: no list in the arguments** (slides marked VVI, goal: return the list, don't take it in the argument). *Challenge:* it will be an ArrayList. *Problem:* every call will have a **new list**. The slides draw `(arr, t, 0) [list = []]` -> `(arr, t, 1)` -> ... each with its own list; at index 3 the list holds `[3]`, at index 4 `[4]`, at the end `[]`. Then the answers **return back up**: `(arr,t,4)` returns `[4]`, `(arr,t,3)` adds its own `3` and the answer from below, giving `[3, 4]`.",
+   "**Code:** `findAllIndex2(arr, target, index)`: create `list`; if `index == arr.length` return `list`; if match add `index`; `ansFromBelowCalls = findAllIndex2(arr, target, index + 1)`; `list.addAll(ansFromBelowCalls)`; return `list`. The comment in the code: *this will contain answer for that function call only*."
+  ],
+  "pros": [
+   "Version 1: only one list, O(n) memory",
+   "Version 2: pure function, no shared state, easy to test"
+  ],
+  "cons": [
+   "Version 1: caller must supply a fresh list",
+   "Version 2: creates up to n+1 lists and copies, so O(n^2) worst-case copying"
+  ],
+  "use": [
+   "Version 1 for performance",
+   "Version 2 when you want a clean return value"
+  ],
+  "avoid": [
+   "Static lists shared across calls"
+  ],
+  "why": "This topic is the heart of recursion with collections and appears again in subset, permutation and backtracking problems: should the result live in an argument (shared), or be built from the returned results of smaller calls?",
+  "internals": "Version 1: the argument is a reference, so every frame sees the same heap `ArrayList` (see Memory topic). Version 2: each frame's `list` is a distinct heap object that lives until the frame returns it; `addAll` copies elements from the callee's list into the caller's list, so values are copied once per level. With k matches among n elements version 2 copies O(n*k) elements in total.",
+  "concepts": [
+   "Shared mutable argument",
+   "New object per call",
+   "Merge results from below",
+   "Return the result list",
+   "Aliasing"
+  ],
+  "corrections": [
+   "rec2-014: the method signature has a `list` parameter but the recursive call shows `findAllIndex(arr, target, index + 1)` without it: the lecturer is mid-edit. The working version (rec2-020) passes `list`.",
+   "In the course version the recursive call's return value is ignored (the method returns after modifying the shared list). The added example returns it, which makes the code consistent."
+  ],
+  "review": [
+   "rec2-016: the circled `?` next to `return list` is a question the lecturer asks aloud ('what happens to the returned list?'); the answer is on the following slides.",
+   "rec2-019: only one line of code is visible (the call with `new ArrayList<>()`); the surrounding lines are cropped."
+  ],
+  "shots": [
+   [
+    "rec2-014",
+    "Code: returning the list (mid-edit)",
+    "`static ArrayList findAllIndex(int[] arr, int target, int index, ArrayList<Integer> list) { if (index == arr.length) { return list; } if (arr[index] == target) { list.add(index); } findAllIndex(arr, target, index + 1);`. Your typed caption: *Return indexes from arraylist (of elements)*.",
+    {
+     "code": "    static ArrayList findAllIndex(int[] arr, int target, int index, ArrayList<Integer> list) {\n        if (index == arr.length) {\n            return list;\n        }\n        if (arr[index] == target) {\n            list.add(index);\n        }\n        findAllIndex(arr, target, index + 1);   // as captured: `list` is missing here (mid-edit)\n    }",
+     "unclear": "The recursive call as captured omits the `list` argument and the method has no final return: the lecturer is editing. See the corrected version in rec2-020."
+    }
+   ],
+   [
+    "rec2-015",
+    "Q: all indices of 4",
+    "`arr = [1, 2, 3, 4, 4, 8]`, `target = 4`, `ans = [3, 4]` circled. `fun(arr, target, index, list) { if (index >= end) return list; if (target == arr[index]) add to list; keep going }`.",
+    {
+     "unclear": "Bottom of the note is hidden by the player box."
+    }
+   ],
+   [
+    "rec2-016",
+    "Many calls, one list?",
+    "Several `fun(...)` calls drawn converging into one circled list at the bottom, and the code `fun(arr, target, index, list)` with `if (index >= end) { return list; }` where the returned list leads to a circled `?`.",
+    {}
+   ],
+   [
+    "rec2-017",
+    "Calls with an empty list",
+    "`(1, 2, 3, 9, 9, 8, target 4?, 0, [])` then `(arr, 4, 1, [])`, `(arr, 4, 2, [])`, `(arr, 4, 3, [])`, each with its list circled. A note says 'list - null?'.",
+    {
+     "unclear": "The array and target in this particular drawing look different from the other screenshots (9, 9, 8 vs 4, 4, 8); it is a hand-drawn illustration."
+    }
+   ],
+   [
+    "rec2-018",
+    "The returned list: [3, 4]",
+    "Calls `(arr, 4, 1..3, [])`, then a highlighted `(arr, 4, 4, [3])` returning `[3, 4]`, VVI, and a final call `(arr, 4, 6, [3, 4])` with the list circled.",
+    {
+     "unclear": "Bottom right is covered by the course logo."
+    }
+   ],
+   [
+    "rec2-019",
+    "Call site",
+    "`System.out.println(findAllIndex(arr, target: 4, index: 0, new ArrayList<>()));` with `new ArrayList<>()` selected.",
+    {
+     "unclear": "Only one line is visible."
+    }
+   ],
+   [
+    "rec2-020",
+    "Debugger: list size = 0",
+    "`static ArrayList<Integer> findAllIndex(int[] arr, int target, int index, ArrayList<Integer> list) { if (index == arr.length) { return list; } if (arr[index] == target) { list.add(index); } return findAllIndex(arr, target, index + 1, list); }`. Debugger inline values: `list: size = 0`, `arr: [2, 3, 1, 4, 4, 5]`, `target: 4`, `index: 0`.",
+    {
+     "code": "    static ArrayList<Integer> findAllIndex(int[] arr, int target, int index, ArrayList<Integer> list) {\n        if (index == arr.length) {\n            return list;\n        }\n        if (arr[index] == target) {\n            list.add(index);\n        }\n        return findAllIndex(arr, target, index + 1, list);\n    }"
+    }
+   ],
+   [
+    "rec2-021",
+    "VVI: don't take the list in the argument",
+    "'VVI:' Goal: return the list; don't take it in the argument. Challenges: it will be AL (ArrayList). Problem: every call will have a new list.",
+    {
+     "unclear": "The end of the last sentence is hidden by the course logo."
+    }
+   ],
+   [
+    "rec2-022",
+    "Each call has its own list",
+    "`arr = [1, 2, 3, 4, 4, 8]`, `target = 4`, index 0. `(arr, t, 0)` with `list = []` described as 'body of function'.",
+    {}
+   ],
+   [
+    "rec2-023",
+    "Lists at each index",
+    "`(arr, t, 0) [list = []]` -> `(arr, t, 1) [l = []]` -> `(arr, t, 2) [l = []]`. A play icon from the video player covers part of the page.",
+    {
+     "unclear": "The video play button overlaps the drawing."
+    }
+   ],
+   [
+    "rec2-024",
+    "Different list object for different calls",
+    "`(arr, t, 1) [l = []]`, `(arr, t, 2) [l = []]`, `(arr, t, 3) [l = [3]]` with the index 3 call holding its own match. Your typed caption: *Different list object for different calls*.",
+    {}
+   ],
+   [
+    "rec2-025",
+    "Index 3 to 5",
+    "`(arr, t, 3) [l = [3]]` -> `(arr, t, 4) [l = [4]]` -> `(arr, t, 5) [l = []]`: the match at index 3 and the match at index 4 are each stored in the list of the call that found them.",
+    {}
+   ],
+   [
+    "rec2-026",
+    "Lecture 37 header",
+    "Sidebar crop: 37. Recursion - Array Questions Part 4 (21 min).",
+    {}
+   ],
+   [
+    "rec2-027",
+    "Returning the answers up",
+    "`(arr, t, 4) [l = [4]]` returns `[4]` to the call above; the call `(arr, t, 3)` has `l = [3]` and receives `[4]`, producing `4, 3` merged into the answer; the last call `(arr, t, 5)` returns `[]` (red arrows going up). Your typed caption: *Return the function call*.",
+    {
+     "unclear": "The player icon and lower right are cropped; the merge order (3 then 4) is inferred from the code that follows."
+    }
+   ],
+   [
+    "rec2-028",
+    "Code: findAllIndex2",
+    "`static ArrayList<Integer> findAllIndex2(int[] arr, int target, int index) { ArrayList<Integer> list = new ArrayList<>(); if (index == arr.length) { return list; } // this will contain answer for that function call only if (arr[index] == target) { list.add(index); } ArrayList<Integer> ansFromBelowCalls = findAllIndex2(arr, target, index + 1); list.addAll(ansFromBelowCalls); return list; }`.",
+    {
+     "code": "    static ArrayList<Integer> findAllIndex2(int[] arr, int target, int index) {\n\n        ArrayList<Integer> list = new ArrayList<>();\n\n        if (index == arr.length) {\n            return list;\n        }\n\n        // this will contain answer for that function call only\n        if (arr[index] == target) {\n            list.add(index);\n        }\n        ArrayList<Integer> ansFromBelowCalls = findAllIndex2(arr, target, index + 1);\n\n        list.addAll(ansFromBelowCalls);\n\n        return list;\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Shared list vs per-call lists",
+    "file": "t4-3/FindAll.java",
+    "fix": "Version 1 returns the recursive result; version 3 builds the list on the way back with ascending order.",
+    "walk": [
+     [
+      "findAllIndex(..., list)",
+      "Every frame receives the same ArrayList reference; additions are visible to all."
+     ],
+     [
+      "ArrayList<Integer> list = new ArrayList<>();  (inside findAllIndex2)",
+      "A brand new list in every frame."
+     ],
+     [
+      "list.addAll(ansFromBelowCalls)",
+      "Copies the answers from deeper calls into this call's list."
+     ],
+     [
+      "below.add(0, index)",
+      "Version 3: put this index first, because deeper (larger) indices were returned first."
+     ],
+     [
+      "findAllIndex(arr, 4, 0, shared) twice",
+      "Shows the danger of reusing the shared list."
+     ]
+    ],
+    "flow": "All three versions print [3, 4]; the missing target gives []. Reusing a list gives [3, 4, 3, 4].",
+    "edge": [
+     "No match: empty list.",
+     "Every element matches: list is [0..n-1].",
+     "Version 3's add(0, ...) is O(k); use a deque or reverse at the end for big k."
+    ]
+   }
+  ],
+  "uses": [
+   "Collecting all matches, all subsets, all paths (backtracking).",
+   "Any recursive function that returns a collection."
+  ],
+  "mistakes": [
+   "Forgetting to pass `list` in the recursive call.",
+   "Creating the list inside the function in version 1 (every call empties the results).",
+   "Reusing the same list object for two top-level calls."
+  ],
+  "practices": [
+   "Choose one style per function and document it.",
+   "Prefer returning new lists for clarity; pass accumulators when performance matters."
+  ],
+  "qa": [
+   [
+    "Why does passing a list to every call work?",
+    "All calls hold references to one heap object, so changes made by any call are visible to the others."
+   ],
+   [
+    "Why does version 2 need addAll?",
+    "Each call's list is separate; to combine, copy the callee's answers into the caller's list."
+   ],
+   [
+    "Which is more efficient?",
+    "Version 1: O(n) total; version 2 can copy O(n^2) in the worst case."
+   ],
+   [
+    "What is aliasing?",
+    "Two references to the same object."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace version 2 for {4, 1, 4} and target 4 on paper."
+   ],
+   [
+    "Intermediate",
+    "Write a version that returns an int[] of indices."
+   ],
+   [
+    "Advanced",
+    "Write findAll for a 2D array returning pairs of coordinates."
+   ]
+  ],
+  "summary": [
+   "List in arguments = shared state (fast, caller supplies it).",
+   "List created per call = pure results merged on the way back.",
+   "Know which style you are using, and never share a list by accident."
+  ],
+  "related": [
+   "t4-2",
+   "t1-2",
+   "t3-7"
+  ]
+ },
+ {
+  "id": "t4-4",
+  "title": "Rotated binary search",
+  "source": "RECURSION1.docx (Lecture 37, Part 4)",
+  "simple": "A rotated sorted array such as `5 6 7 8 9 1 2 3` is two sorted pieces glued together. At the middle, **one half is always sorted**; check whether the target falls in that sorted half, and if not search the other half.",
+  "detailed": [
+   "Typed heading: *Rotated binary search*. Example array `[5, 6, 7, 8, 9, 1, 2, 3]` with `s = 0` and `e = 7`, circled middle element 8.",
+   "**Step 1:** if `arr[s] <= arr[mid]` the left half is sorted. If `key >= arr[s] && key <= arr[mid]` the key must be in it, so `end = m - 1`; otherwise `start = m + 1`.",
+   "**Step 2:** the left half is not sorted, so the right half `[m..e]` is sorted. If `key >= arr[m] && key <= arr[e]` then `s = m + 1`; **else** `e = m - 1`.",
+   "The course code does this recursively with `search(arr, target, s, e)` and the extra base case `s > e` returning -1."
+  ],
+  "pros": [
+   "O(log n) like normal binary search",
+   "Same function shape as the earlier binary search"
+  ],
+  "cons": [
+   "Assumes distinct elements",
+   "Gets the case analysis wrong easily"
+  ],
+  "use": [
+   "Searching in a rotated sorted array (a classic interview problem)"
+  ],
+  "avoid": [
+   "Arrays with many duplicates (the `arr[s] <= arr[m]` test can no longer decide which half is sorted)"
+  ],
+  "why": "It shows that binary search is about **eliminating half the search space using a known property**, not only about sortedness. This is the core idea of the interview-question section.",
+  "internals": "In each call the two halves around m are [s..m] and [m..e]. At least one is sorted because the array is rotated only once. Comparing `arr[s]` with `arr[m]` tells which. Then one range check (two comparisons) decides whether the target is inside the sorted half. The range shrinks by about half each call: O(log n) time and stack.",
+  "concepts": [
+   "One half is always sorted",
+   "Range check on the sorted half",
+   "Distinct elements assumption"
+  ],
+  "review": [
+   "rec2-029 and rec2-030: some handwriting at the top and bottom edges is cut off; the main steps are readable.",
+   "rec2-033 is only the lecture 38 header ('Part 5'). Your document has a typed note 'Same 37' right after this header, which suggests lecture 38 repeats lecture 37's material."
+  ],
+  "shots": [
+   [
+    "rec2-029",
+    "Q: rotated array and step 1",
+    "`arr = [5, 6, 7, 8, 9, 1, 2, 3]`, `s` at index 0, mid circled at 8, `e` at index 7, `target = 7` written top right. (1) if `arr[s] <= arr[mid]`: if `key >= arr[s] && <= arr[mid]` then `end = m - 1`, else `s = m + 1`.",
+    {
+     "unclear": "Part of the drawing is under the course logo and the video bar; the target written at the top right (7) differs from the 8 used in the code."
+    }
+   ],
+   [
+    "rec2-030",
+    "Step 2 and 'else'",
+    "(2) `if key >= arr[m] && <= arr[e]`: `s = m + 1`. (3) else: `e = m - 1`. A box shows `S 6 | 1, 2, 3 e` with the index circled 6 - the right half of the array after the pivot.",
+    {
+     "unclear": "A play icon covers a part of the first line."
+    }
+   ],
+   [
+    "rec2-031",
+    "Code: RBS (start)",
+    "Class RBS in com.kunal.arrays. `int[] arr = {5, 6, 7, 8, 9, 1, 2, 3}; println(search(arr, target: 8, s: 0, e: arr.length - 1));` `static int search(int[] arr, int target, int s, int e) { if (s > e) { return -1; } int m = s + (e - s) / 2; if (arr[m] == target) { return m; }`.",
+    {
+     "unclear": "The code continues below the cut line; the next screenshot shows the rest."
+    }
+   ],
+   [
+    "rec2-032",
+    "Code: RBS (rest)",
+    "`if (arr[s] <= arr[m]) { if (target >= arr[s] && target <= arr[m]) { return search(arr, target, s, m-1); } else { return search(arr, target, m+1, e); } }` then `if (target >= arr[m] && target <= arr[e]) { return search(arr, target, m+1, e); } return search(arr, target, s, m-1);`.",
+    {
+     "code": "        if (arr[s] <= arr[m]) {\n            if (target >= arr[s] && target <= arr[m]) {\n                return search(arr, target, s, m-1);\n            } else {\n                return search(arr, target, m+1, e);\n            }\n        }\n\n        if (target >= arr[m] && target <= arr[e]) {\n            return search(arr, target, m+1, e);\n        }\n\n        return search(arr, target, s, m-1);\n    }"
+    }
+   ],
+   [
+    "rec2-033",
+    "Lecture 38 header",
+    "Sidebar crop: 38. Recursion - Array Questions Part 5 (21 min). Title only: no lecture content captured.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Rotated binary search, tested on every element",
+    "file": "t4-4/RotatedBinarySearch.java",
+    "walk": [
+     [
+      "if (arr[s] <= arr[m])",
+      "The left half [s..m] is sorted."
+     ],
+     [
+      "target >= arr[s] && target <= arr[m]",
+      "Target is inside the sorted left half: go left."
+     ],
+     [
+      "target >= arr[m] && target <= arr[e]",
+      "Otherwise the right half is sorted: is the target inside it?"
+     ],
+     [
+      "for (int v : arr)",
+      "Self-check: every element is found at its own index (prints BUG if not)."
+     ]
+    ],
+    "flow": "search(8): s=0,e=7,m=3, arr[3]=8, found. For 4 (absent) the range shrinks until s > e and -1 is returned.",
+    "edge": [
+     "Not rotated at all: behaves like normal binary search.",
+     "Two-element arrays like {3, 1}: `arr[s] <= arr[m]` handles m == s.",
+     "Duplicates can break the half-sorted test (not supported)."
+    ]
+   }
+  ],
+  "uses": [
+   "Searching logs or time-series stored in a ring buffer.",
+   "Interview problem 'Search in Rotated Sorted Array'."
+  ],
+  "mistakes": [
+   "Using `<` instead of `<=` in `arr[s] <= arr[m]`, failing when m == s.",
+   "Wrong range checks (forgetting the equality at the ends)."
+  ],
+  "practices": [
+   "Test with 1 and 2 elements and with every element in the array."
+  ],
+  "qa": [
+   [
+    "Why is one half always sorted?",
+    "Because the array has at most one rotation point, and it lies in only one of the two halves."
+   ],
+   [
+    "Complexity?",
+    "O(log n) time, O(log n) stack recursively; O(1) space iteratively."
+   ],
+   [
+    "How do duplicates break it?",
+    "If arr[s] == arr[m] == arr[e] you cannot tell which half is sorted; worst case O(n)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Find 3 and 9 in the example array by hand."
+   ],
+   [
+    "Intermediate",
+    "Write the iterative version."
+   ],
+   [
+    "Advanced",
+    "Find the rotation point (minimum element) with binary search."
+   ]
+  ],
+  "summary": [
+   "Rotated array = two sorted pieces.",
+   "Pick the sorted half, test whether the target lies in it.",
+   "Still O(log n) with distinct elements."
+  ],
+  "related": [
+   "t2-4",
+   "t4-3"
+  ]
+ },
+ {
+  "id": "t4-5",
+  "title": "Pattern printing with recursion",
+  "source": "RECURSION1.docx (Lecture 39)",
+  "simple": "Printing a star triangle normally uses two loops (rows and columns). With recursion the two loop counters become two arguments: `r` (rows left) and `c` (current column).",
+  "detailed": [
+   "Typed headings in your document: *Same 37*, *Print pattern using recursion*, *Print normal triangle*. The picture asks for 4 stars on the first line, then 3, 2, 1 (rows labelled 4, 3, 2, 1).",
+   "`triangle(r, c)`: if `r == 0` return (no rows left). If `c < r` print `*` and call `triangle(r, c + 1)` (same row, next column). **else** the row is full: print a newline and call `triangle(r - 1, 0)` (next row, restart column).",
+   "The call chain for r = 4: `(4,0) -> (4,1) -> (4,2) -> (4,3) -> newline -> (3,0)...`.",
+   "**Normal (ascending) triangle** `triangle2`: put the print **after** the recursive call so the stars come out while the stack unwinds, which flips the order of the rows. The hand drawing for `triangle2` traces `(3,0) -> (3,1) -> (3,2) -> (2,0) -> (2,1) -> (1,0) -> (0,0)`."
+  ],
+  "why": "This shows that a loop nest is just recursion with several arguments, and reinforces the idea that code **before** vs **after** the recursive call reverses the output order.",
+  "internals": "Think of `c` as the inner loop counter and `r` as the outer loop counter. Each star adds a frame, and the depth reaches about r(r+1)/2 frames for the whole pattern, so the stack grows with the total number of stars, which is a good reason to prefer loops in production. In `triangle2` the work after the call executes in reverse call order.",
+  "concepts": [
+   "Two arguments = nested loops",
+   "Print before the call: descending rows",
+   "Print after the call: ascending rows"
+  ],
+  "review": [
+   "rec2-038: the else-branch of `triangle2` is cut off at the cursor: the line that prints the newline is not visible. It is completed in the added code.",
+   "rec2-037: only a tiny crop of the console output is visible: the highlighted `*`, `**`, `***`, `****` is the ascending triangle."
+  ],
+  "shots": [
+   [
+    "rec2-034",
+    "Lecture 39 header",
+    "Sidebar crop: 39. Recursion - Pattern Questions + Bubble Sort + Selection Sort (33 min). Your document has the typed text *Same 37* just before this image (probably meaning this lecture repeats lecture 37's style).",
+    {}
+   ],
+   [
+    "rec2-035",
+    "Q: print the pattern",
+    "`Q: 4`: stars in four rows: 4, 3, 2, 1 stars (each star circled in red; rows labelled 4, 3, 2, 1 at the left). On the right: `fun(r, c)` with calls `(4, 0)`, `(4, 1)`, `(4, 2)`, `(4, 3)`, then 'newline' and `(3, 0)`. Your typed caption: *Print pattern using recursion*.",
+    {
+     "unclear": "A course logo covers the lower right."
+    }
+   ],
+   [
+    "rec2-036",
+    "Code: triangle",
+    "Class Triangle: main `triangle(r: 4, c: 0);`. `static void triangle(int r, int c) { if (r == 0) { return; } if (c < r) { System.out.print(\"*\"); triangle(r, c + 1); } else { System.out.println(); triangle(r - 1, 0); } }`.",
+    {
+     "code": "public class Triangle {\n    public static void main(String[] args) {\n        triangle(4, 0);\n    }\n\n    static void triangle(int r, int c) {\n        if (r == 0) {\n            return;\n        }\n        if (c < r) {\n            System.out.print(\"*\");\n            triangle(r, c+1);\n        } else {\n            System.out.println();\n            triangle(r-1, 0);\n        }\n    }\n}"
+    }
+   ],
+   [
+    "rec2-037",
+    "Console crop",
+    "A highlighted console with `*`, `**`, `***`, `****` and 'Process...' underneath: the output of a triangle with 1 to 4 stars. Your typed caption: *Print normal triangle*.",
+    {
+     "unclear": "The crop is tiny (109 x 174 px)."
+    }
+   ],
+   [
+    "rec2-038",
+    "Code: triangle2",
+    "`static void triangle2(int r, int c) { if (r == 0) { return; } if (c < r) { triangle2(r, c+1); System.out.print(\"*\"); } else { triangle2(r-1, 0); [cursor] } }`: the print is after the recursive call.",
+    {
+     "code": "    static void triangle2(int r, int c) {\n        if (r == 0) {\n            return;\n        }\n        if (c < r) {\n            triangle2(r, c+1);\n            System.out.print(\"*\");\n        } else {\n            triangle2(r-1, 0);\n            // (cursor here: the newline statement is not visible in the screenshot)\n        }\n    }",
+     "unclear": "The statement under the cursor in the else branch is not visible."
+    }
+   ],
+   [
+    "rec2-039",
+    "Trace for r = 3",
+    "`(3,0) -> (3,1) -> (3,2) -> (2,0)` and `(2,0) -> (2,1) -> (1,0) -> (0,0)`: the calls form the order in which the base case is reached for the ascending triangle.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Both triangles",
+    "file": "t4-5/Patterns.java",
+    "fix": "The course's triangle2 newline is not visible; this version places it after the inner rows so output has no blank first line.",
+    "walk": [
+     [
+      "triangle(r, c + 1) after print(\"*\")",
+      "Print then recurse: columns are printed left to right."
+     ],
+     [
+      "System.out.println(); triangle(r - 1, 0);",
+      "Row done: end the line and start a shorter row."
+     ],
+     [
+      "triangle2(r, c + 1); print(\"*\")",
+      "Print after the call: stars are printed while unwinding."
+     ],
+     [
+      "if (r > 1) System.out.println();",
+      "End the line of the shorter row that just finished; the last row's newline comes from main."
+     ]
+    ],
+    "flow": "triangle(4,0): 4 stars, newline, 3, 2, 1 (inverted). triangle2(4,0): 1, 2, 3, 4 stars (the shorter rows complete first).",
+    "edge": [
+     "r = 0 prints nothing.",
+     "Large r creates r(r+1)/2 frames: r = 200 can overflow the stack."
+    ]
+   }
+  ],
+  "uses": [
+   "Understanding loop-to-recursion conversion.",
+   "Interview warm-ups."
+  ],
+  "mistakes": [
+   "Resetting `c` to `0` when moving to the next row but forgetting the row decrement.",
+   "Printing the newline in the wrong place so rows merge."
+  ],
+  "practices": [
+   "Use loops for real printing; use recursion to practise reasoning."
+  ],
+  "qa": [
+   [
+    "How do two nested loops convert to recursion?",
+    "Each loop variable becomes an argument; the inner loop's end becomes a branch that resets it and moves the outer variable."
+   ],
+   [
+    "Why does moving the print after the call flip the pattern?",
+    "Output happens when frames return, in reverse order of the calls."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Print a 5-row inverted triangle."
+   ],
+   [
+    "Intermediate",
+    "Print a right-aligned triangle with spaces."
+   ],
+   [
+    "Advanced",
+    "Print a pyramid (centred) recursively."
+   ]
+  ],
+  "summary": [
+   "r and c replace the two loop counters.",
+   "Print before the call = one order; after the call = reversed order.",
+   "Recursion uses a frame per star: fine for practice, poor for big patterns."
+  ],
+  "related": [
+   "t3-1",
+   "t4-6"
+  ]
+ },
+ {
+  "id": "t4-6",
+  "title": "Bubble sort with recursion",
+  "source": "RECURSION1.docx (Lecture 39)",
+  "simple": "Bubble sort swaps neighbouring elements that are in the wrong order. After each full pass the largest remaining element has bubbled to the end. The two loops become two recursion arguments `r` and `c`.",
+  "detailed": [
+   "Typed heading: *Bubble sort*. Hand drawing: `4, 3, 2, 1` -> compare 4 and 3 and swap -> `3, 4, 2, 1` -> compare 4 and 2, swap -> `3, 2, 4, 1` -> compare 4 and 1, swap -> `3, 2, 1, 4`: the biggest is at the end after the first pass. Repeat on the shorter prefix. The right column shows the call arguments `(4,0), (4,1), (4,2), (4,3)` - the same `(r, c)` idea as the triangle pattern.",
+   "Code: `bubble(arr, r, c)`: `if (r == 0) return;` `if (c < r) { if (arr[c] > arr[c+1]) { swap } bubble(arr, r, c+1); } else { bubble(arr, r-1, 0); }`. `main` calls `bubble(arr, arr.length - 1, 0)` with `{4, 3, 2, 1}` and prints `Arrays.toString(arr)`.",
+   "**Why r = length - 1?** The inner comparison reads `arr[c+1]`, so `c` must stop at `length - 2`, i.e. `c < r` with `r = length - 1`."
+  ],
+  "pros": [
+   "Simple; stable; detects sorted input quickly in the loop version",
+   "Sorts in place"
+  ],
+  "cons": [
+   "O(n^2) time",
+   "Recursion adds O(n^2) stack frames here (one per comparison)"
+  ],
+  "use": [
+   "Teaching, tiny arrays"
+  ],
+  "avoid": [
+   "Anything beyond a few hundred elements"
+  ],
+  "why": "It shows how any pair of nested loops can be expressed recursively and prepares for selection sort and merge sort.",
+  "internals": "Total comparisons are (n-1) + (n-2) + ... + 1 = n(n-1)/2, and in this recursive form each comparison is one call, but the stack depth is also about n^2/2 because calls are nested. For n = 5,000 that is about 12.5 million nested frames, which will overflow the stack. A loop version has constant stack.",
+  "concepts": [
+   "Adjacent swap",
+   "Largest bubbles to the end",
+   "Outer pass r, inner index c"
+  ],
+  "corrections": [
+   "The recursive bubble sort uses O(n^2) stack depth (every comparison is a nested call), not O(n); this is fine for the lecture's small arrays but not usable for big inputs."
+  ],
+  "review": [
+   "rec2-041 is a one-line crop; rec2-044 is the next topic's drawing (it shows the triangle pattern with the selection sort arguments)."
+  ],
+  "shots": [
+   [
+    "rec2-040",
+    "Bubble sort by hand",
+    "Your typed caption: *Bubble sort*. Left: `4, 3, 2, 1` with the first two circled, then `3, 4, 2, 1` (4 and 2 compared), `3, 2, 4, 1` (4 and 1), `3, 2, 1, 4`. Right: `(4,0)`, `(4,1)`, `(4,2)`, `(4,3)`.",
+    {
+     "unclear": "Some of the top-right entries are cropped."
+    }
+   ],
+   [
+    "rec2-041",
+    "Code: main for bubble",
+    "`int[] arr = {4, 3, 2, 1}; bubble(arr, r: arr.length - 1, c: 0); System.out.println(Arrays.toString(arr));` The top line above it is `triangle2(4, 0);` (cropped).",
+    {
+     "code": "        int[] arr = {4, 3, 2, 1};\n        bubble(arr, arr.length - 1, 0);\n        System.out.println(Arrays.toString(arr));"
+    }
+   ],
+   [
+    "rec2-042",
+    "Code: bubble",
+    "`static void bubble(int[] arr, int r, int c) { if (r == 0) { return; } if (c < r) { if (arr[c] > arr[c+1]) { // swap int temp = arr[c]; arr[c] = arr[c+1]; arr[c+1] = temp; } bubble(arr, r, c+1); } else { bubble(arr, r-1, 0); } }`.",
+    {
+     "code": "    static void bubble(int[] arr, int r, int c) {\n        if (r == 0) {\n            return;\n        }\n\n        if (c < r) {\n\n            if (arr[c] > arr[c+1]) {\n                // swap\n                int temp = arr[c];\n                arr[c] = arr[c+1];\n                arr[c+1] = temp;\n            }\n\n            bubble(arr, r, c+1);\n        } else {\n            bubble(arr, r-1, 0);\n        }\n    }\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Recursive bubble sort",
+    "file": "t4-6/BubbleSortRec.java",
+    "walk": [
+     [
+      "if (r == 0) return;",
+      "All passes done."
+     ],
+     [
+      "if (arr[c] > arr[c + 1])",
+      "Neighbours out of order: swap through temp."
+     ],
+     [
+      "bubble(arr, r, c + 1);",
+      "Inner loop: next pair."
+     ],
+     [
+      "bubble(arr, r - 1, 0);",
+      "Pass finished: the largest of the unsorted part is now at index r; sort the first r elements."
+     ]
+    ],
+    "flow": "For {4,3,2,1}: pass 1 moves 4 to the end ({3,2,1,4}), pass 2 moves 3 ({2,1,3,4}), pass 3 moves 2 ({1,2,3,4}).",
+    "edge": [
+     "Already sorted input is still fully scanned in this version.",
+     "Single element: r = 0, returns.",
+     "Duplicates are kept in order (stable) because equal neighbours are not swapped (`>`)."
+    ]
+   }
+  ],
+  "uses": [
+   "Teaching sorting concepts."
+  ],
+  "mistakes": [
+   "Using `c <= r` and reading `arr[c+1]` out of bounds.",
+   "Using `>=` (unstable and wasteful)."
+  ],
+  "practices": [
+   "Use `Arrays.sort` in real code."
+  ],
+  "qa": [
+   [
+    "Time complexity?",
+    "Best (loop version with swap flag) O(n), average and worst O(n^2)."
+   ],
+   [
+    "Is bubble sort stable?",
+    "Yes, with a strict `>` comparison."
+   ],
+   [
+    "Why r = length - 1?",
+    "The comparison reads arr[c+1], so c must stay below length - 1."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace {3,1,2} by hand."
+   ],
+   [
+    "Intermediate",
+    "Add an early exit when a pass makes no swaps."
+   ],
+   [
+    "Advanced",
+    "Count swaps recursively and return the number of inversions."
+   ]
+  ],
+  "summary": [
+   "Two loops = two arguments (r, c).",
+   "Each pass sends the largest remaining to the end.",
+   "O(n^2) time; recursive form also uses O(n^2) stack."
+  ],
+  "related": [
+   "t4-5",
+   "t4-7"
+  ]
+ },
+ {
+  "id": "t4-7",
+  "title": "Selection sort with recursion",
+  "source": "RECURSION1.docx (Lecture 39)",
+  "simple": "Selection sort repeatedly finds the **largest** element of the unsorted part and swaps it to the end of that part. Recursion tracks the unsorted size `r`, the scan position `c` and the index of the maximum `max`.",
+  "detailed": [
+   "Typed heading: *Selection sort*. Hand drawing: `4, 3, 2, 1` -> select the maximum (circled) -> swap it with the last position of the unsorted part, ending up with `.., 4` and so on; the drawing marks `r`, `c`, `max` with `(4, 0, 0)`.",
+   "Code: `selection(arr, r, c, max)`: `if (r == 0) return;` `if (c < r) { if (arr[c] > arr[max]) { selection(arr, r, c+1, c); } else { selection(arr, r, c+1, max); } } else { swap arr[max] with arr[r-1]; selection(arr, r-1, 0, 0); }`. `main` calls `selection(arr, arr.length, 0, 0)`.",
+   "So the **inner loop** is the `c < r` branch (scanning and tracking max); when the scan is over, swap and restart with `r - 1`."
+  ],
+  "pros": [
+   "Only n swaps",
+   "Simple"
+  ],
+  "cons": [
+   "O(n^2) comparisons always",
+   "Not stable"
+  ],
+  "use": [
+   "Tiny arrays; when swaps are expensive"
+  ],
+  "avoid": [
+   "Large arrays"
+  ],
+  "why": "A second example of a double loop converted to recursion, this time carrying an extra variable (`max`) that must be passed to the next call: it shows 'what goes into the arguments'.",
+  "internals": "`max` holds the index of the largest element seen so far in this pass; passing it as an argument keeps it alive across calls. Each pass makes r comparisons and one swap; total comparisons n(n-1)/2. Because a swap can move an element past equal ones, selection sort is not stable.",
+  "concepts": [
+   "Track index of maximum",
+   "Swap to the end of unsorted part",
+   "Arguments r, c, max"
+  ],
+  "review": [
+   "rec2-044 appears under bubble sort in your document order but is the drawing of the combined `(r, c, max)` arguments used here; rec2-043's drawing is hard to read in places (an 8 appears next to the numbers 4 3 2 1, probably the lecturer's example of the maximum)."
+  ],
+  "shots": [
+   [
+    "rec2-043",
+    "Selection sort by hand",
+    "Your typed caption: *Selection sort*. `4, 3, 2, (8), 1` with the maximum circled and arcs showing it moves to the end; next row `4, 3, 2, 1, 8`: after selecting and swapping, then `1, 3, 2, 4, 8`... then `1, 2, 3, 4, 8`.",
+    {
+     "unclear": "The handwriting is partly cropped; the extra 8 looks like an illustrative larger value placed at the end, not part of the code's example {4,3,2,1}."
+    }
+   ],
+   [
+    "rec2-044",
+    "Pattern and sort arguments together",
+    "Top: the triangle star pattern with call tree `(4,0)`, `(4,1)`, `(4,2)`, `(4,3)`, 'newline'. Blue overlay: `r, c, max` with `(4, 0, 0)` -> `(4, 1, ...)` and the circled 4 as the current maximum. A blue circle `4` and `3, 8, 1` under the first column.",
+    {
+     "unclear": "Dense drawing, covered at the bottom by the progress bar and logo."
+    }
+   ],
+   [
+    "rec2-045",
+    "Code: selection",
+    "`static void selection(int[] arr, int r, int c, int max) { if (r == 0) { return; } if (c < r) { if (arr[c] > arr[max]) { selection(arr, r, c+1, c); } else { selection(arr, r, c+1, max); } } else { int temp = arr[max]; arr[max] = arr[r-1]; arr[r-1] = temp; selection(arr, r-1, 0, 0); } }`.",
+    {
+     "code": "    static void selection(int[] arr, int r, int c, int max) {\n        if (r == 0) {\n            return;\n        }\n        if (c < r) {\n            if (arr[c] > arr[max]) {\n                selection(arr, r, c+1, c);\n            } else {\n                selection(arr, r, c+1, max);\n            }\n        } else {\n            int temp = arr[max];\n            arr[max] = arr[r-1];\n            arr[r-1] = temp;\n            selection(arr, r-1, 0, 0);\n        }\n    }"
+    }
+   ],
+   [
+    "rec2-046",
+    "Code: main",
+    "`triangle2(4, 0);` (cropped), `int[] arr = {4, 3, 2, 1}; selection(arr, arr.length, 0, 0); System.out.println(Arrays.toString(arr));`.",
+    {
+     "code": "    public static void main(String[] args) {\n        int[] arr = {4, 3, 2, 1};\n        selection(arr, arr.length, 0, 0);\n        System.out.println(Arrays.toString(arr));\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Recursive selection sort",
+    "file": "t4-7/SelectionSortRec.java",
+    "walk": [
+     [
+      "arr[c] > arr[max]",
+      "A bigger element found: its index c becomes the new max."
+     ],
+     [
+      "selection(arr, r, c + 1, c)",
+      "Continue scanning with the updated maximum."
+     ],
+     [
+      "swap arr[max] and arr[r - 1]",
+      "Pass done: move the maximum to the end of the unsorted part."
+     ],
+     [
+      "selection(arr, r - 1, 0, 0)",
+      "Restart with one fewer unsorted element, max reset to index 0."
+     ]
+    ],
+    "flow": "{4,3,2,1}: the maximum 4 (index 0) is swapped with index 3 giving {1,3,2,4}; then 3 with index 2: {1,2,3,4}; then the rest.",
+    "edge": [
+     "Empty array: r = 0, returns immediately.",
+     "Duplicates: equal values are not `>`, so the earlier index remains the max; the sort is not stable."
+    ]
+   }
+  ],
+  "uses": [
+   "Teaching; situations with very costly swaps."
+  ],
+  "mistakes": [
+   "Not resetting `max` to 0 for the next pass.",
+   "Swapping with `arr[r]` instead of `arr[r-1]`."
+  ],
+  "practices": [
+   "Name the arguments (rows left, column, max index) in comments."
+  ],
+  "qa": [
+   [
+    "Why is selection sort not stable?",
+    "The swap can jump an element over equal elements."
+   ],
+   [
+    "Number of swaps?",
+    "At most n-1."
+   ],
+   [
+    "Best case?",
+    "Still O(n^2) comparisons."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Sort {3,1,2} on paper."
+   ],
+   [
+    "Intermediate",
+    "Modify to select the minimum and sort from the front."
+   ],
+   [
+    "Advanced",
+    "Make it stable by shifting instead of swapping."
+   ]
+  ],
+  "summary": [
+   "Scan with c, remember max; swap to position r-1 and shrink r.",
+   "Extra state (max) travels as an argument.",
+   "O(n^2) time, few swaps, not stable."
+  ],
+  "related": [
+   "t4-6",
+   "t4-8"
+  ]
+ },
+ {
+  "id": "t4-8",
+  "title": "Merge sort and its complexity",
+  "source": "RECURSION1.docx (Lecture 40)",
+  "simple": "Merge sort splits the array in half, sorts each half (by calling itself), then **merges** the two sorted halves into one sorted array. Merging two sorted lists is easy: always take the smaller front element.",
+  "detailed": [
+   "**The three steps (slide):** (1) divide the array into 2 parts, (2) get both parts sorted via recursion, (3) merge the two sorted parts. Example: `[8, 3, 4 | 12, 5, 6]` -> sorted halves `[3, 4, 8]` and `[5, 6, 12]` -> merged `[3, 4, 5, 6, 8, 12]`.",
+   "**Merging (explain step 3):** `arr1 = [3, 5, 9, 19, 32]`, `arr2 = [4, 6, 8]`. Keep one pointer in each, copy the smaller into a new array of size `arr1.length + arr2.length`: `[3, 4, 5, 6, 8, 9, 19, 32]`.",
+   "**Code** (course): `mergeSort(arr)`: if `arr.length == 1` return `arr`; `mid = arr.length / 2`; `left = mergeSort(Arrays.copyOfRange(arr, 0, mid))`; `right = mergeSort(Arrays.copyOfRange(arr, mid, arr.length))`; return `merge(left, right)`. `merge` uses indexes `i, j, k`, a `while (i < first.length && j < second.length)` loop and two cleanup loops for **the remaining elements** ('it may be possible that one of the arrays is not complete').",
+   "**Time complexity, step by step.** At every level the N elements are merged, so each level costs O(N). The array size goes N, N/2, N/4, ... N/2^k = 1, so the number of levels is `k = log2 N`. Total O(N log N). **Space** is O(N) for the temporary arrays.",
+   "**Recurrence form** (your typed note: *Akram baji formula*, i.e. the Akra-Bazzi method): `T(N) = T(N/2) + T(N/2) + (N - 1) = 2 T(N/2) + (N - 1)`. The slides then integrate and end with **O(N log N)**."
+  ],
+  "pros": [
+   "Guaranteed O(N log N)",
+   "Stable",
+   "Good for linked lists and external sorting"
+  ],
+  "cons": [
+   "O(N) extra memory",
+   "More copying than quick sort for arrays"
+  ],
+  "use": [
+   "Sorting linked lists",
+   "When stability and worst-case guarantees matter"
+  ],
+  "avoid": [
+   "Memory-tight situations on arrays (use heap sort or quick sort)"
+  ],
+  "why": "Merge sort is the standard example of divide and conquer and of solving a recurrence. Java's `Arrays.sort` for objects uses Timsort, which is built on merge sort.",
+  "internals": "Each recursive call returns a **new** sorted array, so no element is changed in place. At depth d there are 2^d subarrays of size N/2^d, and merging them all touches N elements: N work per level, log N levels. The merge loop is linear because i and j only move forward. The base condition is a one-element array, which is sorted by definition.",
+  "concepts": [
+   "Divide, recurse, merge",
+   "Merge of two sorted arrays",
+   "N work per level x log N levels",
+   "T(N) = 2T(N/2) + N-1",
+   "Akra-Bazzi / recursion tree"
+  ],
+  "corrections": [
+   "rec2-061: the final complexity is handwritten with an ambiguous symbol that can be read as 'O(N + log N)'. From the preceding derivation (N per level x log N levels) and the integration on the next slides it must be **O(N log N)**. Please check the video.",
+   "Your typed note 'Akram baji formula' refers to the **Akra-Bazzi** method for solving divide-and-conquer recurrences (inferred from the slide content).",
+   "`mergeSort` of an **empty** array never reaches length 1 and recurses forever; add `if (arr.length <= 1) return arr;` in real code."
+  ],
+  "review": [
+   "rec2-062 to rec2-064: heavy calculus on the board; the first line of rec2-063 (the integral limits) is cut off. The conclusion (rec2-064) is O(x log x) with x = N and a circled 'O(N log N)' (partly under the logo).",
+   "rec2-058: the lecturer's 'At every level, N elements are being merged' sentence is cut at the bottom; its meaning is clear from rec2-057."
+  ],
+  "shots": [
+   [
+    "rec2-047",
+    "Lecture 40 header",
+    "Sidebar crop: 40. Merge Sort Using Recursion (Theory + Complexity + Code) (49 min).",
+    {}
+   ],
+   [
+    "rec2-048",
+    "Idea: split, sort each, merge",
+    "`[8, 3, 4]` and `[12, 5, 6]` with arrows to the circled sorted halves `3, 4, 8` and `5, 6, 12`; then 'After sorted -> merge.' giving `[3, 4, 5, 6, 8, 12]`.",
+    {
+     "unclear": "The right edge is covered by the logo."
+    }
+   ],
+   [
+    "rec2-049",
+    "The three steps and how merging works",
+    "(1) Divide array into 2 parts. (2) Get both parts sorted via recursion. (3) Merge the two sorted parts. 'Explain 3': `arr1 = [3, 5, 9, 19, 32]`, `arr2 = [4, 6, 8]`, blue arrows are pointers; result `[3, 4, 5, 6, 8, 9, 19, 32]` with 'size (arr1 + arr2)'.",
+    {}
+   ],
+   [
+    "rec2-050",
+    "Recursion tree for [8,3,4,12,5,6]",
+    "The left half `8,3,4` splits into `8,3` and `4`; `8,3` splits into `8` and `3`. Right half `12,5,6` waits. Black arrows show the divide steps.",
+    {}
+   ],
+   [
+    "rec2-051",
+    "Returning and merging (left half)",
+    "Red: `[3, 4, 8]` returns up; below `8,3` merged to `3, 8` and the `4` returns; the arrows show 'merge' as the calls return.",
+    {
+     "unclear": "Logo covers the bottom right."
+    }
+   ],
+   [
+    "rec2-052",
+    "Merging the left half, then the right",
+    "Left half result `[3, 4, 8]` circled in red; the right half `12, 5, 6` also circled with its own result starting to appear (`6, 5...` cropped).",
+    {
+     "unclear": "Top right is cropped ('merge', `[6, 5`)."
+    }
+   ],
+   [
+    "rec2-053",
+    "Code: mergeSort",
+    "`static int[] mergeSort(int[] arr) { if (arr.length == 1) { return arr; } int mid = arr.length / 2; int[] left = mergeSort(Arrays.copyOfRange(arr, from: 0, mid)); int[] right = mergeSort(Arrays.copyOfRange(arr, mid, arr.length)); return merge(left, right); }`.",
+    {
+     "code": "    static int[] mergeSort(int[] arr) {\n        if (arr.length == 1) {\n            return arr;\n        }\n\n        int mid = arr.length / 2;\n\n        int[] left = mergeSort(Arrays.copyOfRange(arr, 0, mid));\n        int[] right = mergeSort(Arrays.copyOfRange(arr, mid, arr.length));\n\n        return merge(left, right);\n    }"
+    }
+   ],
+   [
+    "rec2-054",
+    "Code: main",
+    "Class MergeSort: `int[] arr = {5, 4, 3, 2, 1}; arr = mergeSort(arr); System.out.println(Arrays.toString(arr));`.",
+    {
+     "code": "public class MergeSort {\n    public static void main(String[] args) {\n        int[] arr = {5, 4, 3, 2, 1};\n        arr = mergeSort(arr);\n        System.out.println(Arrays.toString(arr));\n    }"
+    }
+   ],
+   [
+    "rec2-055",
+    "Code: merge (main loop)",
+    "`private static int[] merge(int[] first, int[] second) { int[] mix = new int[first.length + second.length]; int i = 0; int j = 0; int k = 0; while (i < first.length && j < second.length) { if (first[i] < second[j]) { mix[k] = first[i]; i++; } else { mix[k] = second[j]; j++; } k++; }`.",
+    {
+     "code": "    private static int[] merge(int[] first, int[] second) {\n        int[] mix = new int[first.length + second.length];\n\n        int i = 0;\n        int j = 0;\n        int k = 0;\n\n        while (i < first.length && j < second.length) {\n            if (first[i] < second[j]) {\n                mix[k] = first[i];\n                i++;\n            } else {\n                mix[k] = second[j];\n                j++;\n            }\n            k++;\n        }",
+     "unclear": "The bottom of this screenshot (after `k++;`) continues in the next one."
+    }
+   ],
+   [
+    "rec2-056",
+    "Code: merge (remaining elements)",
+    "Comments '// it may be possible that one of the arrays is not complete' and '// copy the remaining element'. `while (i < first.length) { mix[k] = first[i]; i++; k++; }` and the same for `second`/`j`; finally `return mix;`.",
+    {
+     "code": "        // it may be possible that one of the arrays is not complete\n        // copy the remaining elements\n        while (i < first.length) {\n            mix[k] = first[i];\n            i++;\n            k++;\n        }\n\n        while (j < second.length) {\n            mix[k] = second[j];\n            j++;\n            k++;\n        }\n\n        return mix;\n    }"
+    }
+   ],
+   [
+    "rec2-057",
+    "Complexity: sizes per level",
+    "An N-element array splits into N/2 and N/2, then four boxes of N/4. Annotation: `N/2 + N/2 = N`.",
+    {
+     "unclear": "Bottom is cut off."
+    }
+   ],
+   [
+    "rec2-058",
+    "N elements per level",
+    "'At every level, N elements are being merged.' Sizes N, N/2, N/4 listed on the right of the shrinking bars.",
+    {
+     "unclear": "The lower part is covered by the logo."
+    }
+   ],
+   [
+    "rec2-059",
+    "Levels as powers of 2",
+    "N = N/2^0, N/2 = N/2^1, N/4 = N/2^2 ... each next level is one more power of 2.",
+    {
+     "unclear": "The bottom (more levels) is covered by the logo."
+    }
+   ],
+   [
+    "rec2-060",
+    "Solving for the depth k",
+    "The last level has size 1: `1 = N / 2^k` => `2^k = N` => `k log 2 = log N`, hence `k = log_2 N`.",
+    {}
+   ],
+   [
+    "rec2-061",
+    "Total: N per level x log N levels",
+    "`k log 2 = log N`, `k = log_2 N`, then a boxed result written 'O(N log N)' (hand-written with a symbol between N and log N that reads like '+' ), and 'Space complexity: Aux = O(N)'.",
+    {
+     "unclear": "Ambiguous handwriting (see Corrections): it must be N log N."
+    }
+   ],
+   [
+    "rec2-062",
+    "Akra-Bazzi style recurrence",
+    "Your typed caption: *Akram baji formula*. `T(N) = T(N/2) + T(N/2) + (N-1) = 2T(N/2) + (N-1)`. Then `2 x 1/2^p = 1`, so `p = 1`.",
+    {
+     "unclear": "The name in your caption looks like a spelling of 'Akra-Bazzi'."
+    }
+   ],
+   [
+    "rec2-063",
+    "The integral step",
+    "`T(N) = x + x ∫ (u-1)/u^2 du` from 1 to x, splitting into `∫ du/u - ∫ du/u^2 = log u - ∫ u^-2 du = log u + u^-1 = log u + 1/u`.",
+    {
+     "unclear": "The integral limits at the top are cut off."
+    }
+   ],
+   [
+    "rec2-064",
+    "Final result",
+    "`= x + x [log x + 1/x - 1] = x + x log x + 1 - x = O(x log x)` or `O(N log N)` (circled).",
+    {
+     "unclear": "The last circled expression is partly under the logo."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Merge sort with copyOfRange and merge()",
+    "file": "t4-8/MergeSort.java",
+    "fix": "Empty arrays recurse forever in the course version; noted in a comment.",
+    "walk": [
+     [
+      "if (arr.length == 1) return arr;",
+      "Base condition."
+     ],
+     [
+      "Arrays.copyOfRange(arr, 0, mid)",
+      "Copies the left half into a new array (that copying costs O(N) per level)."
+     ],
+     [
+      "return merge(left, right);",
+      "Combine the two sorted halves."
+     ],
+     [
+      "while (i < first.length && j < second.length)",
+      "Take the smaller front element of each sorted array."
+     ],
+     [
+      "the two remaining-element loops",
+      "Only one of them runs: copies the tail of whichever array still has elements."
+     ]
+    ],
+    "flow": "mergeSort({5,4,3,2,1}) splits to {5,4} and {3,2,1}, sorts them to {4,5} and {1,2,3}, and merges to {1,2,3,4,5}. merge({3,5,9,19,32},{4,6,8}) reproduces the slide's {3,4,5,6,8,9,19,32}.",
+    "edge": [
+     "Duplicates: `first[i] < second[j]` takes the right element for ties, which does not preserve stability; use `<=` to keep it stable.",
+     "One element: returned unchanged.",
+     "Empty input never terminates (see Corrections)."
+    ]
+   }
+  ],
+  "uses": [
+   "Sorting linked lists.",
+   "External sorting of files too large for memory.",
+   "Counting inversions."
+  ],
+  "mistakes": [
+   "Forgetting the loops that copy the leftover elements.",
+   "Using `<` instead of `<=` when stability matters.",
+   "Computing mid as (s + e) / 2 with huge indices (overflow)."
+  ],
+  "practices": [
+   "Allocate a single temp array once instead of many copies."
+  ],
+  "qa": [
+   [
+    "Time and space complexity of merge sort?",
+    "O(N log N) time in all cases; O(N) auxiliary space."
+   ],
+   [
+    "Is merge sort stable?",
+    "Yes, if ties are taken from the left array first."
+   ],
+   [
+    "Why N log N?",
+    "N elements merged per level and log2 N levels."
+   ],
+   [
+    "Merge sort vs quick sort?",
+    "Merge sort has a guaranteed bound and is stable but needs O(N) space; quick sort is usually faster in practice and in place but O(N^2) worst case."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Merge {1,4,7} and {2,3,9} by hand."
+   ],
+   [
+    "Intermediate",
+    "Make it stable by changing one operator."
+   ],
+   [
+    "Advanced",
+    "Use merge sort to count inversions in O(N log N)."
+   ]
+  ],
+  "summary": [
+   "Divide, sort halves recursively, merge.",
+   "N work per level x log N levels = O(N log N); space O(N).",
+   "Handle remaining elements after the main merge loop."
+  ],
+  "related": [
+   "t4-9",
+   "t4-10",
+   "t2-4"
+  ]
+ },
+ {
+  "id": "t4-9",
+  "title": "In-place merge sort",
+  "source": "RECURSION1.docx (Lecture 40)",
+  "simple": "Instead of making new smaller arrays at every step, the in-place version keeps working on the **same array** and just remembers which range `[s, e)` it is sorting.",
+  "detailed": [
+   "Typed headings: *Use start middle and end*, *In place merge sort problem*. Slides: for `5 4 3 2 1` (indexes `s=0`, `m=2`, `e=4`/5) a call `(arr, s, m, e)` is made and the array is divided into `(arr, s, m)` and `(arr, m, e)`.",
+   "**Merge step:** after both ranges are sorted, merge them into a temporary `mix` array and **copy back** into the original: `for (k = 0; k < len(mix); k++) arr[s + k] = mix[k]`. The example shows `mix = [1, 2, 3, 4, 5]` written to `arr[3 + 0] = 1`, `arr[3 + 1] = 2`...",
+   "**Code:** `mergeSortInPlace(arr, s, e)`: if `e - s == 1` return; `mid = (s + e) / 2`; recurse on `(s, mid)` and `(mid, e)`; then `mergeInPlace(arr, s, mid, e)`. `mergeInPlace(arr, s, m, e)`: `mix = new int[e - s]`; `i = s; j = m; k = 0`; merge while `i < m && j < e`; copy leftovers; then copy `mix` back with `arr[s + l] = mix[l]`. `main` calls `mergeSortInPlace(arr, 0, arr.length)`."
+  ],
+  "pros": [
+   "No sub-array copies at each recursion level",
+   "Can sort a sub-range of an array"
+  ],
+  "cons": [
+   "Still needs an O(N) temporary buffer in the merge step",
+   "Slightly harder to read"
+  ],
+  "use": [
+   "Sorting part of a large array"
+  ],
+  "avoid": [
+   "When you need strict O(1) extra space (use heap sort)"
+  ],
+  "why": "The same algorithm with a different data-passing style: ranges instead of copies. Understanding the `[s, e)` half-open range is essential for many array algorithms.",
+  "internals": "With half-open ranges `[s, m)` and `[m, e)`, the range length is `e - s` and a one-element range has `e - s == 1`. The merge writes into `mix` and copies back so that the original array always holds the sorted version of the range after the call returns. Because the two recursive calls only receive indexes, no new arrays are allocated for splitting; only `mix` is allocated per merge (O(e - s)).",
+  "concepts": [
+   "Half-open range [s, e)",
+   "Index arguments instead of copies",
+   "Temporary buffer per merge",
+   "Void method that mutates the array"
+  ],
+  "corrections": [
+   "rec2-070 ends with `return mergeInPlace(arr, s, mid, e);` inside a `void` method, which does not compile. rec2-072 shows the fixed line `mergeInPlace(arr, s, mid, e);`. The added code uses the fixed form.",
+   "'In place' here means no sub-arrays are created while dividing; the merge still uses an O(N) buffer, so it is not in place in the strict sense."
+  ],
+  "review": [
+   "rec2-067 and rec2-068: the `mix` example values (1, 4, 3, 4, 5 / 1, 2, ...) are partly illegible; the idea (copy mix back at offset s) is clear from the code."
+  ],
+  "shots": [
+   [
+    "rec2-065",
+    "In-place: s, m, e",
+    "Heading 'In-place:'. `5, 4, 3, 2, 1` with indexes 0-4, `s` at 0, `m` at 2, `e` at 4. Blue: `(arr, s, m, e)` and `[arr, 0, 2, 4]`. Your typed caption: *Use start middle and end*.",
+    {}
+   ],
+   [
+    "rec2-066",
+    "Splitting by indexes",
+    "'In-place:' same array. `(arr, 0, 4)` splits into `(arr, s, m)` on the left and `(arr, m, e)` on the right.",
+    {}
+   ],
+   [
+    "rec2-067",
+    "Merging a range and copying back",
+    "Two sorted parts `4, 5` and `1, 2, 3` circled. 'for (k = 0; k < len(mix); k++) { arr[s + k] = mix[k] }' with `mix = [1, 4, 3, 4, 5]` written at the right.",
+    {
+     "unclear": "The `mix` values written to the right are hard to read."
+    }
+   ],
+   [
+    "rec2-068",
+    "Worked copy-back",
+    "The loop `for (k=0; ...) arr[s+k] = mix[k]` and an example with `s = 3`: `arr[3+0] = 1`, `arr[3+1] = 2`, with k values 0, 1 and the final array bracket `[2, ... 1]`.",
+    {
+     "unclear": "Handwriting is dense; partially under the logo."
+    }
+   ],
+   [
+    "rec2-069",
+    "Recursion tree for in-place sort",
+    "Your typed caption: *In place merge sort problem*. `5, 4` and `3, 2, 1` are split recursively and merged: `[4, 5]` and `[1, 2, 3]` (arrows), with sub-splits `5` and `4`, `3` and `2, 1`, and `[1, 2]` on the way back.",
+    {}
+   ],
+   [
+    "rec2-070",
+    "Code: mergeSortInPlace (first version)",
+    "`static void mergeSortInPlace(int[] arr, int s, int e) { if (e - s == 1) { return; } int mid = (s + e) / 2; mergeSortInPlace(arr, s, mid); mergeSortInPlace(arr, mid, e); return mergeInPlace(arr, s, mid, e); }`.",
+    {
+     "unclear": "The final `return mergeInPlace(...)` is invalid in a void method; it is fixed two screenshots later."
+    }
+   ],
+   [
+    "rec2-071",
+    "Code: main",
+    "`int[] arr = {5, 4, 3, 2, 1}; mergeSortInPlace(arr, s: 0, arr.length); System.out.println(Arrays.toString(arr));`.",
+    {
+     "code": "public class MergeSort {\n    public static void main(String[] args) {\n        int[] arr = {5, 4, 3, 2, 1};\n        mergeSortInPlace(arr, 0, arr.length);\n        System.out.println(Arrays.toString(arr));\n    }"
+    }
+   ],
+   [
+    "rec2-072",
+    "Code: mergeSortInPlace (fixed)",
+    "Same method with the last line changed to `mergeInPlace(arr, s, mid, e);` (no `return`).",
+    {
+     "code": "    static void mergeSortInPlace(int[] arr, int s, int e) {\n        if (e - s == 1) {\n            return;\n        }\n\n        int mid = (s + e) / 2;\n\n        mergeSortInPlace(arr, s, mid);\n        mergeSortInPlace(arr, mid, e);\n\n        mergeInPlace(arr, s, mid, e);\n    }"
+    }
+   ],
+   [
+    "rec2-073",
+    "Code: mergeInPlace (part 1)",
+    "`private static int[] mergeInPlace(int[] arr, int s, int m, int e) { int[] mix = new int[e - s]; int i = s; int j = m; int k = 0; while (i < m && j < e) { if (arr[i] < arr[j]) { mix[k] = arr[i]; i++; } else { mix[k] = arr[j]; j++; } k++; }`.",
+    {
+     "code": "    private static int[] mergeInPlace(int[] arr, int s, int m, int e) {\n        int[] mix = new int[e - s];\n\n        int i = s;\n        int j = m;\n        int k = 0;\n\n        while (i < m && j < e) {\n            if (arr[i] < arr[j]) {\n                mix[k] = arr[i];\n                i++;\n            } else {\n                mix[k] = arr[j];\n                j++;\n            }\n            k++;\n        }",
+     "unclear": "The screenshot shows `int[]` as the return type, but the method has no value to return; the added code uses `void`."
+    }
+   ],
+   [
+    "rec2-074",
+    "Code: mergeInPlace (part 2)",
+    "'// copy the remaining elements': `while (i < m) { mix[k] = arr[i]; i++; k++; }`, `while (j < e) { mix[k] = arr[j]; j++; k++; }`, then `for (int l = 0; l < mix.length; l++) { arr[s+l] = mix[l]; }`.",
+    {
+     "code": "        // copy the remaining elements\n        while (i < m) {\n            mix[k] = arr[i];\n            i++;\n            k++;\n        }\n\n        while (j < e) {\n            mix[k] = arr[j];\n            j++;\n            k++;\n        }\n\n        for (int l = 0; l < mix.length; l++) {\n            arr[s+l] = mix[l];\n        }\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Merge sort on index ranges",
+    "file": "t4-9/MergeSortInPlace.java",
+    "fix": "mergeInPlace is declared void and mergeSortInPlace no longer `return`s it.",
+    "walk": [
+     [
+      "if (e - s == 1) return;",
+      "A one-element range is sorted."
+     ],
+     [
+      "int mid = (s + e) / 2;",
+      "Split point of the half-open range."
+     ],
+     [
+      "mergeSortInPlace(arr, s, mid); mergeSortInPlace(arr, mid, e);",
+      "Sort both halves in place."
+     ],
+     [
+      "new int[e - s]",
+      "Buffer sized for just this range."
+     ],
+     [
+      "arr[s + l] = mix[l];",
+      "Copy the merged range back to the original positions."
+     ]
+    ],
+    "flow": "mergeSortInPlace(arr,0,5) sorts {5,4,3,2,1}; the third test shows that only indices 1..4 of {9,8,7,6,5,4} are sorted: [9, 5, 6, 7, 8, 4].",
+    "edge": [
+     "An empty range (e == s) would not hit `e - s == 1` and would recurse forever; guard with `e - s <= 1` if empty ranges are possible.",
+     "Sorting a sub-range leaves other indices untouched."
+    ]
+   }
+  ],
+  "uses": [
+   "Sorting a window of a large array."
+  ],
+  "mistakes": [
+   "Forgetting the offset `s +` when copying back.",
+   "Using the wrong end convention (inclusive vs exclusive)."
+  ],
+  "practices": [
+   "Document that ranges are [s, e).",
+   "Prefer `e - s <= 1` as the base condition."
+  ],
+  "qa": [
+   [
+    "How is this different from the first merge sort?",
+    "It passes index ranges and mutates the array instead of returning new arrays."
+   ],
+   [
+    "Is it truly in place?",
+    "No: each merge uses a temporary buffer, so extra space is O(N)."
+   ],
+   [
+    "Why mid = (s + e) / 2 is fine here?",
+    "Overflow is only a concern for indexes near 2^30; for safety use s + (e - s) / 2."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace mergeSortInPlace on {3,1,2}."
+   ],
+   [
+    "Intermediate",
+    "Make the base case `e - s <= 1`."
+   ],
+   [
+    "Advanced",
+    "Allocate one shared buffer for the whole sort."
+   ]
+  ],
+  "summary": [
+   "Pass s, m, e instead of copying arrays.",
+   "Merge into a buffer, then copy back at offset s.",
+   "Time O(N log N), still O(N) space for the buffer."
+  ],
+  "related": [
+   "t4-8",
+   "t4-10"
+  ]
+ },
+ {
+  "id": "t4-10",
+  "title": "Quick sort",
+  "source": "RECURSION1.docx (Lecture 41)",
+  "simple": "Quick sort picks a **pivot**, rearranges the array so everything smaller is on the left and everything bigger is on the right, then sorts the left and right parts the same way. The pivot ends up exactly where it belongs.",
+  "detailed": [
+   "**Pivot:** choose any element; after the first pass all elements `< p` are on its left, and elements `> p` on its right. Example `5, 4, 3, 2, 1` with pivot 4 becomes `1, 3, 2, 4, 5` (left `[1,3,2]`, pivot 4, right `[5]`); then the left part is sorted recursively (pivot 3 gives `[1,2,3]`).",
+   "**How to put the pivot at the correct position (two pointers):** `s` starts at the left, `e` at the right. `while (arr[s] < p) s++;` then `while (arr[e] > p) e--;` then, if `s <= e`, swap and move both inward. When the pointers cross, `e` and `s` mark the **low** and **high** boundaries of the two parts; the recursive calls are `sort(nums, low, e)` and `sort(nums, s, hi)`.",
+   "**How to pick the pivot:** a random element, a corner element, or the middle element (the course code uses the middle: `m = s + (e - s) / 2`, `pivot = nums[m]`). The slide with `{10, 80, 30, 90, 40, 50, 70}` shows a partition around the **last** element (70), then around 50, 40, 30 and 80, as a recursion tree (that picture looks like a third-party diagram).",
+   "**Complexity.** Partition cost is O(N). If the pivot splits into `k` and `N-k-1`: `T(N) = T(k) + T(N-k-1) + O(N)`. **Worst case** `k = 0` (for example a sorted array with a corner pivot): `T(N) = T(0) + T(N-1) + O(N) = T(N-1) + O(N) = O(N^2)`. **Best case** `k = N/2`: `T(N) = 2T(N/2) + O(N) = O(N log N)`. The lecture says to check the Space & Time Complexity lecture for the full derivation.",
+   "**Notes from the slide:** quick sort is **not stable**; it is **in-place**, which is why it is preferred for arrays instead of merge sort (merge sort takes O(N) extra space); merge sort is better for linked lists because of non-contiguous memory allocation. **Hybrid sorting (Tim Sort):** merge sort + insertion sort, works well with partially sorted data."
+  ],
+  "pros": [
+   "Fast in practice, cache friendly",
+   "In place (O(log N) stack on average)",
+   "Simple code"
+  ],
+  "cons": [
+   "O(N^2) worst case with bad pivots",
+   "Not stable"
+  ],
+  "use": [
+   "General-purpose in-memory sorting of primitives"
+  ],
+  "avoid": [
+   "When stability or a strict worst-case guarantee is required (use merge sort/Timsort)"
+  ],
+  "why": "Quick sort is the most used sorting idea in practice and a staple of interviews (partitioning is also the core of Quickselect and the Dutch National Flag problem).",
+  "internals": "The partition loop `while (s <= e)` moves `s` right past elements smaller than the pivot, moves `e` left past elements larger than the pivot, and swaps the first pair that is out of place. Elements equal to the pivot stop both pointers, so they are swapped, which balances duplicates well. After the loop, `[low..e]` are all <= pivot and `[s..hi]` are all >= pivot; the pivot value is in the middle region, so the two recursive calls never need to touch it again. Using the middle element as pivot makes already-sorted input behave well (balanced splits).",
+  "concepts": [
+   "Pivot",
+   "Partition with two pointers s and e",
+   "T(N) = T(k) + T(N-k-1) + O(N)",
+   "Worst O(N^2), best/average O(N log N)",
+   "Not stable, in place",
+   "Tim Sort (merge + insertion)"
+  ],
+  "corrections": [
+   "The slide states quick sort is 'not stable' and 'in-place'; both are correct. The remark in the code that 'if it is already sorted it will not swap' is not quite true: with the `s <= e` condition the pointers still meet and swap the pivot with itself; the middle pivot just keeps the split balanced."
+  ],
+  "review": [
+   "rec2-084: the diagram is not handwritten by the lecturer; it looks like an external illustration of partitioning around the last element. Its content is described exactly as shown.",
+   "rec2-083: the last sentence ('main + tells us which ... you') is cut off at the bottom.",
+   "rec2-079: a blue overlay `1, 2, 3` over the left part is the lecturer's annotation of the sorted left half."
+  ],
+  "shots": [
+   [
+    "rec2-075",
+    "Lecture 41 header",
+    "Sidebar crop: 41. Quick Sort Using Recursion (Theory + Complexity + Code) (42 min).",
+    {}
+   ],
+   [
+    "rec2-076",
+    "What a pivot is",
+    "'Pivot: choose any element -> after first pass all the elements < p will be on LHS of p & elements > p will be at RHS of p.' Array `5, 4, 3, 2, 1` below.",
+    {}
+   ],
+   [
+    "rec2-077",
+    "One pass with pivot 4",
+    "`5, (4), 3, 2, 1` -> `1, 3, 2, (4), 5`: the pivot 4 circled; left part (blue) `1, 3, 2`, right part `5`.",
+    {}
+   ],
+   [
+    "rec2-078",
+    "The two sides",
+    "Left `1, 3, 2` and right `[5]` after the first partition around 4; sub-calls shown with arrows.",
+    {}
+   ],
+   [
+    "rec2-079",
+    "Recursing on the left",
+    "'what ...' The first pass result `1, 3, 2 | 4 | 5` and the left part sorted again with pivot 3: `1, (3), 2` -> `[1, 2, 3]`; the right `[5]` is already sorted.",
+    {
+     "unclear": "The question at the top left ('what ...') is cut off."
+    }
+   ],
+   [
+    "rec2-080",
+    "How to put the pivot at the correct position?",
+    "The left part sorted as `[1, 2, 3]` (circled red/blue). New question 'How to put pivot at correct position?' with `s`, pivot `p` = 4 (circled), `3, 2`, and `e` at 1.",
+    {}
+   ],
+   [
+    "rec2-081",
+    "Swapping s and e",
+    "`s, (4) p, 3, 2, 1 e` with `p = 4`. Arcs show `s` (5) and `e` (1) being swapped: `1, 4, 3, 2, 5`. Then `s` and `e` move inward and eventually the order is `1, 2, 3, 4, 5`.",
+    {}
+   ],
+   [
+    "rec2-082",
+    "The while loops",
+    "`1, 4, 3, 2, 5` with `s` at 4, `e` at 2. Below: `1, 2, 3, (4), 5`, `[1, 2, 3]` and `s, p, e`. Red notes: 'while n[s] < p: s++'.",
+    {
+     "unclear": "The bottom of the loop notes is covered by the logo."
+    }
+   ],
+   [
+    "rec2-083",
+    "Low and high",
+    "Array `[1, (2), 3]` with `s`, `p`, `e` marked; arrows to `(low, end)` and `(s, high)`: the two ranges for the recursive calls. Notes: 'while n[s] < p: s++', 'while n[e] > p: e--', '`s` & `end` ... low & high', 'main ... tells us which ... you ...'.",
+    {
+     "unclear": "The last note is cut off."
+    }
+   ],
+   [
+    "rec2-084",
+    "Quick sort partition tree (external diagram)",
+    "`{10, 80, 30, 90, 40, 50, 70}` with 70 circled: 'Partition around 70 (Last element)' gives `{10, 30, 40, 50}` (pivot 50) and `{90, 80}` (pivot 80). `{10, 30, 40}` partitions around 40, then `{10, 30}` around 30, ending in `{10}` and `{ }`. `{90}` and `{ }` on the right.",
+    {
+     "unclear": "Looks like a third-party figure rather than the lecturer's own writing."
+    }
+   ],
+   [
+    "rec2-085",
+    "How to pick pivot",
+    "'How to pick pivot:' random element, corner element, pick the middle element. A bar with the pivot `p` marked in the middle of N elements.",
+    {
+     "unclear": "Bottom right covered by the logo."
+    }
+   ],
+   [
+    "rec2-086",
+    "Recurrence for any split",
+    "`k | p | (N-k-1)` for an array of N elements, and `T(N) = T(k) + T(N-k-1) + O(N)`.",
+    {}
+   ],
+   [
+    "rec2-087",
+    "Worst case",
+    "'Worst case: k = 0'. A sorted array like `3, 5, 8, 9, 20, 34, 18` (pivot at the end) leaves a part of size (n-1).",
+    {
+     "unclear": "Right edge cropped."
+    }
+   ],
+   [
+    "rec2-088",
+    "Worst case: O(N^2)",
+    "`T(N) = T(0) + T(N-1) + O(N)` => `T(N) = T(N-1) + O(N)` => `O(N^2)`. 'check S & T complexity lecture for complete derivation'.",
+    {}
+   ],
+   [
+    "rec2-089",
+    "Best case",
+    "'Best case: k = N/2' gives `T(N) = T(N/2) + T(N/2) + O(N) = 2T(N/2) + O(N)`.",
+    {
+     "unclear": "Bottom edge cropped by the logo."
+    }
+   ],
+   [
+    "rec2-090",
+    "Notes on quick sort",
+    "Notes: not stable (already covered in the initial sorting video); in-place, which is why it is preferred for arrays instead of merge sort (MS takes O(N) extra space); MS is better in linked lists due to memory allocation being not continuous.",
+    {}
+   ],
+   [
+    "rec2-091",
+    "Hybrid sorting algorithm (Tim Sort)",
+    "'Hybrid sorting algorithms (Tim Sort): Merge sort + Insertion sort -> works well with partially sorted data.'",
+    {}
+   ],
+   [
+    "rec2-092",
+    "Code: QuickSort (start)",
+    "`import java.util.Arrays; public class QuickSort { main: int[] arr = {5, 4, 3, 2, 1}; sort(arr, low: 0, hi: arr.length - 1); println(Arrays.toString(arr)); }` `static void sort(int[] nums, int low, int hi) { if (low >= hi) { return; } int s = low; int e = hi; int m = s + (e - s) / 2; int pivot = nums[m]; while (s <= e) {`.",
+    {
+     "code": "import java.util.Arrays;\n\npublic class QuickSort {\n    public static void main(String[] args) {\n        int[] arr = {5, 4, 3, 2, 1};\n        sort(arr, 0, arr.length - 1);\n        System.out.println(Arrays.toString(arr));\n    }\n\n    static void sort(int[] nums, int low, int hi) {\n        if (low >= hi) {\n            return;\n        }\n\n        int s = low;\n        int e = hi;\n        int m = s + (e - s) / 2;\n        int pivot = nums[m];\n\n        while (s <= e) {"
+    }
+   ],
+   [
+    "rec2-093",
+    "Code: the scanning loops",
+    "`while (s <= e) { // also a reason why if its already sorted it will not swap while (nums[s] < pivot) { s++; } while (nums[e] > pivot) { e--; } if (s <= e) { int temp = nums[s]; nums[s] = nums[e]; nums[e] = temp; s++; e--; } } }`.",
+    {
+     "code": "        while (s <= e) {\n\n            // also a reason why if its already sorted it will not swap\n            while (nums[s] < pivot) {\n                s++;\n            }\n            while (nums[e] > pivot) {\n                e--;\n            }\n\n            if (s <= e) {\n                int temp = nums[s];\n                nums[s] = nums[e];\n                nums[e] = temp;\n                s++;\n                e--;\n            }\n        }\n    }"
+    }
+   ],
+   [
+    "rec2-094",
+    "Code: the recursive calls",
+    "The swap block ending with `s++; e--;` then '// now my pivot is at correct index, please sort two halves now' and `sort(nums, low, e); sort(nums, s, hi);`.",
+    {
+     "code": "        // now my pivot is at correct index, please sort two halves now\n        sort(nums, low, e);\n        sort(nums, s, hi);\n    }"
+    }
+   ],
+   [
+    "rec2-095",
+    "Code: main (final)",
+    "`public class QuickSort { public static void main(String[] args) { int[] arr = {5, 4, 3, 2, 1}; sort(arr, low: 0, hi: arr.length - 1); System.out.println(Arrays.toString(arr)); } }`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Quick sort exactly as taught, with tests",
+    "file": "t4-10/QuickSort.java",
+    "walk": [
+     [
+      "int pivot = nums[m];",
+      "Middle element as the pivot value."
+     ],
+     [
+      "while (nums[s] < pivot) s++;",
+      "Skip elements already on the correct (left) side."
+     ],
+     [
+      "while (nums[e] > pivot) e--;",
+      "Skip elements already on the correct (right) side."
+     ],
+     [
+      "swap, s++, e--",
+      "Both pointers hold misplaced elements: swap them and move on."
+     ],
+     [
+      "sort(nums, low, e); sort(nums, s, hi);",
+      "When the pointers cross, sort the left part [low..e] and right part [s..hi]."
+     ]
+    ],
+    "flow": "{5,4,3,2,1}: pivot 3; swap 5 and 1 -> {1,4,3,2,5}; then swap 4 and 2 -> {1,2,3,4,5}; pointers cross; the two parts are already sorted. The slide's example {10,80,30,90,40,50,70} sorts to [10, 30, 40, 50, 70, 80, 90].",
+    "edge": [
+     "Many duplicates: equal elements stop both pointers and are swapped, giving balanced partitions.",
+     "Empty array: low = 0, hi = -1 returns at once.",
+     "Adversarial inputs can still cause O(N^2) with a fixed middle pivot; randomise the pivot to avoid it."
+    ]
+   }
+  ],
+  "uses": [
+   "Default sort for primitives in Java (`Arrays.sort(int[])` uses dual-pivot quick sort).",
+   "Quickselect for finding the k-th element."
+  ],
+  "mistakes": [
+   "Recursing on `(low, s)` and `(e, hi)` instead of `(low, e)` and `(s, hi)`.",
+   "Using `<` / `>` with `s < e` in the swap condition and missing the case s == e.",
+   "Forgetting that quick sort is not stable."
+  ],
+  "practices": [
+   "Choose the pivot randomly or with median-of-three on adversarial data.",
+   "Recurse into the smaller part first to keep the stack O(log N)."
+  ],
+  "qa": [
+   [
+    "Average and worst-case time of quick sort?",
+    "Average O(N log N); worst O(N^2) when splits are very unbalanced (k = 0)."
+   ],
+   [
+    "Is quick sort stable? In place?",
+    "Not stable; in place (O(log N) stack on average)."
+   ],
+   [
+    "Why prefer quick sort for arrays and merge sort for linked lists?",
+    "Quick sort partitions in place with random access; merge sort needs O(N) extra for arrays but merges linked lists in O(1) extra space and does not need random access."
+   ],
+   [
+    "What is Tim Sort?",
+    "A hybrid of merge sort and insertion sort that exploits existing runs in the data."
+   ],
+   [
+    "How can you avoid the worst case?",
+    "Randomise or take the median of three for the pivot."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Partition {7,2,9,4} by hand with the middle pivot."
+   ],
+   [
+    "Intermediate",
+    "Print the array after every partition for {10,80,30,90,40,50,70}."
+   ],
+   [
+    "Advanced",
+    "Implement Quickselect to find the k-th smallest in O(N) average time."
+   ]
+  ],
+  "summary": [
+   "Pick a pivot, partition so smaller values are left and larger values right, recurse on both sides.",
+   "Two pointers s and e do the partition in place.",
+   "Average O(N log N), worst O(N^2); not stable; in place.",
+   "Hybrid algorithms like Tim Sort combine merge and insertion sort."
+  ],
+  "related": [
+   "t4-8",
+   "t4-9",
+   "t2-4"
+  ]
+ }
+]

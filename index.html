@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA in Java - Course Notes</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Toggle navigation">&#9776;</button>
+  <div class="crumbs" id="crumbs"></div>
+  <div class="topbar-actions">
+    <input id="inSearch" type="search" placeholder="Find in this topic..." aria-label="Search within topic">
+    <span id="inCount" class="muted"></span>
+    <button id="bmBtn" class="btn">&#9734; Bookmark</button>
+    <button id="doneBtn" class="btn">&#10003; Mark complete</button>
+    <button id="printBtn" class="btn">Print</button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-title" id="courseTitle">Course</div>
+    <div class="progress"><div class="progress-bar" id="progBar"></div></div>
+    <div class="muted small" id="progText"></div>
+  </div>
+  <input id="gSearch" type="search" placeholder="Search all topics..." aria-label="Search topics">
+  <div id="gResults" class="results" hidden></div>
+  <div class="side-tools">
+    <button class="link" id="expAll">Expand all</button> <button class="link" id="colAll">Collapse all</button>
+  </div>
+  <a class="ov-link" id="ovLink" href="#/">&#9638; Overview <span class="muted small">all chapters &amp; topics</span></a>
+  <a class="ov-link" id="probLink" href="#/problems">&#128187; Problems &amp; Code <span class="muted small">programs only, tree list</span></a>
+  <nav id="tree" aria-label="Course topics"></nav>
+  <div class="side-block"><h4>Bookmarks</h4><ul id="bmList"></ul></div>
+  <div class="side-block"><h4>Recently viewed</h4><ul id="recentList"></ul></div>
+  <div class="side-block"><a href="source-coverage-report.html">Source coverage report</a></div>
+</aside>
+
+<main class="content" id="content" tabindex="-1"></main>
+
+<aside class="rightpanel" id="rightpanel">
+  <h4>On this page</h4><ul id="toc"></ul>
+  <h4>Key concepts</h4><ul id="concepts"></ul>
+  <h4>Related topics</h4><ul id="related"></ul>
+</aside>
+
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lb-bar"><button id="lbIn" class="btn">+</button><button id="lbOut" class="btn">-</button><button id="lbReset" class="btn">Fit</button><button id="lbClose" class="btn">Close (Esc)</button><span id="lbCap" class="lb-cap"></span></div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+</div>
+
+<script src="data/course-content.js"></script>
+<script src="js/search.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

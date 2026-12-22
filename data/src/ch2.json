@@ -1,0 +1,795 @@
+[
+ {
+  "id": "t2-1",
+  "title": "Function calls and the call stack",
+  "source": "RECURSION.docx (Lecture 26, Part 1)",
+  "simple": "When one function calls another, the first one **waits**. The computer keeps a pile of waiting functions called the **call stack**. The function on top of the pile runs; when it finishes it is removed and the one underneath continues.",
+  "detailed": [
+   "The lecture builds the idea with a chain of functions: `main` calls `print1`, which prints and calls `print2`, which calls `print3`, and so on to `print5`. None of the earlier functions has finished when `print5` runs, so all six (main plus five) are on the stack at once.",
+   "Two rules from the handwritten slide: **while a function has not finished executing it remains in the stack**, and **when a function finishes it is removed from the stack** and control goes back to its caller.",
+   "This is last-in, first-out (LIFO). The output order of the chain depends on where the `println` is relative to the call: printing before the call gives 1,2,3,4,5; printing after the call gives the reverse."
+  ],
+  "why": "Recursion is nothing more than a function calling itself, so every recursive call adds a frame to this same stack. If you can trace a chain of different functions, you can trace recursion, because the stack behaves the same way.",
+  "internals": "Each call creates a **stack frame** containing the parameters, local variables and the return address (where to continue in the caller). `print1(1)` pushes a frame holding n=1. Calling `print2(2)` pushes another frame on top. When `print5` returns, the JVM pops its frame and resumes `print4` right after the call instruction. The stack size is limited (default about 512KB-1MB per thread), which is why very deep chains fail with `StackOverflowError`.",
+  "concepts": [
+   "Call stack",
+   "Stack frame",
+   "LIFO",
+   "A function that has not returned stays on the stack"
+  ],
+  "shots": [
+   [
+    "rec-001",
+    "Section 4 header",
+    "Udemy sidebar: Section 4 Introduction to Recursion - Learn In The Best Way, five lectures (26-30), 1hr 55min, 0/5 complete. Lecture 26 is highlighted. Marks the start of the recursion notes.",
+    {}
+   ],
+   [
+    "rec-002",
+    "Calling one function from main",
+    "IntelliJ code in package com.kunal: `public class Main` with `main` containing the comment '// write a function that prints hello world' and a call `message();`. Below is `static void message() { System.out.println(\"Hello World\"); }`.",
+    {
+     "code": "package com.kunal;\n\npublic class Main {\n\n    public static void main(String[] args) {\n        // write a function that prints hello world\n        message();\n    }\n\n    static void message() {\n        System.out.println(\"Hello World\");\n    }\n\n}"
+    }
+   ],
+   [
+    "rec-003",
+    "Functions calling functions",
+    "The lower part of a class: message2 prints Hello World then calls message3(); message3 prints then calls message4(); message4 prints. It shows one function calling the next in a chain, where each waits for the next.",
+    {
+     "code": "    static void message2() {\n        System.out.println(\"Hello World\");\n        message3();\n    }\n\n    static void message3() {\n        System.out.println(\"Hello World\");\n        message4();\n    }\n\n    static void message4() {\n        System.out.println(\"Hello World\");\n    }\n\n}",
+     "unclear": "Only the lower half of the class is visible; the top (message, message2's start) is on the previous screenshot."
+    }
+   ],
+   [
+    "rec-004",
+    "Debugger paused inside print4",
+    "IntelliJ debugger view in file NumbersExample.java. The highlighted line is `print5(5);` inside print4, with inline values `n: 4`. The debugger console (bottom) shows the Java path, so the program is paused with print4 active.",
+    {
+     "unclear": "Cropped: the lower debugger panel (frames list) is cut off, so the stack frames are not visible."
+    }
+   ],
+   [
+    "rec-005",
+    "Handwritten: how function calls work",
+    "Left: a vertical stack drawn bottom to top: main, print1(1), print2(2), print3(3), print4(4), print5(5). Middle column 'Output': 1, 2, 3, 4, 5. Right-hand notes: while the function is not finished executing it will remain in the stack; when a function finishes executing it is removed from the stack and the ... (cut off).",
+    {
+     "unclear": "The black player box hides the end of the second note. Meaning is consistent with LIFO: control returns to the function underneath."
+    }
+   ],
+   [
+    "rec-006",
+    "Code: print1 to print5",
+    "Methods print1..print5. Each prints `n` then calls the next function with the next number, e.g. print1 prints n then calls `print2(2)`.",
+    {
+     "code": "    static void print1(int n) {\n        System.out.println(n);\n        print2(2);\n    }\n\n    static void print2(int n) {\n        System.out.println(n);\n        print3(3);\n    }\n\n    static void print3(int n) {\n        System.out.println(n);\n        print4(4);\n    }\n\n    static void print4(int n) {\n        System.out.println(n);\n        print5(5);\n    }\n\n    static void print5(int n) {",
+     "unclear": "The body of print5 is cut off at the bottom of the screenshot."
+    }
+   ],
+   [
+    "rec-007",
+    "Lecture 27 header",
+    "Sidebar crop: 27. Introduction to Recursion - Learn In The Best Way Part - 2 (26 min). Title only; the next screenshots belong to this lecture.",
+    {}
+   ],
+   [
+    "rec-008",
+    "Code: print1 to print5 (second capture)",
+    "Same methods as the earlier screenshot, captured while the lecturer highlights `print3(n: 3)`. Shows the call chain again before turning it into a recursive function.",
+    {}
+   ]
+  ],
+  "corrections": [
+   "The handwritten 'Output' column shows 1-5 in order, which is correct only because each method prints before calling the next. If the print came after the call the order would be reversed (see Chapter 3, `n` to 1 and 1 to `n`)."
+  ],
+  "code": [
+   {
+    "title": "Call chain with enter/exit trace",
+    "file": "t2-1/CallStackDemo.java",
+    "walk": [
+     [
+      "static int depth = 0;",
+      "Counts open frames so output can be indented; it is only for printing."
+     ],
+     [
+      "print1(1)",
+      "Prints 'enter', then calls print2 and waits; the 'exit' line prints only after print2 returns."
+     ],
+     [
+      "print5",
+      "The top of the stack. It prints and returns immediately, so it exits first."
+     ],
+     [
+      "main prints 'main ends...'",
+      "Reached only when every function above it has returned."
+     ]
+    ],
+    "flow": "Entries are printed in call order (print1 first); exits are printed in reverse (print5 finishes first, then print4's exit line, and so on up to print1). The indentation grows by one level per frame, mirroring the stack height.",
+    "edge": [
+     "If print3 threw an exception, print4 and print5 would never run and the exit lines for 1-3 would be skipped as the exception unwinds the stack."
+    ]
+   }
+  ],
+  "uses": [
+   "Understanding stack traces: they are a printout of this stack.",
+   "Debuggers show the same stack in the Frames panel."
+  ],
+  "mistakes": [
+   "Thinking a function ends when it calls another; it only pauses.",
+   "Confusing the order of output when the print is before vs after the call."
+  ],
+  "practices": [
+   "Draw the stack as a vertical pile when tracing.",
+   "Use a debugger and read the frames panel."
+  ],
+  "qa": [
+   [
+    "What is stored in a stack frame?",
+    "Parameters, local variables, and the return address of the call."
+   ],
+   [
+    "Which data structure is the call stack?",
+    "A stack: last in, first out."
+   ],
+   [
+    "What does a stack trace show?",
+    "The chain of method calls active when the exception was created, innermost call first."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace on paper the output of the course's print1..print5 chain."
+   ],
+   [
+    "Intermediate",
+    "Move the `println` after the call in each method. What is the new order and why?"
+   ],
+   [
+    "Advanced",
+    "Run the demo in a debugger, put a breakpoint in print5 and read the Frames panel."
+   ]
+  ],
+  "summary": [
+   "A running function that calls another stays on the stack until the callee returns.",
+   "Frames are removed in reverse order of creation (LIFO).",
+   "Recursion uses this same mechanism."
+  ],
+  "related": [
+   "t2-2",
+   "t1-2"
+  ]
+ },
+ {
+  "id": "t2-2",
+  "title": "Recursion basics: base condition and stack overflow",
+  "source": "RECURSION.docx (Lectures 26-27)",
+  "simple": "Recursion is a function that **calls itself**. To avoid calling forever, it must have a **base condition**: a case where it stops and does not call itself again.",
+  "detailed": [
+   "The lecture's task: write a function that takes a number and prints the first 5 numbers 1 2 3 4 5. Instead of print1...print5, one function `print(n)` prints `n` and calls `print(n + 1)`. Each call to `print` is a **separate call on the stack**, even though the code is the same.",
+   "Without a stop, the calls never end: **every call takes some memory**, the stack fills, the computer's limit is exceeded and Java throws `StackOverflowError`. The fix is the **base condition**: the condition where the recursion stops making new calls. In the course it is `if (n == 5) { println(5); return; }`.",
+   "**Why recursion?** (1) It helps solve bigger, complex problems in a simple way. (2) A recursive solution can be converted to iteration and vice versa. (3) Space complexity is not constant because of recursive calls (each pending call uses stack space).",
+   "**Visualising recursion** (marked VVVI, 'very very very important') draws `main() -> print(1) -> print(2) -> print(3) -> print(4) ...` as a chain, 'Program start' at the top and 'Program over' after the returns come back up. The lecturer calls this the **recursion tree**."
+  ],
+  "pros": [
+   "Short, readable solutions for problems that split into smaller copies",
+   "Natural fit for trees, backtracking, divide and conquer"
+  ],
+  "cons": [
+   "Uses stack memory per call (O(depth) space)",
+   "Deep recursion risks StackOverflowError",
+   "Can be slower than a loop because of call overhead"
+  ],
+  "use": [
+   "When the problem is defined in terms of a smaller version of itself",
+   "Tree and graph traversal"
+  ],
+  "avoid": [
+   "When recursion depth can reach tens of thousands and a loop is just as clear"
+  ],
+  "why": "Everything that follows in this course (Fibonacci, binary search, merge sort, quick sort, backtracking, trees) is built on this idea. Missing or wrong base conditions are the number one recursion bug.",
+  "internals": "Calling `print(1)` pushes a frame (n=1); inside it `print(2)` pushes another; this continues to `print(5)`, which hits the base condition and returns. Each frame is then popped in reverse order. The total live frames at the deepest point is 5, so space is O(n) for printing n numbers. With no base case frames keep being pushed until the thread's stack memory (about 1 MB by default) is exhausted and the JVM raises StackOverflowError.",
+  "concepts": [
+   "Recursive call",
+   "Base condition",
+   "Recursion tree",
+   "StackOverflowError",
+   "Space complexity O(depth)"
+  ],
+  "review": [
+   "rec-011: the stack drawing includes print(6) and outputs 1-6 while the code uses base case n == 5; the slide is an earlier illustration of a stack that grows past 5 (see its explanation)."
+  ],
+  "shots": [
+   [
+    "rec-009",
+    "Recursive print, first draft",
+    "Class NumbersExampleRecursion in package com.kunal. Comments: '// write a function that takes in a number and prints it' and '// print first 5 numbers: 1 2 3 4 5'. `main` calls `print(1)`. `print(int n)` prints `n` then calls `print(n + 1)`: there is no base condition yet.",
+    {
+     "code": "package com.kunal;\n\npublic class NumbersExampleRecursion {\n    public static void main(String[] args) {\n        // write a function that takes in a number and prints it\n        // print first 5 numbers: 1 2 3 4 5\n\n        print(1);\n    }\n\n    static void print(int n) {\n        System.out.println(n);\n        print(n + 1);\n    }\n}"
+    }
+   ],
+   [
+    "rec-010",
+    "Adding the base condition",
+    "`print` now starts with `if (n == 5) { System.out.println(5); return; }` and then prints `n` and calls `print(n + 1)`. The `return` stops the recursion at 5.",
+    {
+     "code": "public class NumbersExampleRecursion {\n    public static void main(String[] args) {\n        // write a function that takes in a number and prints\n        // print first 5 numbers: 1 2 3 4 5\n\n        print(1);\n    }\n\n    static void print(int n) {\n        if (n == 5) {\n            System.out.println(5);\n            return;\n        }\n        System.out.println(n);\n        print(n + 1);\n    }\n}",
+     "unclear": "Comment lines on the right edge are cropped; the logic is fully visible."
+    }
+   ],
+   [
+    "rec-011",
+    "Recursive function for the same problem (stack drawing)",
+    "Title 'Recursive function for the same:'. A stack with print(6)?, print(5), print(4), print(3), print(2), print(1), main(), and the outputs 1 to 6 on the right. Note on the right: 'Base condition in recursion: condition where our recursion will stop making new calls.'",
+    {
+     "unclear": "The top frame is hard to read (looks like print(6) overlapped by print(5)) and the output column ends in 6, but the final code stops at 5. Treat the top of the drawing as illustrative."
+    }
+   ],
+   [
+    "rec-012",
+    "Comment: every call is a separate call in the stack",
+    "The code with `if (n == 5) { System.out.println(5); return; }`, `System.out.println(n);` and then the comments '// recursive call' and '// if you are calling a function again and again, you can treat it as a separate call in the stack', followed by `print(n + 1);`.",
+    {
+     "code": "        if (n == 5) {\n            System.out.println(5);\n            return;\n        }\n        System.out.println(n);\n\n        // recursive call\n        // if you are calling a function again and again, you can treat it as a separate call in the stack\n        print(n + 1);\n    }\n}"
+    }
+   ],
+   [
+    "rec-013",
+    "What happens without a base condition",
+    "Handwritten: stack of print(1) over main with 'every call of function will take some memory'. Right: 'No base condition -> function calls will keep happening, stack will be filled again and again -> memory of computer will exceed the limit -> Stack overflow error'.",
+    {
+     "unclear": "The top of the drawing is cropped, and a black player box covers part of the lower right."
+    }
+   ],
+   [
+    "rec-014",
+    "Why recursion?",
+    "Handwritten 'Why Recursion?' with three starred answers: it helps us in solving bigger/complex problems in a simple way; you can convert recursion solution into iteration and vice versa; space complexity is not constant because of recursive calls.",
+    {
+     "unclear": "The last word area is partly covered by the player box; the sentence is complete enough to read."
+    }
+   ],
+   [
+    "rec-015",
+    "Visualizing recursion (VVVI)",
+    "Handwritten 'Visualizing Recursion: VVVI'. A vertical chain main() -> print(1) -> print(2) -> print(3) -> print(4) ... with red arrows going back up to 'Program over', and 'Program start' written on the left. A red note on the right reads '// Recursion Tree'.",
+    {
+     "unclear": "The bottom of the chain is hidden by the video progress bar; the pattern continues to print(5)."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Recursive print, missing base condition, and StackOverflowError",
+    "file": "t2-2/CountToFive.java",
+    "origin": "added",
+    "walk": [
+     [
+      "if (n == 5)",
+      "The course's base condition. When true, print 5 and `return` so no new call is made."
+     ],
+     [
+      "print(n + 1);",
+      "The recursive call: a new frame with n+1."
+     ],
+     [
+      "static void noBase(int n)",
+      "Same shape with no stopping rule, so it recurses until the stack is full."
+     ],
+     [
+      "catch (StackOverflowError e)",
+      "Catching an Error is for demonstration only; real programs should fix the recursion."
+     ],
+     [
+      "printUpTo(n, limit)",
+      "Generalised version: stops when `n > limit`, so it can also start from any number."
+     ]
+    ],
+    "flow": "print(1) prints 1..5 and returns; printUpTo prints 3..6; noBase overflows and the error is caught. The exact depth reached is machine dependent, so the program prints only that the depth was large.",
+    "edge": [
+     "`print(5)` prints 5 directly; `print(6)` in the course version would never stop (n==5 is never hit again).",
+     "Large limits in printUpTo (e.g. 100000) can also overflow the stack."
+    ]
+   }
+  ],
+  "uses": [
+   "Walking folders (a folder contains folders).",
+   "Parsing nested data such as JSON or expressions.",
+   "Divide and conquer algorithms (merge sort, quick sort)."
+  ],
+  "mistakes": [
+   "No base condition, or a base condition that can never be reached (n == 5 when n starts at 6).",
+   "Changing the argument in the wrong direction (n - 1 when the base is n == 5).",
+   "Forgetting `return` after the base-case work, so execution falls through to the recursive call."
+  ],
+  "practices": [
+   "Write the base condition first.",
+   "Make sure each call moves strictly toward the base condition.",
+   "Estimate the maximum depth before choosing recursion."
+  ],
+  "qa": [
+   [
+    "What is a base condition?",
+    "The case where the function returns directly without calling itself, ending the recursion."
+   ],
+   [
+    "What causes StackOverflowError?",
+    "Too many nested calls, usually a missing or unreachable base case, exhausting the thread's stack."
+   ],
+   [
+    "Is recursion always slower than iteration?",
+    "Often slightly, due to call overhead and stack use, but the big-O of time can be equal."
+   ],
+   [
+    "What is the space complexity of printing 1..n recursively?",
+    "O(n) because n frames can be on the stack at once."
+   ],
+   [
+    "Can every recursion be turned into a loop?",
+    "Yes, possibly with an explicit stack."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Write `printDown(n)` that prints n to 1 recursively."
+   ],
+   [
+    "Intermediate",
+    "Change `print` so that it prints 5 first and 1 last without changing the call order."
+   ],
+   [
+    "Advanced",
+    "Find the largest n for which your machine can run `sumTo(n)` recursively; then run the JVM with `-Xss4m` and compare."
+   ]
+  ],
+  "summary": [
+   "Recursion = a function calling itself on a smaller or next step.",
+   "The base condition ends recursion; without it you get StackOverflowError.",
+   "Each call is a separate frame, so space is O(depth).",
+   "Drawing the recursion tree is the best way to understand a recursive function."
+  ],
+  "related": [
+   "t2-1",
+   "t2-3",
+   "t3-1"
+  ]
+ },
+ {
+  "id": "t2-3",
+  "title": "Fibonacci and the recursion tree",
+  "source": "RECURSION.docx (Lecture 28, Part 3, and Lecture 29, Part 4)",
+  "simple": "Each Fibonacci number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8, 13... So `fibo(n) = fibo(n-1) + fibo(n-2)`. A function that calls itself **twice** draws a branching **recursion tree**.",
+  "detailed": [
+   "**Recurrence relation.** The course writes the definition as `fibo(N) = fibo(N-1) + fibo(N-2)` and calls it 'common sense'. **Base condition:** the answers we already know, `f(0) = 0` and `f(1) = 1`.",
+   "**Recursion tree.** `fibo(5)` splits into `fibo(4)` and `fibo(3)`; `fibo(4)` splits into `fibo(3)` and `fibo(2)`, and so on until leaves f(1) and f(0). Notice `fibo(3)` is computed twice: this duplicated work makes the naive version exponential.",
+   "**The 5 steps (VVVI) for any recursion problem:** (1) identify whether the problem can be broken into smaller problems, (2) write the recurrence relation if needed, (3) draw the recursion tree, (4) about the tree: see the flow of functions, how they are getting stuck; identify and focus on the left-tree calls and the right-tree calls; draw the tree and pointers again and again with pen and paper; use a debugger, (5) see how the values are returned at each step and where each function call comes out; in the end you come out of `main`.",
+   "**Variables (VVVVVVI).** Think in terms of (1) **arguments**, (2) **return type**, (3) **body of function**; what you need to carry into the next call goes in the arguments."
+  ],
+  "pros": [
+   "Mirrors the mathematical definition",
+   "Easy to prove correct"
+  ],
+  "cons": [
+   "Naive version is O(2^n) time",
+   "Recomputes the same subproblems"
+  ],
+  "use": [
+   "Small n, or as the starting point before memoisation"
+  ],
+  "avoid": [
+   "n above ~40 with the naive version"
+  ],
+  "why": "Fibonacci is the standard first example where a function makes more than one recursive call. It introduces recurrence relations, recursion trees, overlapping subproblems and the motivation for dynamic programming.",
+  "internals": "Calls are explored depth-first, leftmost first: `f(4)` goes to `f(3)`, to `f(2)`, to `f(1)` (returns 1), then `f(0)` (returns 0), and so on. The stack never holds more than n+1 frames (one root-to-leaf path), so space is O(n), while the number of calls is about 2*fib(n+1)-1, i.e. O(phi^n) where phi is about 1.618. In the drawing, the numbered arrows (1..9) record the order in which the tree nodes are visited.",
+  "concepts": [
+   "Recurrence relation",
+   "Base condition f(0), f(1)",
+   "Recursion tree",
+   "Left/right subtree calls",
+   "Overlapping subproblems",
+   "Arguments, return type, body"
+  ],
+  "review": [
+   "rec-019 and rec-020: the lower levels of the trees are cut off by the video, so the leaves are inferred from the pattern.",
+   "rec-018: the equation written at the bottom (fibo(N-1) = fibo(N-2) + fibo(N-3)) is cut off by the player box."
+  ],
+  "shots": [
+   [
+    "rec-016",
+    "Lecture 28 header",
+    "Sidebar crop: 28. Introduction to Recursion - Learn In The Best Way Part - 3 (26 min). Title only.",
+    {}
+   ],
+   [
+    "rec-017",
+    "Find the nth Fibonacci number",
+    "Handwritten: 'Q: Find nth fibonacci number.' Positions 0th, 1st, 2nd, 3rd, 4th, 5th, 6th, 7th hold 0, 1, 1, 2, 3, 5, 8, 13, ... The boxed formula is `Fibo(N) = Fibo(N-1) + Fibo(N-2)` with an arrow to 'Common sense'.",
+    {}
+   ],
+   [
+    "rec-018",
+    "The recurrence, zoomed in",
+    "Closer view of the sequence and the boxed recurrence. Below the box it starts expanding `Fibo(N-1) = Fibo(N-2) + Fibo(N-3)` to show that the same rule applies to the smaller input.",
+    {
+     "unclear": "The expansion at the bottom right is partly hidden by the black player box."
+    }
+   ],
+   [
+    "rec-019",
+    "Recursion tree of fibo(5)",
+    "fibo(5) branches into fibo(4) and fibo(3) with '+' between. fibo(4) branches to fibo(3) and fibo(2); fibo(3) to fibo(2) and fibo(1); fibo(2) to fibo(1) and fibo(0).",
+    {
+     "unclear": "The bottom of the tree is cut off by the player bar."
+    }
+   ],
+   [
+    "rec-020",
+    "Recursion tree of f(4)",
+    "f(4) branches into f(3) and f(2). f(3) into f(2) and f(1); f(2) into f(1) and f(0); the right f(2) begins to split into f(1) and f(0).",
+    {
+     "unclear": "The right part of the tree is covered by the black player box."
+    }
+   ],
+   [
+    "rec-021",
+    "Base condition for Fibonacci",
+    "Notes: 'Break it down into smaller problems.' 'The base condition is represented by answers we already know.' In red: 'In this case, we know that f(0) = 0, f(1) = 1. This is base condition!'",
+    {
+     "unclear": "The line 'f(1) = 1' is partly hidden by the player box."
+    }
+   ],
+   [
+    "rec-022",
+    "Code: fibo",
+    "Class `Fibo`; `main` prints `fibo(7)`; `static int fibo(int n)` has a comment '// base condition', returns n when `n < 2`, otherwise returns `fibo(n-1) + fibo(n-2)`.",
+    {
+     "code": "package com.kunal;\n\npublic class Fibo {\n    public static void main(String[] args) {\n        System.out.println(fibo(7));\n    }\n\n    static int fibo(int n) {\n        // base condition\n        if (n < 2) {\n            return n;\n        }\n        return fibo(n-1) + fibo(n-2);\n    }\n}"
+    }
+   ],
+   [
+    "rec-023",
+    "Recursion tree of f(4) with the stack",
+    "Red/black drawing: f(4) -> f(3) and f(2); f(3) -> f(2) and f(1) (circled); f(2) -> f(1) and f(0). On the left is a stack column of struck-out frames f(0), f(1), f(2), f(3), main. Text: '= 3 Recursive tree'.",
+    {
+     "unclear": "The video box hides the bottom right; the left stack shows the frames being popped (crossed out) as functions return."
+    }
+   ],
+   [
+    "rec-024",
+    "The five steps and the base condition",
+    "Circled 'VVVI'. Steps: 1 Identify if you can break down problem into smaller problems; 2 Write the recurrence relation if needed; 3 Draw the recursive tree; 4 About the tree: ... Top: 'This is base condition!' pointing to the leaves.",
+    {}
+   ],
+   [
+    "rec-025",
+    "Numbering the calls of the tree",
+    "The same f(4) tree with blue circled numbers 1 to 9 marking the order in which calls are made (depth first, left before right), and red return arrows.",
+    {
+     "unclear": "Bottom edge cut off, so numbers beyond 9 (if any) are not visible."
+    }
+   ],
+   [
+    "rec-026",
+    "About the tree (step 4)",
+    "'About the tree': see the flow of functions, how they are getting stuck. Identify and focus on left tree calls and right tree calls. Draw the tree and pointer again and again using pen and paper. Use a debugger to see the ...",
+    {
+     "unclear": "The last line is cut off by the player box ('...to see the')."
+    }
+   ],
+   [
+    "rec-027",
+    "Lecture 29 header",
+    "Sidebar crop: 29. Introduction to Recursion - Learn In The Best Way Part - 4 (26 min).",
+    {}
+   ],
+   [
+    "rec-028",
+    "Step 5 of the method",
+    "'5. See how the values are returned at each step. See where the function call will come out. In the end, you will come out of the ...' (main).",
+    {
+     "unclear": "The end of the sentence is covered by the player box."
+    }
+   ],
+   [
+    "rec-029",
+    "Variables (VVVVVVI)",
+    "'Variables:' (1) Arguments (2) Return Type (3) Body of function. Circled with a red 'VVVVVVI' for very, very important.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Fibonacci: course version, call counting and memoisation",
+    "file": "t2-3/Fibonacci.java",
+    "walk": [
+     [
+      "if (n < 2) return n;",
+      "Base condition, as in the course: fibo(0)=0 and fibo(1)=1."
+     ],
+     [
+      "return fibo(n-1) + fibo(n-2);",
+      "The recurrence relation: two recursive calls, left subtree first."
+     ],
+     [
+      "calls++",
+      "Counts how many calls were made, which equals the number of nodes in the recursion tree."
+     ],
+     [
+      "memo.containsKey(n)",
+      "Added: before recursing, return an answer we already know."
+     ],
+     [
+      "memo.put(n, v)",
+      "Stores each result the first time it is computed."
+     ]
+    ],
+    "flow": "main prints fibo(0..10), then counts calls: fibo(7) = 13 made in 41 calls and fibo(5) in 15 calls; then fiboMemo(50) completes instantly because each n is computed once.",
+    "edge": [
+     "fibo(0) and fibo(1) return directly (1 call).",
+     "A negative n returns n itself (since n < 2), which is not meaningful; validate input in real code.",
+     "fibo(47) is the largest that fits in an int (fibo(47)=2971215073 overflows int; use long)."
+    ]
+   }
+  ],
+  "uses": [
+   "Introductory model for dynamic programming and memoisation.",
+   "Counting ways to climb stairs, tiling and similar recurrences."
+  ],
+  "mistakes": [
+   "Forgetting one base case (only f(0)) so f(1) calls f(-1).",
+   "Assuming the left and right calls run in parallel; they run one after the other.",
+   "Not realising the exponential cost of the naive version."
+  ],
+  "practices": [
+   "Draw the tree for a small n first.",
+   "Write the recurrence in words before the code.",
+   "Use memoisation or a loop when n can be large."
+  ],
+  "qa": [
+   [
+    "What is the time complexity of naive recursive Fibonacci?",
+    "O(2^n) (more precisely O(1.618^n)); space is O(n) for the stack depth."
+   ],
+   [
+    "How do you speed it up?",
+    "Memoisation (top-down DP) or an iterative loop with two variables, giving O(n) time."
+   ],
+   [
+    "What is a recurrence relation?",
+    "An equation that defines a value in terms of smaller values of the same function."
+   ],
+   [
+    "Why does the stack depth equal n and not the number of calls?",
+    "Only one root-to-leaf path of calls is active at a time; finished calls are popped."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Compute fibo(6) by hand using a tree and count the calls."
+   ],
+   [
+    "Intermediate",
+    "Write an iterative Fibonacci with O(1) space."
+   ],
+   [
+    "Advanced",
+    "Prove that the number of calls C(n) satisfies C(n) = C(n-1) + C(n-2) + 1 and find C(10)."
+   ]
+  ],
+  "summary": [
+   "Fibonacci recurrence: f(n) = f(n-1) + f(n-2) with f(0)=0, f(1)=1.",
+   "Draw the recursion tree: visit order is depth first, left to right.",
+   "Naive version repeats work; memoisation fixes that.",
+   "Think in arguments, return type and body of the function."
+  ],
+  "related": [
+   "t2-2",
+   "t2-4",
+   "t3-2"
+  ]
+ },
+ {
+  "id": "t2-4",
+  "title": "Recurrence relations and binary search",
+  "source": "RECURSION.docx (Lecture 29, Part 4)",
+  "simple": "Binary search finds a value in a **sorted** array by checking the middle and throwing away the half that cannot contain it. Doing this recursively gives a **recurrence relation** that tells you how long it takes: F(N) = O(1) + F(N/2).",
+  "detailed": [
+   "**Task:** binary search with recursion. Each call does two things: (1) **compare** the middle element with the target, O(1); (2) **divide** the array into two halves and continue in one of them. The problem size goes N, N/2, N/4, ... so `F(N) = O(1) + F(N/2)`. The O(1) is the comparison and F(N/2) is the work on half the array.",
+   "**Types of recurrence relation (slide):** (1) *Linear recurrence relation*, such as Fibonacci, where the size reduces by a constant (n-1, n-2); (2) *Divide and conquer recurrence relation*, where the size is reduced by a factor, such as binary search (N/2).",
+   "**Which variables to carry?** Variables that will be used in the next call go in the arguments. For binary search these are `s` (start), `e` (end) and the array and target; `m` (middle) is **specific to that call**, so it is a local variable computed inside the body and not passed on.",
+   "**The code** (rec-037): `search(arr, target, s, e)` returns -1 when `s > e`, computes `m = s + (e - s) / 2`, returns `m` if `arr[m] == target`, searches the left half if `target < arr[m]`, otherwise the right half."
+  ],
+  "pros": [
+   "O(log N) time",
+   "Very little code once the base condition is clear"
+  ],
+  "cons": [
+   "Needs sorted input",
+   "Uses O(log N) stack (an iterative loop uses O(1))"
+  ],
+  "use": [
+   "Searching sorted data",
+   "Anywhere you can discard half the search space"
+  ],
+  "avoid": [
+   "Unsorted data (sort first or use linear search)"
+  ],
+  "why": "This is the first time recursion is tied to complexity analysis. The same method (write a recurrence, then solve it) is used for merge sort and quick sort in Chapter 4.",
+  "internals": "Each call shrinks the range [s, e] by about half, so the depth is about log2(N)+1. Unrolling: F(N) = c + F(N/2) = 2c + F(N/4) = ... = k*c + F(N/2^k). The recursion stops when N/2^k = 1, i.e. k = log2(N), so F(N) = O(log N). `m = s + (e - s)/2` equals (s+e)/2 mathematically but avoids int overflow when s+e exceeds 2^31-1. The recursive calls are in tail position, but Java does not do tail-call optimisation, so each still uses a frame.",
+  "concepts": [
+   "Recurrence F(N) = O(1) + F(N/2)",
+   "Linear vs divide-and-conquer recurrences",
+   "Arguments vs call-specific variables",
+   "s, m, e",
+   "O(log N)"
+  ],
+  "review": [
+   "rec-037: the last two `return search(...)` lines are cut off at the right edge ('e:m' and 's:m + 1, e'). They are completed in the code below as `m - 1` and `e`, which is the only version consistent with the logic and with the explanation slides.",
+   "rec-038: the hand-drawn trace is hard to read; it shows nested ovals for the successive subarrays and 'return 6' at the end. Please check it against your video.",
+   "rec-030, rec-031, rec-036: the bottom or right edges are hidden by the video player."
+  ],
+  "shots": [
+   [
+    "rec-030",
+    "Q: Binary search with recursion",
+    "A bar of N elements with a mark at the middle. 1: Comparing -> O(1). 2: Dividing into 2 half; the half bar is labelled N/2 and dots continue. Below it the start of `F(N) = O(1) + F(N/...)`.",
+    {
+     "unclear": "The bottom formula is cut by the player box."
+    }
+   ],
+   [
+    "rec-031",
+    "The recurrence",
+    "The boxed equation `F(N) = O(1) + F(N/2)` with the word 'Recurrence' underneath.",
+    {}
+   ],
+   [
+    "rec-032",
+    "Meaning of each term",
+    "Arrows: O(1) -> 'Comparison'; F(N/2) -> 'Dividing array in half'. Caption 'Recurrence relation'.",
+    {}
+   ],
+   [
+    "rec-033",
+    "Types of recurrence relation",
+    "(1) Linear recurrence relation -> fibo. (2) Divide & conquer recurrence relation (reduced by a factor) -> BS.",
+    {}
+   ],
+   [
+    "rec-034",
+    "Which variables go in the call",
+    "Previous 'VVVVVVI Variables' list with notes: arguments 'will go in next function call'. Circled s, e and m: 'specific to that call'. The question 'Binary search with recursion' with the array and its halves below.",
+    {}
+   ],
+   [
+    "rec-035",
+    "Continuation: where to take which variables",
+    "Hand drawing of a bar with s, m, e at the start, middle and end, and a smaller bar below with s, m, e again: the same variables recomputed for the smaller range.",
+    {
+     "unclear": "Bottom is covered by the player box."
+    }
+   ],
+   [
+    "rec-036",
+    "Body of function and arguments",
+    "Drawn array with s, m (circled) and e; next call's array below it with s, m, e; the word 'body' circled and y() notes.",
+    {
+     "unclear": "Handwriting (y(), 'y(.)') is unclear; it appears to represent the function call for the sub-range."
+    }
+   ],
+   [
+    "rec-037",
+    "Code: recursive binary search",
+    "Class BS in package com.kunal. main: `int[] arr = {1, 2, 3, 4, 55, 66, 78}; int target = 4; System.out.println(search(arr, target, 0, arr.length - 1));`. `search`: `if (s > e) return -1;` `int m = s + (e - s) / 2;` `if (arr[m] == target) return m;` `if (target < arr[m]) return search(arr, target, s, m ...` then `return search(arr, target, m + 1, e...`.",
+    {
+     "code": "package com.kunal;\n\npublic class BS {\n    public static void main(String[] args) {\n        int[] arr = {1, 2, 3, 4, 55, 66, 78};\n        int target = 4;\n        System.out.println(search(arr, target, 0, arr.length - 1));\n    }\n\n    static int search(int[] arr, int target, int s, int e) {\n        if (s > e) {\n            return -1;\n        }\n        int m = s + (e - s) / 2;\n        if (arr[m] == target) {\n            return m;\n        }\n        if (target < arr[m]) {\n            return search(arr, target, s, m - 1);\n        }\n        return search(arr, target, m + 1, e);\n    }\n}",
+     "unclear": "The ends of the last two return lines are cropped in the screenshot; `m - 1` and `e` are the only values consistent with the algorithm and the earlier slides."
+    }
+   ],
+   [
+    "rec-038",
+    "Hand trace of a search that returns 6",
+    "Main() passes the array (indices 0..6, with 3 marked in the middle and 6 at the end). Successive ovals mark smaller ranges (with 5, 6 labels) and the answer is passed back up through each call with the note 'return 6'.",
+    {
+     "unclear": "Handwriting is dense and partly illegible; the general idea (shrinking range, then the value 6 returned unchanged back through all calls) is clear. Verify details in the video."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Recursive binary search with a trace",
+    "file": "t2-4/BinarySearchRecursive.java",
+    "walk": [
+     [
+      "if (s > e) return -1;",
+      "Base condition: the range is empty, so the target is absent."
+     ],
+     [
+      "int m = s + (e - s) / 2;",
+      "Middle of the current range, computed inside the call (call specific)."
+     ],
+     [
+      "if (arr[m] == target) return m;",
+      "Second base condition: found."
+     ],
+     [
+      "return search(arr, target, s, m - 1);",
+      "Recurse on the left half; `return` hands the answer straight back up."
+     ],
+     [
+      "return search(arr, target, m + 1, e);",
+      "Recurse on the right half."
+     ],
+     [
+      "traced(...)",
+      "Added helper that prints s, m, e per call, indented by recursion depth."
+     ]
+    ],
+    "flow": "For target 4 in {1,2,3,4,55,66,78}: s=0,e=6 -> m=3 and arr[3]==4, found at once (index 3). For 66 the trace shows 2 calls: m=3 (arr[3]=4 < 66, go right), then s=4,e=6 gives m=5 and arr[5]=66, found.",
+    "edge": [
+     "Empty array: call with s=0,e=-1 returns -1.",
+     "Target smaller than all or larger than all: ends in an empty range, -1.",
+     "The array must be sorted or the result is undefined."
+    ]
+   }
+  ],
+  "uses": [
+   "Dictionary and database index lookups.",
+   "`Arrays.binarySearch`, finding the first bad version, searching answers by bisection."
+  ],
+  "mistakes": [
+   "Computing m as (s + e) / 2 for very large arrays (overflow).",
+   "Using `m` instead of `m - 1` / `m + 1`, which loops forever.",
+   "Using binary search on unsorted data."
+  ],
+  "practices": [
+   "Keep s and e as arguments and compute m locally.",
+   "Test the empty, one-element, first and last element cases."
+  ],
+  "qa": [
+   [
+    "Time and space complexity of recursive binary search?",
+    "Time O(log N), space O(log N) for the call stack; the iterative version has O(1) space."
+   ],
+   [
+    "Why is s + (e-s)/2 preferred?",
+    "It cannot overflow, unlike (s+e)/2 for large indices."
+   ],
+   [
+    "What are the two types of recurrence relations in the course?",
+    "Linear (e.g. Fibonacci) and divide-and-conquer (size reduced by a factor, e.g. binary search)."
+   ],
+   [
+    "Why is `m` not an argument?",
+    "It is derived from s and e inside each call; only s and e are needed by the next call."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Search 78 and 1 in the example array and write the s, m, e of every call."
+   ],
+   [
+    "Intermediate",
+    "Convert the recursion to a while loop."
+   ],
+   [
+    "Advanced",
+    "Solve F(N) = F(N/2) + 1 by unrolling and prove O(log N); then solve F(N) = 2F(N/2) + N (merge sort)."
+   ]
+  ],
+  "summary": [
+   "Binary search compares in O(1) and halves the range: F(N) = O(1) + F(N/2) = O(log N).",
+   "Linear recurrences reduce by a constant; divide-and-conquer recurrences reduce by a factor.",
+   "Arguments carry what the next call needs; call-specific values are local.",
+   "Two base conditions: empty range, found."
+  ],
+  "related": [
+   "t2-3",
+   "t4-4",
+   "t4-8"
+  ]
+ }
+]

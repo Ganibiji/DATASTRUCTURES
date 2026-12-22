@@ -1,0 +1,2351 @@
+[
+ {
+  "id": "t13-1",
+  "title": "Level order traversal (BFS)",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 73, LeetCode 102)",
+  "simple": "Breadth-first search visits a tree level by level, using a queue.",
+  "detailed": [
+   "Put the root in a queue. While it is not empty, note its size: that is exactly one level.",
+   "Remove that many nodes, record them, and add their children for the next round.",
+   "Use BFS when the answer is near the root or the question is about levels."
+  ],
+  "why": "Most \"per level\" interview questions are this loop with one line changed.",
+  "internals": "`O(N)` time, `O(N)` space for the queue.",
+  "concepts": [
+   "queue",
+   "level size",
+   "BFS"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-001",
+    "Section 15 outline",
+    "Lectures 73-78: binary tree interview questions."
+   ],
+   [
+    "treeq-002",
+    "BFS picture",
+    "1, then 2 3, then 4 5 6 7."
+   ],
+   [
+    "treeq-003",
+    "When to use it",
+    "Answer near the root, or searching by level."
+   ],
+   [
+    "treeq-004",
+    "Queue trace",
+    "Start at the root; take from the front, add children at the back.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-005",
+    "Result by level",
+    "`[[1], [2,3], [4,5,6,7], …]`."
+   ],
+   [
+    "treeq-006",
+    "levelOrder: setup",
+    "Empty result for a null root, then offer the root."
+   ],
+   [
+    "treeq-007",
+    "levelOrder: the loop",
+    "Save the level size before the inner loop."
+   ],
+   [
+    "treeq-008",
+    "LeetCode 102",
+    "`[[3],[9,20],[15,7]]`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 102",
+    "file": "t13-1/LevelOrder.java",
+    "walk": [
+     [
+      "int size = queue.size();",
+      "Fixes how many nodes belong to this level."
+     ],
+     [
+      "queue.offer(n.left)",
+      "Children wait for the next round."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `queue.size()` directly as the loop bound while the queue is growing."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why a queue and not a stack?",
+    "A queue keeps nodes in the order they were found."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "LeetCode 107: levels from the bottom up."
+   ]
+  ],
+  "summary": [
+   "Queue plus level size."
+  ],
+  "related": [
+   "t13-2"
+  ]
+ },
+ {
+  "id": "t13-2",
+  "title": "Level averages and level-order successor",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 73, LeetCode 637)",
+  "simple": "Two small changes to BFS: average each level, or find the node visited right after a given one.",
+  "detailed": [
+   "Average: add the values of a level and divide by the level size. Use `double`.",
+   "Successor (asked by Google): run BFS, stop after handling the key node (its children already queued), then the front of the queue is the answer.",
+   "The last node of the tree has no successor."
+  ],
+  "why": "Both show how little of the BFS loop needs to change.",
+  "internals": "`O(N)` time and space.",
+  "concepts": [
+   "average per level",
+   "successor = queue.peek()"
+  ],
+  "corrections": [
+   "Screenshot 13, line 80, reads `if (currentNode.val = key)` with a single `=`. That assigns and does not compile for an `int` condition; it must be `==`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-009",
+    "LeetCode 637",
+    "`[3, 14.5, 11]`."
+   ],
+   [
+    "treeq-010",
+    "Queue trace again",
+    "The level order written out.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-011",
+    "Successor question",
+    "14 → 7 and 11 → 36."
+   ],
+   [
+    "treeq-012",
+    "Tracing to 14",
+    "After removing 14 its children are queued and 7 is at the front.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-013",
+    "findSuccessor",
+    "BFS with `break` at the key, return `peek()`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Averages and successor",
+    "file": "t13-2/AveragesAndSuccessor.java",
+    "walk": [
+     [
+      "sum / size",
+      "Average of one level."
+     ],
+     [
+      "if (n.val == key) break;",
+      "Stop after the key's children were added."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Breaking before adding the key node's children."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Successor of the last node?",
+    "`null`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Find the level-order predecessor."
+   ]
+  ],
+  "summary": [
+   "Change what happens per node or per level."
+  ],
+  "related": [
+   "t13-1",
+   "t13-3"
+  ]
+ },
+ {
+  "id": "t13-3",
+  "title": "Zigzag level order",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 74, LeetCode 103)",
+  "simple": "Read the levels alternately left-to-right and right-to-left, using a double-ended queue.",
+  "detailed": [
+   "Normal level: remove from the **front**, add children at the **back**, left then right.",
+   "Reverse level: remove from the **back**, add children at the **front**, right then left.",
+   "Flip the `reverse` flag once, after the whole level."
+  ],
+  "why": "It shows what a deque adds over a queue.",
+  "internals": "`O(N)` time and space.",
+  "concepts": [
+   "Deque",
+   "reverse flag"
+  ],
+  "corrections": [
+   "Screenshot 17 has `reverse = !reverse` inside the `for` loop, so the direction changes after every node. Screenshot 18 moves it after the loop, which is right. The added program prints both results."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-014",
+    "LeetCode 103",
+    "`[[3],[20,9],[15,7]]`."
+   ],
+   [
+    "treeq-015",
+    "The plan on paper",
+    "`rev` alternates each level.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-016",
+    "Setup",
+    "A `Deque` and `reverse = false`."
+   ],
+   [
+    "treeq-017",
+    "Flag inside the for loop",
+    "Line 124 flips `reverse` after every node."
+   ],
+   [
+    "treeq-018",
+    "Flag after the for loop",
+    "The corrected position."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Correct and faulty flip",
+    "file": "t13-3/Zigzag.java",
+    "walk": [
+     [
+      "if (!flipEveryNode) reverse = !reverse;",
+      "Once per level."
+     ],
+     [
+      "queue.addFirst(n.right);",
+      "Right first, so left ends up in front."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Flipping the flag inside the loop.",
+   "Adding children in the same order in both directions."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Alternative without a deque?",
+    "Do a normal BFS and reverse every second list."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Write the alternative."
+   ]
+  ],
+  "summary": [
+   "Deque, two symmetric branches, flip per level."
+  ],
+  "related": [
+   "t13-2",
+   "t13-4"
+  ]
+ },
+ {
+  "id": "t13-4",
+  "title": "Next right pointers in a perfect tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 74, LeetCode 116)",
+  "simple": "Link every node to its neighbour on the right, using the links already made one level above.",
+  "detailed": [
+   "`leftMost` walks down the left edge; `current` walks across a level with `next`.",
+   "Link the two children of `current`, then link its right child to the left child of `current.next`.",
+   "No queue is needed, so the extra space is `O(1)`."
+  ],
+  "why": "It beats BFS on space.",
+  "internals": "`O(N)` time, `O(1)` space. Works because the tree is perfect.",
+  "concepts": [
+   "next pointer",
+   "leftMost and current"
+  ],
+  "corrections": [
+   "Screenshot 23 has `if (root) == null {`, which is a syntax error. It should be `if (root == null) {`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-019",
+    "LeetCode 116",
+    "A perfect tree whose nodes have a `next` field."
+   ],
+   [
+    "treeq-020",
+    "Example",
+    "Each level becomes a chain ending in NULL."
+   ],
+   [
+    "treeq-021",
+    "Trace: levels 1 and 2",
+    "`leftMost` and `current` in a table."
+   ],
+   [
+    "treeq-022",
+    "Trace: level 3",
+    "4 → 5 → 6 → 7."
+   ],
+   [
+    "treeq-023",
+    "connect: start",
+    "The null check is typed with a misplaced parenthesis."
+   ],
+   [
+    "treeq-024",
+    "connect: the loops",
+    "The two assignments and the moves."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 116",
+    "file": "t13-4/NextPointers.java",
+    "walk": [
+     [
+      "current.left.next = current.right;",
+      "Siblings."
+     ],
+     [
+      "current.right.next = current.next.left;",
+      "Across two parents."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using this on a tree that is not perfect."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why stop when leftMost.left is null?",
+    "The last level has no children to link."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "LeetCode 117: any binary tree."
+   ]
+  ],
+  "summary": [
+   "Use the upper level to link the lower one."
+  ],
+  "related": [
+   "t13-3",
+   "t13-5"
+  ]
+ },
+ {
+  "id": "t13-5",
+  "title": "Right side view",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 74, LeetCode 199)",
+  "simple": "Seen from the right, you see the last node of each level.",
+  "detailed": [
+   "Run level order and keep the node with index `levelSize - 1`.",
+   "The visible node can come from the left subtree when the right side is shorter."
+  ],
+  "why": "Another one-line change to BFS.",
+  "internals": "`O(N)` time and space.",
+  "concepts": [
+   "last node per level"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-025",
+    "LeetCode 199",
+    "Tree `[1,2,3,null,5,null,4]`."
+   ],
+   [
+    "treeq-026",
+    "rightSideView",
+    "Add the value when `i == levelSize - 1`."
+   ],
+   [
+    "treeq-027",
+    "The rest of the method",
+    "Children added left then right."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 199",
+    "file": "t13-5/RightSideView.java",
+    "walk": [
+     [
+      "i == size - 1",
+      "Last node of the level."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Just following right children from the root."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Left side view?",
+    "Keep `i == 0`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Solve it with DFS."
+   ]
+  ],
+  "summary": [
+   "Last of each level."
+  ],
+  "related": [
+   "t13-4",
+   "t13-6"
+  ]
+ },
+ {
+  "id": "t13-6",
+  "title": "Cousins in a binary tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 993)",
+  "simple": "Two nodes are cousins when they are at the same depth and have different parents.",
+  "detailed": [
+   "Find both nodes, compare their levels, and make sure they are not siblings.",
+   "`level` returns 0 both for \"not found\" and for the root; that works because the root is matched before any recursion.",
+   "The helper methods each walk the tree once."
+  ],
+  "why": "It combines search, depth and parent checks.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "same depth",
+   "different parent"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-028",
+    "LeetCode 993",
+    "Definition and example."
+   ],
+   [
+    "treeq-029",
+    "isCousins",
+    "Same level and not siblings."
+   ],
+   [
+    "treeq-030",
+    "findNode",
+    "Search left, then right."
+   ],
+   [
+    "treeq-031",
+    "Zigzag drawing again",
+    "This frame repeats the zigzag sketch; it is not about cousins."
+   ],
+   [
+    "treeq-032",
+    "isSibling",
+    "Both children of one node, in either order."
+   ],
+   [
+    "treeq-033",
+    "level",
+    "Depth of a given node."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 993",
+    "file": "t13-6/Cousins.java",
+    "walk": [
+     [
+      "level(root, a, 0) == level(root, b, 0)",
+      "Same depth."
+     ],
+     [
+      "!siblings(root, a, b)",
+      "Different parents."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting the sibling check."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Are siblings cousins?",
+    "No."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Do it in one BFS pass."
+   ]
+  ],
+  "summary": [
+   "Same level, different parents."
+  ],
+  "related": [
+   "t13-5",
+   "t13-7"
+  ]
+ },
+ {
+  "id": "t13-7",
+  "title": "Symmetric tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 101)",
+  "simple": "A tree is symmetric when its left side mirrors its right side.",
+  "detailed": [
+   "Queue the nodes in mirror pairs.",
+   "Two nulls match; one null or different values fail.",
+   "Add the outer pair `left.left, right.right` and the inner pair `left.right, right.left`."
+  ],
+  "why": "Comparing two nodes together solves many mirror and equality problems.",
+  "internals": "`O(N)` time and space. The queue must accept `null`, so `LinkedList`, not `ArrayDeque`.",
+  "concepts": [
+   "mirror pairs"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-034",
+    "LeetCode 101",
+    "`[1,2,2,3,4,4,3]` is symmetric."
+   ],
+   [
+    "treeq-035",
+    "Which nodes to compare",
+    "Outer with outer, inner with inner.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-036",
+    "Iterative solution",
+    "Poll two nodes at a time."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 101",
+    "file": "t13-7/Symmetric.java",
+    "walk": [
+     [
+      "if (left == null && right == null) continue;",
+      "This pair matches."
+     ],
+     [
+      "queue.add(right.right);",
+      "Partner of left.left."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Comparing `left.left` with `right.left`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why not ArrayDeque?",
+    "It rejects `null` elements."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Write the recursive version."
+   ]
+  ],
+  "summary": [
+   "Compare mirrored pairs."
+  ],
+  "related": [
+   "t13-6",
+   "t13-8"
+  ]
+ },
+ {
+  "id": "t13-8",
+  "title": "Depth-first traversals",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75)",
+  "simple": "Depth-first search goes down one branch before the next: pre-order, in-order and post-order.",
+  "detailed": [
+   "Pre-order: root, left, right.",
+   "In-order: left, root, right. Use it on a BST to get the smallest values first.",
+   "Post-order: left, right, root. Use it when deleting a tree."
+  ],
+  "why": "The choice decides whether a node is handled before or after its subtrees.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "pre-order",
+   "in-order",
+   "post-order"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-037",
+    "Lesson 75",
+    "Depth-first questions."
+   ],
+   [
+    "treeq-038",
+    "The three orders",
+    "Where the root comes in each."
+   ],
+   [
+    "treeq-039",
+    "Example tree",
+    "10 with 20 and 12; 15 and 13 under 20."
+   ],
+   [
+    "treeq-040",
+    "Pre-order",
+    "`10, 20, 15, 13, 12`."
+   ],
+   [
+    "treeq-041",
+    "In-order",
+    "`15, 20, 13, 10, 12`."
+   ],
+   [
+    "treeq-042",
+    "Post-order",
+    "`15, 13, 20, 12, 10`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Three orders in one walk",
+    "file": "t13-8/DepthFirst.java",
+    "walk": [
+     [
+      "pre.add(n.val);",
+      "Before both children."
+     ],
+     [
+      "in.add(n.val);",
+      "Between them."
+     ],
+     [
+      "post.add(n.val);",
+      "After both."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Assuming in-order is sorted on a tree that is not a BST."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which order for deleting a tree?",
+    "Post-order."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Rebuild a tree from pre-order and in-order."
+   ]
+  ],
+  "summary": [
+   "Same walk, different moment of visiting."
+  ],
+  "related": [
+   "t13-7",
+   "t13-9"
+  ]
+ },
+ {
+  "id": "t13-9",
+  "title": "Diameter of a binary tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 543)",
+  "simple": "The diameter is the longest path between any two nodes, counted in edges. It need not pass through the root.",
+  "detailed": [
+   "At each node the longest path through it is `leftHeight + rightHeight + 1` nodes.",
+   "Compute heights bottom up and keep the best value in a field.",
+   "Edges are nodes minus one."
+  ],
+  "why": "One post-order pass gives height and answer together.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "height",
+   "best path through a node"
+  ],
+  "corrections": [],
+  "review": [
+   "In screenshot 45 `diameter` is an instance field that is never reset; calling the method twice on one object would keep the earlier maximum. LeetCode creates a new object per test."
+  ],
+  "shots": [
+   [
+    "treeq-043",
+    "LeetCode 543",
+    "Length is counted in edges."
+   ],
+   [
+    "treeq-044",
+    "Longest path away from the root",
+    "The best path turns at a lower node.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-045",
+    "Solution",
+    "Height in nodes, return `diameter - 1`."
+   ],
+   [
+    "treeq-046",
+    "Small example",
+    "Heights written beside each node.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 543",
+    "file": "t13-9/Diameter.java",
+    "walk": [
+     [
+      "best = Math.max(best, l + r);",
+      "l + r is the path in edges when heights count nodes."
+     ],
+     [
+      "best = 0;",
+      "Makes repeated calls correct."
+     ]
+    ],
+    "flow": "This version counts edges directly, so no final -1 is needed.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Only checking the path through the root.",
+   "Mixing node counts and edge counts."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Diameter of one node?",
+    "0."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Also return the two end nodes."
+   ]
+  ],
+  "summary": [
+   "Left height plus right height, maximised over all nodes."
+  ],
+  "related": [
+   "t13-8",
+   "t13-10"
+  ]
+ },
+ {
+  "id": "t13-10",
+  "title": "Invert a binary tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 226)",
+  "simple": "Inverting mirrors the tree: every node swaps its two children.",
+  "detailed": [
+   "Invert both subtrees, then assign them to the opposite sides.",
+   "Both results are held in variables before `left` and `right` are overwritten."
+  ],
+  "why": "A short recursion that is asked often.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "swap children"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-047",
+    "LeetCode 226",
+    "`[4,2,7,1,3,6,9]` becomes `[4,7,2,9,6,3,1]`."
+   ],
+   [
+    "treeq-048",
+    "Before and after",
+    "The mirrored picture."
+   ],
+   [
+    "treeq-049",
+    "Diameter sketch revisited",
+    "A larger example for the previous problem: 0 → 3 → 4, minus 1. It matches the tree before 8 and 9 are added.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-050",
+    "invertTree",
+    "Recurse on both sides, then swap."
+   ],
+   [
+    "treeq-051",
+    "Submitted on LeetCode",
+    "The same solution."
+   ],
+   [
+    "treeq-052",
+    "Trace with the stack",
+    "The recursion stack starting at 4.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 226",
+    "file": "t13-10/InvertTree.java",
+    "walk": [
+     [
+      "TreeNode left = invert(n.left);",
+      "Saved before n.left is overwritten."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `n.left = n.right; n.right = n.left;`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Does inverting twice restore the tree?",
+    "Yes."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Invert iteratively with a queue."
+   ]
+  ],
+  "summary": [
+   "Swap at every node."
+  ],
+  "related": [
+   "t13-9",
+   "t13-11"
+  ]
+ },
+ {
+  "id": "t13-11",
+  "title": "Maximum depth",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 104)",
+  "simple": "The maximum depth is the number of nodes on the longest path from the root to a leaf.",
+  "detailed": [
+   "An empty tree has depth 0.",
+   "Otherwise it is the larger child depth plus 1."
+  ],
+  "why": "The simplest example of answering from the children upwards.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "post-order"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-053",
+    "LeetCode 104",
+    "Definition and example."
+   ],
+   [
+    "treeq-054",
+    "maxDepth",
+    "`max(left, right) + 1`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 104",
+    "file": "t13-11/MaxDepth.java",
+    "walk": [
+     [
+      "Math.max(maxDepth(root.left), maxDepth(root.right)) + 1",
+      "Deeper side plus this node."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning -1 for null: here depth counts nodes, not edges."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Depth of the example?",
+    "3."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Solve it with BFS."
+   ]
+  ],
+  "summary": [
+   "Children first, then add one."
+  ],
+  "related": [
+   "t13-10",
+   "t13-12"
+  ]
+ },
+ {
+  "id": "t13-12",
+  "title": "Sorted array to a balanced BST",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 75, LeetCode 108)",
+  "simple": "Make the middle element the root and build each side the same way.",
+  "detailed": [
+   "The left half becomes the left subtree and the right half the right subtree.",
+   "More than one balanced answer is accepted."
+  ],
+  "why": "It builds a height-balanced BST without any rotations.",
+  "internals": "`O(N)` time.",
+  "concepts": [
+   "middle as root"
+  ],
+  "corrections": [],
+  "review": [
+   "Only the problem statement was captured; the solution here was added."
+  ],
+  "shots": [
+   [
+    "treeq-055",
+    "LeetCode 108",
+    "`[-10,-3,0,5,9]` as a height-balanced BST."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 108",
+    "file": "t13-12/SortedArrayToBst.java",
+    "walk": [
+     [
+      "int mid = lo + (hi - lo) / 2;",
+      "Middle of the range."
+     ],
+     [
+      "if (lo > hi) return null;",
+      "Empty range."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Calling `insert` repeatedly, which is `O(N log N)`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Height for 5 elements?",
+    "2 edges."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Do the same from a sorted linked list."
+   ]
+  ],
+  "summary": [
+   "Middle, then halves."
+  ],
+  "related": [
+   "t13-11",
+   "t13-13"
+  ]
+ },
+ {
+  "id": "t13-13",
+  "title": "Flatten a tree into a linked list",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lectures 75-76, LeetCode 114)",
+  "simple": "Rearrange the tree so that following `right` gives the pre-order, with every `left` null.",
+  "detailed": [
+   "First idea: pre-order, store the nodes in a queue, then link them. `O(N)` time and space.",
+   "`O(1)` space: if `current` has a left child, find the rightmost node of that left part, hang the old right side on it, move the left part to the right.",
+   "Then step to `current.right`."
+  ],
+  "why": "A standard pointer-rewiring question (asked by Facebook).",
+  "internals": "`O(N)` time, `O(1)` extra space: each edge is walked a constant number of times.",
+  "concepts": [
+   "pre-order",
+   "rewiring without extra space"
+  ],
+  "corrections": [
+   "Screenshot 63: `flatten` is `void` but has `return null;`, which does not compile. It should be `return;`, or the check can be dropped because the loop handles `null`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-056",
+    "LeetCode 114",
+    "The tree becomes a right-only chain."
+   ],
+   [
+    "treeq-057",
+    "Queue idea (start)",
+    "Pre-order and store the nodes."
+   ],
+   [
+    "treeq-058",
+    "Queue idea (step 3)",
+    "Remove from the queue and link them."
+   ],
+   [
+    "treeq-059",
+    "Order to produce",
+    "`1, 2, 3, 4, 5, 6`."
+   ],
+   [
+    "treeq-060",
+    "Can it use O(1) space?",
+    "The queue version needs `O(N)`."
+   ],
+   [
+    "treeq-061",
+    "Lesson 76",
+    "Continues with the follow-up."
+   ],
+   [
+    "treeq-062",
+    "Moving subtrees",
+    "The chain being formed in pre-order."
+   ],
+   [
+    "treeq-063",
+    "flatten",
+    "Rightmost of the left part takes the old right side."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 114",
+    "file": "t13-13/Flatten.java",
+    "walk": [
+     [
+      "while (last.right != null) last = last.right;",
+      "Where the old right side is attached."
+     ],
+     [
+      "current.left = null;",
+      "Required by the problem."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Overwriting `current.right` before saving it."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the order preserved?",
+    "The whole left part comes before the right part in pre-order."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Write it recursively in reverse pre-order."
+   ]
+  ],
+  "summary": [
+   "Splice the left part between the node and its right side."
+  ],
+  "related": [
+   "t13-12",
+   "t13-14"
+  ]
+ },
+ {
+  "id": "t13-14",
+  "title": "Validate a binary search tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 76, LeetCode 98)",
+  "simple": "Every node must lie inside a range set by its ancestors.",
+  "detailed": [
+   "The root has no limits.",
+   "Going left, the node value becomes the upper limit; going right, the lower limit.",
+   "`Integer` is used so `null` can mean \"no limit\".",
+   "Equal values are not allowed."
+  ],
+  "why": "Checking only parent against child misses violations deeper down.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "allowed range"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-064",
+    "LeetCode 98",
+    "Definition of a valid BST."
+   ],
+   [
+    "treeq-065",
+    "Ranges on a drawing",
+    "`(null, 6)`, `(null, 4)`, `(4, 6)`."
+   ],
+   [
+    "treeq-066",
+    "helper",
+    "Reject values outside `(low, high)`."
+   ],
+   [
+    "treeq-067",
+    "Combine the sides",
+    "Both subtrees must be valid."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 98",
+    "file": "t13-14/ValidateBst.java",
+    "walk": [
+     [
+      "n.val <= low",
+      "Too small, or a duplicate."
+     ],
+     [
+      "valid(n.right, n.val, high)",
+      "Right side must exceed this value."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Comparing only with the direct children.",
+   "Using `int` sentinels that collide with real values."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Another method?",
+    "In-order must be strictly increasing."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write the in-order version."
+   ]
+  ],
+  "summary": [
+   "Pass the range down."
+  ],
+  "related": [
+   "t13-13",
+   "t13-15"
+  ]
+ },
+ {
+  "id": "t13-15",
+  "title": "Lowest common ancestor",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 76, LeetCode 236)",
+  "simple": "The lowest node that has both `p` and `q` below it (a node counts as below itself).",
+  "detailed": [
+   "If the current node is `null`, `p` or `q`, return it.",
+   "Search both sides.",
+   "Both sides found something: this node is the answer. Otherwise pass up whichever side is not null."
+  ],
+  "why": "A very common interview question.",
+  "internals": "`O(N)` time, `O(height)` stack. Assumes both nodes exist.",
+  "concepts": [
+   "post-order",
+   "a node can be its own ancestor"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-068",
+    "LeetCode 236",
+    "Definition and first example."
+   ],
+   [
+    "treeq-069",
+    "Second example",
+    "LCA of 5 and 4 is 5."
+   ],
+   [
+    "treeq-070",
+    "The idea on paper",
+    "What each side returns.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-071",
+    "Solution on LeetCode",
+    "The full method."
+   ],
+   [
+    "treeq-072",
+    "Both sides found",
+    "Return the current node."
+   ],
+   [
+    "treeq-073",
+    "Final line",
+    "`left == null ? right : left`."
+   ],
+   [
+    "treeq-074",
+    "The complete solution again",
+    "The LeetCode editor with the whole method."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 236",
+    "file": "t13-15/LowestCommonAncestor.java",
+    "walk": [
+     [
+      "if (left != null && right != null) return root;",
+      "The paths split here."
+     ]
+    ],
+    "flow": "The added version compares values; LeetCode passes node references.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using this unchanged when one of the nodes may be absent."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Easier version for a BST?",
+    "Walk down until `p` and `q` fall on different sides."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "LeetCode 235, the BST version."
+   ]
+  ],
+  "summary": [
+   "Found on both sides means this node."
+  ],
+  "related": [
+   "t13-14",
+   "t13-16"
+  ]
+ },
+ {
+  "id": "t13-16",
+  "title": "Kth smallest element in a BST",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 76, LeetCode 230)",
+  "simple": "In-order traversal of a BST meets the values from smallest to largest, so stop at the k-th one.",
+  "detailed": [
+   "Search the left side first; if it already found the answer, pass it up.",
+   "Otherwise count the current node; if the count is `k`, this is it.",
+   "Otherwise search the right side."
+  ],
+  "why": "It uses the sorted order of a BST without building a list.",
+  "internals": "`O(height + k)` time, `O(height)` stack.",
+  "concepts": [
+   "in-order is sorted",
+   "early stop"
+  ],
+  "corrections": [
+   "Screenshot 78: `kthSmallest` is declared `int` but returns `null`, `root` and a `Node`, so it does not compile. Screenshot 79 fixes this with a `helper` that returns `TreeNode`. Its `count` field still has to be reset if the object is reused."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-075",
+    "LeetCode 230",
+    "The k-th smallest value, counting from 1."
+   ],
+   [
+    "treeq-076",
+    "Counting on a drawing",
+    "`k = 3`: the count goes 1, 2, 3 and stops at node 3."
+   ],
+   [
+    "treeq-077",
+    "The steps on paper",
+    "left, `count++`, compare with `k`, right. Part is covered by the video badge.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-078",
+    "First code attempt",
+    "Returns a node from a method declared to return `int`."
+   ],
+   [
+    "treeq-079",
+    "Corrected solution on LeetCode",
+    "A `helper` returns the node; `kthSmallest` returns its `.val`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 230",
+    "file": "t13-16/KthSmallest.java",
+    "walk": [
+     [
+      "if (left != null) return left;",
+      "Already found deeper on the left."
+     ],
+     [
+      "if (++count == k) return n;",
+      "Count in sorted order."
+     ],
+     [
+      "count = 0;",
+      "Without this a second call would be wrong."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Counting before visiting the left side.",
+   "Not resetting the counter between calls."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if the tree changes often and k is asked many times?",
+    "Store the subtree size in each node."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write it with an explicit stack."
+   ]
+  ],
+  "summary": [
+   "In-order, count to k."
+  ],
+  "related": [
+   "t13-15",
+   "t13-17"
+  ]
+ },
+ {
+  "id": "t13-17",
+  "title": "Build a tree from pre-order and in-order",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 77, LeetCode 105)",
+  "simple": "Pre-order tells you the root; in-order tells you what is left and right of it.",
+  "detailed": [
+   "The first pre-order value is the root.",
+   "Find it in the in-order array at `index`: the `index` values before it form the left subtree.",
+   "Pre-order for the left side is `[1, index+1)`, for the right side `[index+1, end)`; the end is exclusive.",
+   "Recurse on both pairs of arrays."
+  ],
+  "why": "Two traversals together pin down one tree when the values are unique.",
+  "internals": "The search plus the array copies cost up to `O(N^2)`. A value-to-index map and passing bounds instead of copies gives `O(N)`.",
+  "concepts": [
+   "pre-order: root first",
+   "in-order: left, root, right",
+   "unique values"
+  ],
+  "corrections": [
+   "Screenshot 84 uses `pre[0]`, but the parameter is named `preorder` (fixed in screenshot 85). Screenshots 84 and 86 create `new Node(r)` where the type is `TreeNode`; it should be `new TreeNode(r)`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-080",
+    "Lecture 77",
+    "Binary tree interview questions."
+   ],
+   [
+    "treeq-081",
+    "LeetCode 105",
+    "The problem statement."
+   ],
+   [
+    "treeq-082",
+    "Split both arrays",
+    "Root 3; left and right parts marked.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-083",
+    "Index arithmetic",
+    "Left range `(1, index+1)`, right range `(index+1, end)`.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-084",
+    "buildTree: find the root",
+    "Linear search for the root in `inorder`."
+   ],
+   [
+    "treeq-085",
+    "The same lines on LeetCode",
+    "Using `preorder[0]`."
+   ],
+   [
+    "treeq-086",
+    "The two recursive calls",
+    "`Arrays.copyOfRange` cuts out each side."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 105",
+    "file": "t13-17/BuildTree.java",
+    "walk": [
+     [
+      "int r = preorder[0];",
+      "The root of this subtree."
+     ],
+     [
+      "Arrays.copyOfRange(preorder, 1, index + 1)",
+      "`index` values after the root belong to the left side."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using an inclusive end with `copyOfRange`.",
+   "Using this on trees with repeated values."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Can pre-order and post-order do the same?",
+    "Not uniquely: a single child could be left or right."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Do it in `O(N)` with a `HashMap` and index bounds."
+   ]
+  ],
+  "summary": [
+   "Root from pre-order, split from in-order."
+  ],
+  "related": [
+   "t13-16",
+   "t13-18"
+  ]
+ },
+ {
+  "id": "t13-18",
+  "title": "Serialize and deserialize a binary tree",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 77, LeetCode 297)",
+  "simple": "Write the tree out as a list, including the missing children, then rebuild it from that list.",
+  "detailed": [
+   "Two ideas on the board: store pre-order and in-order, or store pre-order with `null` markers. The second needs only one list.",
+   "Serialize: add the value, then the left side, then the right side; add `\"null\"` for a missing child.",
+   "Deserialize: take values in the same order. Reversing the list first lets each value be removed from the end in `O(1)`."
+  ],
+  "why": "Trees have to be flattened to be saved to a file or sent over a network.",
+  "internals": "`O(N)` time and space both ways.",
+  "concepts": [
+   "pre-order with null markers"
+  ],
+  "corrections": [
+   "Screenshots 94 to 96 call `helper2(list)`, but the method shown is named `helper`. The names must match."
+  ],
+  "review": [
+   "The body of the writing helper is not in the captured screenshots (only its signature, screenshot 93). It was added in the example."
+  ],
+  "shots": [
+   [
+    "treeq-087",
+    "LeetCode 297",
+    "What serialization means."
+   ],
+   [
+    "treeq-088",
+    "Example tree",
+    "`[1,2,3,null,null,4,5]`."
+   ],
+   [
+    "treeq-089",
+    "Two approaches",
+    "Pre-order with `null`: `1, 2, null, null, 3, 4, …`.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-090",
+    "Rebuilding, step by step",
+    "Each call returns its subtree to the parent.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-091",
+    "The same trace",
+    "Repeated frame.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-092",
+    "A lowest-common-ancestor drawing",
+    "`p = 5`, `q = 4`: this belongs to the LCA problem earlier in the chapter but sits here in the document.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-093",
+    "serialize",
+    "Collects the values through a helper."
+   ],
+   [
+    "treeq-094",
+    "The rebuilding helper",
+    "`\"null\"` returns no node."
+   ],
+   [
+    "treeq-095",
+    "deserialize",
+    "Reverse, then rebuild."
+   ],
+   [
+    "treeq-096",
+    "The helper again",
+    "Same code, with the parameter highlighted."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 297",
+    "file": "t13-18/SerializeTree.java",
+    "walk": [
+     [
+      "list.add(\"null\");",
+      "Without the markers the shape would be lost."
+     ],
+     [
+      "Collections.reverse(list);",
+      "Removing from the end of an `ArrayList` is cheap."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Leaving out the `null` markers."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is one traversal enough here?",
+    "The markers say exactly where each subtree ends."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Serialize level by level instead."
+   ]
+  ],
+  "summary": [
+   "Pre-order plus markers is reversible."
+  ],
+  "related": [
+   "t13-17",
+   "t13-19"
+  ]
+ },
+ {
+  "id": "t13-19",
+  "title": "Path sum",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 77, LeetCode 112)",
+  "simple": "Is there a path from the root down to a leaf whose values add up to the target?",
+  "detailed": [
+   "Subtract the current value from the target on the way down.",
+   "At a leaf, succeed if the leaf value equals what is left.",
+   "Either child may succeed, so combine with `||`."
+  ],
+  "why": "The base pattern for the path problems that follow.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "root-to-leaf",
+   "remaining sum"
+  ],
+  "corrections": [
+   "Screenshot 99 names the parameter `targetSum` but the body uses `sum`, so it does not compile. Screenshot 103 renames the parameter to `sum`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-097",
+    "LeetCode 112",
+    "Definition and example."
+   ],
+   [
+    "treeq-098",
+    "Trace for 22",
+    "22 → 17 → 13 → 2 reaches the leaf 2.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-099",
+    "hasPathSum",
+    "Three cases in a few lines."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 112",
+    "file": "t13-19/PathSum.java",
+    "walk": [
+     [
+      "root.left == null && root.right == null",
+      "Only a leaf ends a path."
+     ],
+     [
+      "sum - root.val",
+      "What the rest of the path must add to."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning true at an inner node."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the empty tree false even for target 0?",
+    "It has no root-to-leaf path."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Return the depth of the matching leaf."
+   ]
+  ],
+  "summary": [
+   "Subtract going down, test at the leaf."
+  ],
+  "related": [
+   "t13-18",
+   "t13-20"
+  ]
+ },
+ {
+  "id": "t13-20",
+  "title": "Sum of root-to-leaf numbers",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 77, LeetCode 129)",
+  "simple": "Each root-to-leaf path spells a number; add all of them.",
+  "detailed": [
+   "Going down, `sum = sum * 10 + node.val` appends a digit.",
+   "A leaf returns its number; an inner node returns the total from both sides."
+  ],
+  "why": "Shows how to carry a value down and collect results coming up.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "value passed down",
+   "total passed up"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-100",
+    "LeetCode 129",
+    "Example: 1 → 2 → 3 is 123."
+   ],
+   [
+    "treeq-101",
+    "Trace",
+    "4, 49, then 495 and 491, plus 40.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-102",
+    "sumNumbers",
+    "Helper with the running number."
+   ],
+   [
+    "treeq-103",
+    "The file so far",
+    "Both path problems in `PathSum.java`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 129",
+    "file": "t13-20/SumRootToLeaf.java",
+    "walk": [
+     [
+      "sum = sum * 10 + node.val;",
+      "Shift and add the digit."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Counting a missing child as a path."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if values were not single digits?",
+    "The multiply-by-10 rule would no longer spell the path."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Return the largest path number."
+   ]
+  ],
+  "summary": [
+   "Build the number on the way down."
+  ],
+  "related": [
+   "t13-19",
+   "t13-21"
+  ]
+ },
+ {
+  "id": "t13-21",
+  "title": "Binary tree maximum path sum",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78, LeetCode 124)",
+  "simple": "The path may start and end anywhere; find the largest total.",
+  "detailed": [
+   "At each node the best path that bends there is `node + left + right`: record it in a global maximum.",
+   "To the parent, return only `node + max(left, right)`, because a path cannot fork.",
+   "A negative branch is replaced by 0, meaning \"do not take it\"."
+  ],
+  "why": "A well-known hard problem that is one post-order traversal.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "global best",
+   "returned value differs from recorded value"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "treeq-104",
+    "Lecture 78",
+    "Binary tree interview questions, continued."
+   ],
+   [
+    "treeq-105",
+    "LeetCode 124",
+    "What counts as a path."
+   ],
+   [
+    "treeq-106",
+    "Second example",
+    "Answer 42 from 15 → 20 → 7."
+   ],
+   [
+    "treeq-107",
+    "Current + left + right",
+    "Update the global value.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-108",
+    "What to return",
+    "`max(left, right) + current`.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-109",
+    "maxPathSum",
+    "The helper."
+   ],
+   [
+    "treeq-110",
+    "The whole file",
+    "The earlier methods together."
+   ],
+   [
+    "treeq-111",
+    "maxPathSum highlighted",
+    "Same code with the global `ans`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 124",
+    "file": "t13-21/MaxPathSum.java",
+    "walk": [
+     [
+      "Math.max(0, helper(node.left))",
+      "Skip a branch that lowers the total."
+     ],
+     [
+      "ans = Math.max(ans, left + right + node.val);",
+      "Both sides, only for recording."
+     ],
+     [
+      "ans = Integer.MIN_VALUE;",
+      "All values may be negative; also resets between calls."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Starting the maximum at 0.",
+   "Returning both sides to the parent."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Answer for a single node `-3`?",
+    "`-3`: the path must be non-empty."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Also return the nodes of the best path."
+   ]
+  ],
+  "summary": [
+   "Record the fork, return one side."
+  ],
+  "related": [
+   "t13-20",
+   "t13-22"
+  ]
+ },
+ {
+  "id": "t13-22",
+  "title": "Does a given path exist?",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78, \"Find path\")",
+  "simple": "Check whether the array matches the values of some root-to-leaf path, in order.",
+  "detailed": [
+   "Walk down with an index into the array.",
+   "Stop with false when the value differs or the array is used up.",
+   "Succeed only when a leaf is reached on the last array element."
+  ],
+  "why": "A variation of path sum where the order matters.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "index per depth"
+  ],
+  "corrections": [
+   "Screenshot 114 has `index = arr.length - 1` with one `=`. It does not compile; it must be `==`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-112",
+    "Trace for [3, 9, 12, 8]",
+    "The matching branch returns true.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-113",
+    "findPath",
+    "An empty tree matches only an empty array."
+   ],
+   [
+    "treeq-114",
+    "helper",
+    "Mismatch, leaf, then recurse."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Find path",
+    "file": "t13-22/PathArray.java",
+    "walk": [
+     [
+      "index >= arr.length || node.val != arr[index]",
+      "The path cannot match."
+     ],
+     [
+      "index == arr.length - 1",
+      "The leaf must be the last element."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Accepting a prefix that ends at an inner node."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why check `index >= arr.length` first?",
+    "To avoid reading past the array."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Allow the path to end at any node."
+   ]
+  ],
+  "summary": [
+   "Index equals depth."
+  ],
+  "related": [
+   "t13-21",
+   "t13-23"
+  ]
+ },
+ {
+  "id": "t13-23",
+  "title": "Count the paths with a given sum",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78, \"count paths\")",
+  "simple": "Count the downward paths, starting and ending anywhere, that add up to the target.",
+  "detailed": [
+   "Keep the list of values from the root to the current node.",
+   "Walk that list backwards, adding as you go: each time the total equals the target, one path ends here.",
+   "Add the counts from both children, then remove this node (backtrack)."
+  ],
+  "why": "Introduces the current-path list and backtracking.",
+  "internals": "`O(N * height)` time, `O(height)` space. Prefix sums with a `HashMap` give `O(N)`.",
+  "concepts": [
+   "backtracking",
+   "suffix sums of the path"
+  ],
+  "corrections": [
+   "Screenshot 117: the left call passes `s` (the sum of the current path) instead of `sum`, so the left subtree searches for the wrong target.",
+   "Screenshot 117 spells the method `hashPrevious()`; it is `hasPrevious()`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-115",
+    "Trace for sum 3",
+    "Four paths.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-116",
+    "countPaths: start",
+    "The path list and a `ListIterator`."
+   ],
+   [
+    "treeq-117",
+    "countPaths: rest",
+    "Count, recurse, backtrack."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Count paths",
+    "file": "t13-23/CountPaths.java",
+    "walk": [
+     [
+      "path.listIterator(path.size())",
+      "Start at the end of the list."
+     ],
+     [
+      "path.remove(path.size() - 1);",
+      "The list must match the current branch."
+     ]
+    ],
+    "flow": "The last line of the output shows the captured version missing paths.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Stopping at the first match: negative values may give more."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why walk backwards?",
+    "Every path counted must end at the current node."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Solve it with prefix sums (LeetCode 437)."
+   ]
+  ],
+  "summary": [
+   "Count paths ending at each node."
+  ],
+  "related": [
+   "t13-22",
+   "t13-24"
+  ]
+ },
+ {
+  "id": "t13-24",
+  "title": "List all root-to-leaf paths with a sum",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78, \"Put in a list\", LeetCode 113)",
+  "simple": "The path-sum check, but returning every matching path.",
+  "detailed": [
+   "Add the node to the current path.",
+   "At a matching leaf, store a **copy** of the path.",
+   "Remove the node before returning."
+  ],
+  "why": "The standard backtracking template.",
+  "internals": "Visits each node once; copying a match costs up to `O(height)`.",
+  "concepts": [
+   "backtracking",
+   "copy the list"
+  ],
+  "corrections": [
+   "Screenshot 118: `findPaths` calls `helper(node, sum, path)` without `paths`, and the `void` helper has `return 0;`. Neither compiles. Pass `paths` and use `return;`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-118",
+    "findPaths",
+    "Collect matching paths."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 113",
+    "file": "t13-24/AllPaths.java",
+    "walk": [
+     [
+      "paths.add(new ArrayList<>(path));",
+      "Storing `path` itself would leave empty lists after backtracking."
+     ],
+     [
+      "path.remove(path.size() - 1);",
+      "Undo the choice."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Adding the live list instead of a copy."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the method `void`?",
+    "Results are written into `paths`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the paths as strings such as `5->4->11->2`."
+   ]
+  ],
+  "summary": [
+   "Add, recurse, remove."
+  ],
+  "related": [
+   "t13-23",
+   "t13-25"
+  ]
+ },
+ {
+  "id": "t13-25",
+  "title": "Practice list: level 1 tree problems",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78)",
+  "simple": "A list of basic tree problems to solve on your own.",
+  "detailed": [
+   "Already covered in these notes: height, mirror, symmetric, diameter, check for BST, array to BST, zigzag.",
+   "The added example solves identical trees, balanced check, children sum, sibling GCD, k-th largest and in-order successor."
+  ],
+  "why": "These are the usual warm-up questions.",
+  "internals": "Each runs in `O(N)` or better.",
+  "concepts": [
+   "recursion on both children"
+  ],
+  "corrections": [],
+  "review": [
+   "The screenshots list problem names only; the solutions were added."
+  ],
+  "shots": [
+   [
+    "treeq-119",
+    "Problems, part 1",
+    "Height, identical, mirror, symmetric."
+   ],
+   [
+    "treeq-120",
+    "Problems, part 2",
+    "Diameter, balanced, children sum, BST checks."
+   ],
+   [
+    "treeq-121",
+    "Problems, part 3",
+    "Largest per level, sibling GCD, zigzag, successor, k-th largest."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Practice solutions",
+    "file": "t13-25/LevelOnePractice.java",
+    "walk": [
+     [
+      "if (a == null || b == null) return a == b;",
+      "True only when both are missing."
+     ],
+     [
+      "while (n != null) { stack.push(n); n = n.right; }",
+      "Largest values first."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Checking balance by recomputing the height at every node."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What is left to try?",
+    "Largest value in each level: BFS with a maximum per level."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Solve largest value per level."
+   ]
+  ],
+  "summary": [
+   "Solve each before reading the code."
+  ],
+  "related": [
+   "t13-24",
+   "t13-26"
+  ]
+ },
+ {
+  "id": "t13-26",
+  "title": "DFS with a stack",
+  "source": "15-BINARY TREE-INTERVIEWQUESTIONS.docx (Lecture 78, \"DFS using stack\")",
+  "simple": "Depth-first traversal without recursion: keep your own stack.",
+  "detailed": [
+   "Pop a node and visit it.",
+   "Push its right child first, then its left child, so that the left one comes out first.",
+   "The last screenshot returns to the diameter solution in the same file."
+  ],
+  "why": "Avoids stack overflow on very deep trees.",
+  "internals": "`O(N)` time, `O(N)` space in the worst case.",
+  "concepts": [
+   "explicit stack",
+   "pre-order"
+  ],
+  "corrections": [
+   "Screenshot 123 pushes only `removed.left`, so the right subtrees are never visited. The right child must be pushed as well, before the left."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "treeq-122",
+    "Stack trace",
+    "Visit order begins 12, 3, 5, 6, 4, 9.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "treeq-123",
+    "dfsStack",
+    "Only the left child is pushed here."
+   ],
+   [
+    "treeq-124",
+    "diameterOfBinaryTree",
+    "Counts nodes, so it returns `diameter - 1` edges."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Iterative pre-order",
+    "file": "t13-26/DfsStack.java",
+    "walk": [
+     [
+      "stack.push(removed.right)",
+      "Goes in first, comes out last."
+     ],
+     [
+      "stack.push(removed.left)",
+      "Visited next."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Pushing left before right and getting the mirrored order."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which traversal is this?",
+    "Pre-order."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Iterative in-order."
+   ]
+  ],
+  "summary": [
+   "A stack replaces the call stack."
+  ],
+  "related": [
+   "t13-25"
+  ]
+ }
+]

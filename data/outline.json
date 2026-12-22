@@ -1,0 +1,2378 @@
+{
+ "course": "Data Structures & Algorithms in Java (Udemy) - personal notes",
+ "chapters": [
+  {
+   "id": "ch0",
+   "title": "Course Overview",
+   "topics": [
+    {
+     "id": "t0-1",
+     "title": "Course syllabus map (Sections 2-22)",
+     "screenshots": [
+      "ds-001.png",
+      "ds-002.png",
+      "ds-003.png",
+      "ds-004.png",
+      "ds-005.png",
+      "ds-006.png",
+      "ds-007.png",
+      "ds-008.png",
+      "ds-009.png",
+      "ds-010.png",
+      "ds-011.png",
+      "ds-012.png",
+      "ds-013.png",
+      "ds-014.png",
+      "ds-015.png",
+      "ds-016.png",
+      "ds-017.png",
+      "ds-018.png",
+      "ds-019.png",
+      "ds-020.png"
+     ],
+     "sourceNote": "Syllabus screenshots; used as reference only"
+    }
+   ]
+  },
+  {
+   "id": "ch1",
+   "title": "Programming & Java Fundamentals (Section 2)",
+   "topics": [
+    {
+     "id": "t1-1",
+     "title": "Types of programming languages",
+     "screenshots": [
+      "ds-021.png",
+      "ds-022.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t1-2",
+     "title": "Memory: stack, heap and references",
+     "screenshots": [
+      "ds-023.png",
+      "ds-024.png",
+      "ds-025.png"
+     ],
+     "sourceNote": "Typed note after ds-025 about aliasing"
+    },
+    {
+     "id": "t1-3",
+     "title": "Flowcharts and pseudocode",
+     "screenshots": [
+      "ds-026.png",
+      "ds-027.png",
+      "ds-028.png",
+      "ds-029.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t1-4",
+     "title": "Prime number: flowchart to optimized pseudocode",
+     "screenshots": [
+      "ds-030.png",
+      "ds-031.png",
+      "ds-032.png",
+      "ds-033.png",
+      "ds-034.png",
+      "ds-035.png",
+      "ds-036.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t1-5",
+     "title": "How Java runs: JDK, JRE, JVM, JIT",
+     "screenshots": [
+      "ds-037.png",
+      "ds-038.png",
+      "ds-039.png",
+      "ds-040.png",
+      "ds-041.png",
+      "ds-042.png",
+      "ds-043.png",
+      "ds-044.png",
+      "ds-045.png"
+     ],
+     "sourceNote": "ds-045 is only a lecture-5 header; lecture 5 content not captured"
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "title": "Introduction to Recursion (Section 4)",
+   "topics": [
+    {
+     "id": "t2-1",
+     "title": "Function calls and the call stack",
+     "screenshots": [
+      "rec-001.png",
+      "rec-002.png",
+      "rec-003.png",
+      "rec-004.png",
+      "rec-005.png",
+      "rec-006.png",
+      "rec-007.png",
+      "rec-008.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t2-2",
+     "title": "Recursion basics: base condition and stack overflow",
+     "screenshots": [
+      "rec-009.png",
+      "rec-010.png",
+      "rec-011.png",
+      "rec-012.png",
+      "rec-013.png",
+      "rec-014.png",
+      "rec-015.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t2-3",
+     "title": "Fibonacci and the recursion tree",
+     "screenshots": [
+      "rec-016.png",
+      "rec-017.png",
+      "rec-018.png",
+      "rec-019.png",
+      "rec-020.png",
+      "rec-021.png",
+      "rec-022.png",
+      "rec-023.png",
+      "rec-024.png",
+      "rec-025.png",
+      "rec-026.png",
+      "rec-027.png",
+      "rec-028.png",
+      "rec-029.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t2-4",
+     "title": "Recurrence relations and binary search",
+     "screenshots": [
+      "rec-030.png",
+      "rec-031.png",
+      "rec-032.png",
+      "rec-033.png",
+      "rec-034.png",
+      "rec-035.png",
+      "rec-036.png",
+      "rec-037.png",
+      "rec-038.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch3",
+   "title": "Level 1 Questions (Section 5)",
+   "topics": [
+    {
+     "id": "t3-1",
+     "title": "Print numbers: N to 1, 1 to N, both ways",
+     "screenshots": [
+      "rec-039.png",
+      "rec-040.png",
+      "rec-041.png",
+      "rec-042.png",
+      "rec-043.png",
+      "rec-044.png",
+      "rec-045.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-2",
+     "title": "Factorial and sum of first N",
+     "screenshots": [
+      "rec-046.png",
+      "rec-047.png",
+      "rec-048.png",
+      "rec-049.png",
+      "rec-050.png"
+     ],
+     "sourceNote": "Typed note: function 1 comes out of the stack..."
+    },
+    {
+     "id": "t3-3",
+     "title": "Sum and product of digits",
+     "screenshots": [
+      "rec-051.png",
+      "rec-052.png",
+      "rec-053.png",
+      "rec-054.png",
+      "rec-055.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-4",
+     "title": "n-- versus --n in recursive calls",
+     "screenshots": [
+      "rec-056.png",
+      "rec-057.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-5",
+     "title": "Reverse a number",
+     "screenshots": [
+      "rec-058.png",
+      "rec-059.png",
+      "rec-060.png",
+      "rec-061.png",
+      "rec-062.png",
+      "rec-063.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-6",
+     "title": "Palindrome number",
+     "screenshots": [
+      "rec-064.png",
+      "rec-065.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-7",
+     "title": "Count zeros in a number",
+     "screenshots": [
+      "rec-066.png",
+      "rec-067.png",
+      "rec-068.png",
+      "rec-069.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t3-8",
+     "title": "LeetCode 1342: steps to reduce a number to zero",
+     "screenshots": [
+      "rec-070.png",
+      "rec-071.png",
+      "rec-072.png",
+      "rec-073.png",
+      "rec-074.png",
+      "rec-075.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4",
+   "title": "Array Questions (Section 6)",
+   "topics": [
+    {
+     "id": "t4-1",
+     "title": "Is an array sorted?",
+     "screenshots": [
+      "rec2-001.png",
+      "rec2-002.png",
+      "rec2-003.png",
+      "rec2-004.png",
+      "rec2-005.png",
+      "rec2-006.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-2",
+     "title": "Linear search with recursion",
+     "screenshots": [
+      "rec2-007.png",
+      "rec2-008.png",
+      "rec2-009.png",
+      "rec2-010.png",
+      "rec2-011.png",
+      "rec2-012.png",
+      "rec2-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-3",
+     "title": "Find all indices (list as argument vs local lists)",
+     "screenshots": [
+      "rec2-014.png",
+      "rec2-015.png",
+      "rec2-016.png",
+      "rec2-017.png",
+      "rec2-018.png",
+      "rec2-019.png",
+      "rec2-020.png",
+      "rec2-021.png",
+      "rec2-022.png",
+      "rec2-023.png",
+      "rec2-024.png",
+      "rec2-025.png",
+      "rec2-026.png",
+      "rec2-027.png",
+      "rec2-028.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-4",
+     "title": "Rotated binary search",
+     "screenshots": [
+      "rec2-029.png",
+      "rec2-030.png",
+      "rec2-031.png",
+      "rec2-032.png",
+      "rec2-033.png"
+     ],
+     "sourceNote": "rec2-033 is only a lecture-38 header"
+    },
+    {
+     "id": "t4-5",
+     "title": "Pattern printing with recursion",
+     "screenshots": [
+      "rec2-034.png",
+      "rec2-035.png",
+      "rec2-036.png",
+      "rec2-037.png",
+      "rec2-038.png",
+      "rec2-039.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-6",
+     "title": "Bubble sort with recursion",
+     "screenshots": [
+      "rec2-040.png",
+      "rec2-041.png",
+      "rec2-042.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-7",
+     "title": "Selection sort with recursion",
+     "screenshots": [
+      "rec2-043.png",
+      "rec2-044.png",
+      "rec2-045.png",
+      "rec2-046.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-8",
+     "title": "Merge sort and its complexity",
+     "screenshots": [
+      "rec2-047.png",
+      "rec2-048.png",
+      "rec2-049.png",
+      "rec2-050.png",
+      "rec2-051.png",
+      "rec2-052.png",
+      "rec2-053.png",
+      "rec2-054.png",
+      "rec2-055.png",
+      "rec2-056.png",
+      "rec2-057.png",
+      "rec2-058.png",
+      "rec2-059.png",
+      "rec2-060.png",
+      "rec2-061.png",
+      "rec2-062.png",
+      "rec2-063.png",
+      "rec2-064.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-9",
+     "title": "In-place merge sort",
+     "screenshots": [
+      "rec2-065.png",
+      "rec2-066.png",
+      "rec2-067.png",
+      "rec2-068.png",
+      "rec2-069.png",
+      "rec2-070.png",
+      "rec2-071.png",
+      "rec2-072.png",
+      "rec2-073.png",
+      "rec2-074.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t4-10",
+     "title": "Quick sort",
+     "screenshots": [
+      "rec2-075.png",
+      "rec2-076.png",
+      "rec2-077.png",
+      "rec2-078.png",
+      "rec2-079.png",
+      "rec2-080.png",
+      "rec2-081.png",
+      "rec2-082.png",
+      "rec2-083.png",
+      "rec2-084.png",
+      "rec2-085.png",
+      "rec2-086.png",
+      "rec2-087.png",
+      "rec2-088.png",
+      "rec2-089.png",
+      "rec2-090.png",
+      "rec2-091.png",
+      "rec2-092.png",
+      "rec2-093.png",
+      "rec2-094.png",
+      "rec2-095.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch5",
+   "title": "Subsets, Subsequences, Strings (Section 7)",
+   "topics": [
+    {
+     "id": "t5-1",
+     "title": "Skipping characters and words in a string",
+     "screenshots": [
+      "rec3-001.png",
+      "rec3-002.png",
+      "rec3-003.png",
+      "rec3-004.png",
+      "rec3-005.png",
+      "rec3-006.png",
+      "rec3-007.png",
+      "rec3-008.png",
+      "rec3-009.png",
+      "rec3-010.png",
+      "rec3-011.png",
+      "rec3-012.png",
+      "rec3-013.png",
+      "rec3-014.png",
+      "rec3-015.png",
+      "rec3-016.png",
+      "rec3-017.png",
+      "rec3-018.png",
+      "rec3-019.png",
+      "rec3-020.png",
+      "rec3-021.png"
+     ],
+     "sourceNote": "RECURSION2.docx (52 images at last scan; still being written)"
+    },
+    {
+     "id": "t5-2",
+     "title": "Subsets and subsequences",
+     "screenshots": [
+      "rec3-022.png",
+      "rec3-023.png",
+      "rec3-024.png",
+      "rec3-025.png",
+      "rec3-026.png",
+      "rec3-027.png",
+      "rec3-028.png",
+      "rec3-029.png",
+      "rec3-030.png",
+      "rec3-031.png",
+      "rec3-032.png",
+      "rec3-033.png",
+      "rec3-034.png",
+      "rec3-035.png",
+      "rec3-036.png",
+      "rec3-037.png",
+      "rec3-038.png",
+      "rec3-039.png",
+      "rec3-040.png",
+      "rec3-041.png"
+     ],
+     "sourceNote": "RECURSION2.docx (Lecture 43, Part 2)"
+    },
+    {
+     "id": "t5-3",
+     "title": "Permutations of a string",
+     "screenshots": [
+      "rec3-042.png",
+      "rec3-043.png",
+      "rec3-044.png",
+      "rec3-045.png",
+      "rec3-046.png",
+      "rec3-047.png",
+      "rec3-048.png",
+      "rec3-049.png",
+      "rec3-050.png",
+      "rec3-051.png",
+      "rec3-052.png"
+     ],
+     "sourceNote": "RECURSION2.docx (Lecture 45, Permutations)"
+    }
+   ]
+  },
+  {
+   "id": "ch6",
+   "title": "Backtracking and Maze Problems (Section 8)",
+   "topics": [
+    {
+     "id": "t6-1",
+     "title": "Maze: count the paths",
+     "screenshots": [
+      "bt-001.png",
+      "bt-002.png",
+      "bt-003.png",
+      "bt-004.png",
+      "bt-005.png",
+      "bt-006.png",
+      "bt-007.png",
+      "bt-008.png",
+      "bt-009.png",
+      "bt-010.png",
+      "bt-011.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 46 (Part 1)"
+    },
+    {
+     "id": "t6-2",
+     "title": "Maze: print, return and diagonal paths",
+     "screenshots": [
+      "bt-012.png",
+      "bt-013.png",
+      "bt-014.png",
+      "bt-015.png",
+      "bt-016.png",
+      "bt-017.png",
+      "bt-018.png",
+      "bt-019.png",
+      "bt-020.png",
+      "bt-021.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 47 (Part 2)"
+    },
+    {
+     "id": "t6-3",
+     "title": "Maze with obstacles",
+     "screenshots": [
+      "bt-022.png",
+      "bt-023.png",
+      "bt-024.png",
+      "bt-025.png",
+      "bt-026.png",
+      "bt-027.png",
+      "bt-028.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 47-48"
+    },
+    {
+     "id": "t6-4",
+     "title": "All four directions and backtracking",
+     "screenshots": [
+      "bt-029.png",
+      "bt-030.png",
+      "bt-031.png",
+      "bt-032.png",
+      "bt-033.png",
+      "bt-034.png",
+      "bt-035.png",
+      "bt-036.png",
+      "bt-037.png",
+      "bt-038.png",
+      "bt-039.png",
+      "bt-040.png",
+      "bt-041.png",
+      "bt-042.png",
+      "bt-043.png",
+      "bt-044.png",
+      "bt-045.png",
+      "bt-046.png",
+      "bt-047.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 48-49"
+    },
+    {
+     "id": "t6-5",
+     "title": "Print the path with step numbers",
+     "screenshots": [
+      "bt-048.png",
+      "bt-049.png",
+      "bt-050.png",
+      "bt-051.png",
+      "bt-052.png",
+      "bt-053.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 49 (Part 4)"
+    },
+    {
+     "id": "t6-6",
+     "title": "Letter combinations of a phone number",
+     "screenshots": [
+      "bt-054.png",
+      "bt-055.png",
+      "bt-056.png",
+      "bt-057.png",
+      "bt-058.png",
+      "bt-059.png",
+      "bt-060.png",
+      "bt-061.png",
+      "bt-062.png",
+      "bt-063.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 50"
+    },
+    {
+     "id": "t6-7",
+     "title": "Dice throw combinations",
+     "screenshots": [
+      "bt-064.png",
+      "bt-065.png",
+      "bt-066.png",
+      "bt-067.png",
+      "bt-068.png",
+      "bt-069.png",
+      "bt-070.png"
+     ],
+     "sourceNote": "8-BACKTRACKING&MAGEPROBLEMS.docx, Lecture 50"
+    }
+   ]
+  },
+  {
+   "id": "ch7",
+   "title": "Linked Lists: Singly, Doubly and Circular (Section 9)",
+   "topics": [
+    {
+     "id": "t7-1",
+     "title": "Singly linked list: nodes, insertFirst and display",
+     "screenshots": [
+      "ll-001.png",
+      "ll-002.png",
+      "ll-003.png",
+      "ll-004.png",
+      "ll-005.png",
+      "ll-006.png",
+      "ll-007.png",
+      "ll-008.png",
+      "ll-009.png",
+      "ll-010.png",
+      "ll-011.png",
+      "ll-012.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 51"
+    },
+    {
+     "id": "t7-2",
+     "title": "Insert at the end and at an index",
+     "screenshots": [
+      "ll-013.png",
+      "ll-014.png",
+      "ll-015.png",
+      "ll-016.png",
+      "ll-017.png",
+      "ll-018.png",
+      "ll-019.png",
+      "ll-020.png",
+      "ll-021.png",
+      "ll-022.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 52"
+    },
+    {
+     "id": "t7-3",
+     "title": "Delete first, last and by index; get and find",
+     "screenshots": [
+      "ll-023.png",
+      "ll-024.png",
+      "ll-025.png",
+      "ll-026.png",
+      "ll-027.png",
+      "ll-028.png",
+      "ll-029.png",
+      "ll-030.png",
+      "ll-031.png",
+      "ll-032.png",
+      "ll-033.png",
+      "ll-034.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 52-53"
+    },
+    {
+     "id": "t7-4",
+     "title": "References and scope while walking a list (lecture 53)",
+     "screenshots": [
+      "ll-035.png",
+      "ll-036.png",
+      "ll-037.png",
+      "ll-038.png",
+      "ll-039.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 53"
+    },
+    {
+     "id": "t7-5",
+     "title": "Doubly linked list: structure, insertFirst and reverse print",
+     "screenshots": [
+      "ll-040.png",
+      "ll-041.png",
+      "ll-042.png",
+      "ll-043.png",
+      "ll-044.png",
+      "ll-045.png",
+      "ll-046.png",
+      "ll-047.png",
+      "ll-048.png",
+      "ll-049.png",
+      "ll-050.png",
+      "ll-051.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 53-54"
+    },
+    {
+     "id": "t7-6",
+     "title": "Doubly linked list: insertLast and insert after a value",
+     "screenshots": [
+      "ll-052.png",
+      "ll-053.png",
+      "ll-054.png",
+      "ll-055.png",
+      "ll-056.png",
+      "ll-057.png",
+      "ll-058.png",
+      "ll-059.png",
+      "ll-060.png",
+      "ll-061.png",
+      "ll-062.png",
+      "ll-063.png",
+      "ll-064.png",
+      "ll-065.png",
+      "ll-066.png",
+      "ll-067.png",
+      "ll-068.png",
+      "ll-069.png",
+      "ll-070.png",
+      "ll-071.png",
+      "ll-072.png",
+      "ll-073.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 54"
+    },
+    {
+     "id": "t7-7",
+     "title": "Circular linked list: insert, display and delete",
+     "screenshots": [
+      "ll-074.png",
+      "ll-075.png",
+      "ll-076.png",
+      "ll-077.png",
+      "ll-078.png",
+      "ll-079.png",
+      "ll-080.png",
+      "ll-081.png",
+      "ll-082.png",
+      "ll-083.png",
+      "ll-084.png",
+      "ll-085.png"
+     ],
+     "sourceNote": "9-LINKEDLIST.docx, Lecture 54"
+    }
+   ]
+  },
+  {
+   "id": "ch8",
+   "title": "Linked List Interview Questions (Section 10)",
+   "blurb": "Recursion, cycles, merge, reversal and rotation problems from lectures 55-59.",
+   "topics": [
+    {
+     "id": "t8-1",
+     "title": "Insert at an index using recursion",
+     "screenshots": [
+      "ll2-001.png",
+      "ll2-002.png",
+      "ll2-003.png",
+      "ll2-004.png",
+      "ll2-005.png",
+      "ll2-006.png",
+      "ll2-007.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-2",
+     "title": "LeetCode 83: remove duplicates from a sorted list",
+     "screenshots": [
+      "ll2-008.png",
+      "ll2-009.png",
+      "ll2-010.png",
+      "ll2-011.png",
+      "ll2-012.png",
+      "ll2-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-3",
+     "title": "LeetCode 21: merge two sorted lists",
+     "screenshots": [
+      "ll2-014.png",
+      "ll2-015.png",
+      "ll2-016.png",
+      "ll2-017.png",
+      "ll2-018.png",
+      "ll2-019.png",
+      "ll2-020.png",
+      "ll2-021.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-4",
+     "title": "Cycle detection, cycle length and cycle start (LeetCode 141, 142)",
+     "screenshots": [
+      "ll2-022.png",
+      "ll2-023.png",
+      "ll2-024.png",
+      "ll2-025.png",
+      "ll2-026.png",
+      "ll2-027.png",
+      "ll2-028.png",
+      "ll2-029.png",
+      "ll2-030.png",
+      "ll2-031.png",
+      "ll2-032.png",
+      "ll2-033.png",
+      "ll2-034.png",
+      "ll2-035.png",
+      "ll2-036.png",
+      "ll2-037.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-5",
+     "title": "LeetCode 202: happy number",
+     "screenshots": [
+      "ll2-038.png",
+      "ll2-039.png",
+      "ll2-040.png",
+      "ll2-041.png",
+      "ll2-042.png",
+      "ll2-043.png",
+      "ll2-044.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-6",
+     "title": "LeetCode 876 and 148: middle node and merge sort on a list",
+     "screenshots": [
+      "ll2-045.png",
+      "ll2-046.png",
+      "ll2-047.png",
+      "ll2-048.png",
+      "ll2-049.png",
+      "ll2-050.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-7",
+     "title": "Bubble sort on a linked list (recursion)",
+     "screenshots": [
+      "ll2-051.png",
+      "ll2-052.png",
+      "ll2-053.png",
+      "ll2-054.png",
+      "ll2-055.png",
+      "ll2-056.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-8",
+     "title": "LeetCode 206: reverse a linked list",
+     "screenshots": [
+      "ll2-057.png",
+      "ll2-058.png",
+      "ll2-059.png",
+      "ll2-060.png",
+      "ll2-061.png",
+      "ll2-062.png",
+      "ll2-063.png",
+      "ll2-064.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-9",
+     "title": "Reverse part of a list (LeetCode 92) and palindrome list (LeetCode 234)",
+     "screenshots": [
+      "ll2-065.png",
+      "ll2-066.png",
+      "ll2-067.png",
+      "ll2-068.png",
+      "ll2-069.png",
+      "ll2-070.png",
+      "ll2-071.png",
+      "ll2-072.png",
+      "ll2-073.png",
+      "ll2-074.png",
+      "ll2-075.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-10",
+     "title": "LeetCode 143: reorder list",
+     "screenshots": [
+      "ll2-076.png",
+      "ll2-077.png",
+      "ll2-078.png",
+      "ll2-079.png",
+      "ll2-080.png",
+      "ll2-081.png",
+      "ll2-082.png",
+      "ll2-083.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-11",
+     "title": "Reverse nodes in k-groups (LeetCode 25) and alternate k-groups",
+     "screenshots": [
+      "ll2-084.png",
+      "ll2-085.png",
+      "ll2-086.png",
+      "ll2-087.png",
+      "ll2-088.png",
+      "ll2-089.png",
+      "ll2-090.png",
+      "ll2-091.png",
+      "ll2-092.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t8-12",
+     "title": "LeetCode 61: rotate list",
+     "screenshots": [
+      "ll2-093.png",
+      "ll2-094.png",
+      "ll2-095.png",
+      "ll2-096.png",
+      "ll2-097.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9",
+   "title": "Stacks and Queues (Section 11)",
+   "blurb": "Built-in classes, then array stacks and queues: fixed, growing and circular.",
+   "topics": [
+    {
+     "id": "t9-1",
+     "title": "Stack, queue and deque: ideas and built-in classes",
+     "screenshots": [
+      "sq-001.png",
+      "sq-002.png",
+      "sq-003.png",
+      "sq-004.png",
+      "sq-005.png",
+      "sq-006.png",
+      "sq-007.png",
+      "sq-008.png",
+      "sq-009.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t9-2",
+     "title": "Build your own stack with an array",
+     "screenshots": [
+      "sq-010.png",
+      "sq-011.png",
+      "sq-012.png",
+      "sq-013.png",
+      "sq-014.png",
+      "sq-015.png",
+      "sq-016.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t9-3",
+     "title": "Dynamic stack that grows",
+     "screenshots": [
+      "sq-017.png",
+      "sq-018.png",
+      "sq-019.png",
+      "sq-020.png",
+      "sq-021.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t9-4",
+     "title": "Build your own queue with an array",
+     "screenshots": [
+      "sq-022.png",
+      "sq-023.png",
+      "sq-024.png",
+      "sq-025.png",
+      "sq-026.png",
+      "sq-027.png",
+      "sq-028.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t9-5",
+     "title": "Circular queue",
+     "screenshots": [
+      "sq-029.png",
+      "sq-030.png",
+      "sq-031.png",
+      "sq-032.png",
+      "sq-033.png",
+      "sq-034.png",
+      "sq-035.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t9-6",
+     "title": "Dynamic circular queue",
+     "screenshots": [
+      "sq-036.png",
+      "sq-037.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch10",
+   "title": "Stack and Queue Interview Questions (Section 12)",
+   "blurb": "Queue from stacks, the two-stacks game and the histogram rectangle.",
+   "topics": [
+    {
+     "id": "t10-1",
+     "title": "LeetCode 232: queue using two stacks",
+     "screenshots": [
+      "sqq-001.png",
+      "sqq-002.png",
+      "sqq-003.png",
+      "sqq-004.png",
+      "sqq-005.png",
+      "sqq-006.png",
+      "sqq-007.png",
+      "sqq-008.png",
+      "sqq-009.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t10-2",
+     "title": "HackerRank: Game of Two Stacks",
+     "screenshots": [
+      "sqq-010.png",
+      "sqq-011.png",
+      "sqq-012.png",
+      "sqq-013.png",
+      "sqq-014.png",
+      "sqq-015.png",
+      "sqq-016.png",
+      "sqq-017.png",
+      "sqq-018.png",
+      "sqq-019.png",
+      "sqq-020.png",
+      "sqq-021.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t10-3",
+     "title": "LeetCode 84: largest rectangle in a histogram",
+     "screenshots": [
+      "sqq-022.png",
+      "sqq-023.png",
+      "sqq-024.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch11",
+   "title": "N-Queens, N-Knights and Sudoku (Section 13)",
+   "blurb": "Three classic backtracking problems from lectures 64-66.",
+   "topics": [
+    {
+     "id": "t11-1",
+     "title": "N-Queens",
+     "screenshots": [
+      "nq-001.png",
+      "nq-002.png",
+      "nq-003.png",
+      "nq-004.png",
+      "nq-005.png",
+      "nq-006.png",
+      "nq-007.png",
+      "nq-008.png",
+      "nq-009.png",
+      "nq-010.png",
+      "nq-011.png",
+      "nq-012.png",
+      "nq-013.png",
+      "nq-014.png",
+      "nq-015.png",
+      "nq-016.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t11-2",
+     "title": "N-Knights",
+     "screenshots": [
+      "nq-017.png",
+      "nq-018.png",
+      "nq-019.png",
+      "nq-020.png",
+      "nq-021.png",
+      "nq-022.png",
+      "nq-023.png",
+      "nq-024.png",
+      "nq-025.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t11-3",
+     "title": "Sudoku solver (LeetCode 37)",
+     "screenshots": [
+      "nq-026.png",
+      "nq-027.png",
+      "nq-028.png",
+      "nq-029.png",
+      "nq-030.png",
+      "nq-031.png",
+      "nq-032.png",
+      "nq-033.png",
+      "nq-034.png",
+      "nq-035.png",
+      "nq-036.png",
+      "nq-037.png",
+      "nq-038.png",
+      "nq-039.png",
+      "nq-040.png",
+      "nq-041.png",
+      "nq-042.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch12",
+   "title": "Binary Trees, BST, AVL and Segment Trees (Section 14)",
+   "blurb": "Binary trees, traversals, AVL balancing, segment trees and big numbers (lectures 67-72).",
+   "topics": [
+    {
+     "id": "t12-1",
+     "title": "Why trees, and the vocabulary",
+     "screenshots": [
+      "tree-001.png",
+      "tree-002.png",
+      "tree-003.png",
+      "tree-004.png",
+      "tree-005.png",
+      "tree-006.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-2",
+     "title": "Types of binary trees",
+     "screenshots": [
+      "tree-007.png",
+      "tree-008.png",
+      "tree-009.png",
+      "tree-010.png",
+      "tree-011.png",
+      "tree-012.png",
+      "tree-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-3",
+     "title": "Counting properties of binary trees",
+     "screenshots": [
+      "tree-014.png",
+      "tree-015.png",
+      "tree-016.png",
+      "tree-017.png",
+      "tree-018.png",
+      "tree-019.png",
+      "tree-020.png",
+      "tree-021.png",
+      "tree-022.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-4",
+     "title": "Ways to store a tree",
+     "screenshots": [
+      "tree-023.png",
+      "tree-024.png",
+      "tree-025.png",
+      "tree-026.png",
+      "tree-027.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-5",
+     "title": "Building and printing a binary tree",
+     "screenshots": [
+      "tree-028.png",
+      "tree-029.png",
+      "tree-030.png",
+      "tree-031.png",
+      "tree-032.png",
+      "tree-033.png",
+      "tree-034.png",
+      "tree-035.png",
+      "tree-036.png",
+      "tree-037.png",
+      "tree-038.png",
+      "tree-039.png",
+      "tree-040.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-6",
+     "title": "Binary search tree: insert and balance check",
+     "screenshots": [
+      "tree-041.png",
+      "tree-042.png",
+      "tree-043.png",
+      "tree-044.png",
+      "tree-045.png",
+      "tree-046.png",
+      "tree-047.png",
+      "tree-048.png",
+      "tree-049.png",
+      "tree-050.png",
+      "tree-051.png",
+      "tree-052.png",
+      "tree-053.png",
+      "tree-054.png",
+      "tree-055.png",
+      "tree-056.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-7",
+     "title": "Filling a BST without making it lopsided",
+     "screenshots": [
+      "tree-057.png",
+      "tree-058.png",
+      "tree-059.png",
+      "tree-060.png",
+      "tree-061.png",
+      "tree-062.png",
+      "tree-063.png",
+      "tree-064.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-8",
+     "title": "Tree traversals",
+     "screenshots": [
+      "tree-065.png",
+      "tree-066.png",
+      "tree-067.png",
+      "tree-068.png",
+      "tree-069.png",
+      "tree-070.png",
+      "tree-071.png",
+      "tree-072.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-9",
+     "title": "AVL trees: balance and rotations",
+     "screenshots": [
+      "tree-073.png",
+      "tree-074.png",
+      "tree-075.png",
+      "tree-076.png",
+      "tree-077.png",
+      "tree-078.png",
+      "tree-079.png",
+      "tree-080.png",
+      "tree-081.png",
+      "tree-082.png",
+      "tree-083.png",
+      "tree-084.png",
+      "tree-085.png",
+      "tree-086.png",
+      "tree-087.png",
+      "tree-088.png",
+      "tree-089.png",
+      "tree-090.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-10",
+     "title": "AVL insertion examples",
+     "screenshots": [
+      "tree-091.png",
+      "tree-092.png",
+      "tree-093.png",
+      "tree-094.png",
+      "tree-095.png",
+      "tree-096.png",
+      "tree-097.png",
+      "tree-098.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-11",
+     "title": "AVL tree code",
+     "screenshots": [
+      "tree-099.png",
+      "tree-100.png",
+      "tree-101.png",
+      "tree-102.png",
+      "tree-103.png",
+      "tree-104.png",
+      "tree-105.png",
+      "tree-106.png",
+      "tree-107.png",
+      "tree-108.png",
+      "tree-109.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-12",
+     "title": "Segment trees: range queries and updates",
+     "screenshots": [
+      "tree-110.png",
+      "tree-111.png",
+      "tree-112.png",
+      "tree-113.png",
+      "tree-114.png",
+      "tree-115.png",
+      "tree-116.png",
+      "tree-117.png",
+      "tree-118.png",
+      "tree-119.png",
+      "tree-120.png",
+      "tree-121.png",
+      "tree-122.png",
+      "tree-123.png",
+      "tree-124.png",
+      "tree-125.png",
+      "tree-126.png",
+      "tree-127.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-13",
+     "title": "Segment tree code",
+     "screenshots": [
+      "tree-128.png",
+      "tree-129.png",
+      "tree-130.png",
+      "tree-131.png",
+      "tree-132.png",
+      "tree-133.png",
+      "tree-134.png",
+      "tree-135.png",
+      "tree-136.png",
+      "tree-137.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-14",
+     "title": "BigInteger",
+     "screenshots": [
+      "tree-138.png",
+      "tree-139.png",
+      "tree-140.png",
+      "tree-141.png",
+      "tree-142.png",
+      "tree-143.png",
+      "tree-144.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t12-15",
+     "title": "BigDecimal",
+     "screenshots": [
+      "tree-145.png",
+      "tree-146.png",
+      "tree-147.png",
+      "tree-148.png",
+      "tree-149.png",
+      "tree-150.png",
+      "tree-151.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch13",
+   "title": "Binary Tree Interview Questions (Section 15)",
+   "blurb": "Level-order and depth-first interview problems (lectures 73-78).",
+   "topics": [
+    {
+     "id": "t13-1",
+     "title": "Level order traversal (BFS)",
+     "screenshots": [
+      "treeq-001.png",
+      "treeq-002.png",
+      "treeq-003.png",
+      "treeq-004.png",
+      "treeq-005.png",
+      "treeq-006.png",
+      "treeq-007.png",
+      "treeq-008.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-2",
+     "title": "Level averages and level-order successor",
+     "screenshots": [
+      "treeq-009.png",
+      "treeq-010.png",
+      "treeq-011.png",
+      "treeq-012.png",
+      "treeq-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-3",
+     "title": "Zigzag level order",
+     "screenshots": [
+      "treeq-014.png",
+      "treeq-015.png",
+      "treeq-016.png",
+      "treeq-017.png",
+      "treeq-018.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-4",
+     "title": "Next right pointers in a perfect tree",
+     "screenshots": [
+      "treeq-019.png",
+      "treeq-020.png",
+      "treeq-021.png",
+      "treeq-022.png",
+      "treeq-023.png",
+      "treeq-024.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-5",
+     "title": "Right side view",
+     "screenshots": [
+      "treeq-025.png",
+      "treeq-026.png",
+      "treeq-027.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-6",
+     "title": "Cousins in a binary tree",
+     "screenshots": [
+      "treeq-028.png",
+      "treeq-029.png",
+      "treeq-030.png",
+      "treeq-031.png",
+      "treeq-032.png",
+      "treeq-033.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-7",
+     "title": "Symmetric tree",
+     "screenshots": [
+      "treeq-034.png",
+      "treeq-035.png",
+      "treeq-036.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-8",
+     "title": "Depth-first traversals",
+     "screenshots": [
+      "treeq-037.png",
+      "treeq-038.png",
+      "treeq-039.png",
+      "treeq-040.png",
+      "treeq-041.png",
+      "treeq-042.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-9",
+     "title": "Diameter of a binary tree",
+     "screenshots": [
+      "treeq-043.png",
+      "treeq-044.png",
+      "treeq-045.png",
+      "treeq-046.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-10",
+     "title": "Invert a binary tree",
+     "screenshots": [
+      "treeq-047.png",
+      "treeq-048.png",
+      "treeq-049.png",
+      "treeq-050.png",
+      "treeq-051.png",
+      "treeq-052.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-11",
+     "title": "Maximum depth",
+     "screenshots": [
+      "treeq-053.png",
+      "treeq-054.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-12",
+     "title": "Sorted array to a balanced BST",
+     "screenshots": [
+      "treeq-055.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-13",
+     "title": "Flatten a tree into a linked list",
+     "screenshots": [
+      "treeq-056.png",
+      "treeq-057.png",
+      "treeq-058.png",
+      "treeq-059.png",
+      "treeq-060.png",
+      "treeq-061.png",
+      "treeq-062.png",
+      "treeq-063.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-14",
+     "title": "Validate a binary search tree",
+     "screenshots": [
+      "treeq-064.png",
+      "treeq-065.png",
+      "treeq-066.png",
+      "treeq-067.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-15",
+     "title": "Lowest common ancestor",
+     "screenshots": [
+      "treeq-068.png",
+      "treeq-069.png",
+      "treeq-070.png",
+      "treeq-071.png",
+      "treeq-072.png",
+      "treeq-073.png",
+      "treeq-074.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-16",
+     "title": "Kth smallest element in a BST",
+     "screenshots": [
+      "treeq-075.png",
+      "treeq-076.png",
+      "treeq-077.png",
+      "treeq-078.png",
+      "treeq-079.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-17",
+     "title": "Build a tree from pre-order and in-order",
+     "screenshots": [
+      "treeq-080.png",
+      "treeq-081.png",
+      "treeq-082.png",
+      "treeq-083.png",
+      "treeq-084.png",
+      "treeq-085.png",
+      "treeq-086.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-18",
+     "title": "Serialize and deserialize a binary tree",
+     "screenshots": [
+      "treeq-087.png",
+      "treeq-088.png",
+      "treeq-089.png",
+      "treeq-090.png",
+      "treeq-091.png",
+      "treeq-092.png",
+      "treeq-093.png",
+      "treeq-094.png",
+      "treeq-095.png",
+      "treeq-096.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-19",
+     "title": "Path sum",
+     "screenshots": [
+      "treeq-097.png",
+      "treeq-098.png",
+      "treeq-099.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-20",
+     "title": "Sum of root-to-leaf numbers",
+     "screenshots": [
+      "treeq-100.png",
+      "treeq-101.png",
+      "treeq-102.png",
+      "treeq-103.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-21",
+     "title": "Binary tree maximum path sum",
+     "screenshots": [
+      "treeq-104.png",
+      "treeq-105.png",
+      "treeq-106.png",
+      "treeq-107.png",
+      "treeq-108.png",
+      "treeq-109.png",
+      "treeq-110.png",
+      "treeq-111.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-22",
+     "title": "Does a given path exist?",
+     "screenshots": [
+      "treeq-112.png",
+      "treeq-113.png",
+      "treeq-114.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-23",
+     "title": "Count the paths with a given sum",
+     "screenshots": [
+      "treeq-115.png",
+      "treeq-116.png",
+      "treeq-117.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-24",
+     "title": "List all root-to-leaf paths with a sum",
+     "screenshots": [
+      "treeq-118.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-25",
+     "title": "Practice list: level 1 tree problems",
+     "screenshots": [
+      "treeq-119.png",
+      "treeq-120.png",
+      "treeq-121.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t13-26",
+     "title": "DFS with a stack",
+     "screenshots": [
+      "treeq-122.png",
+      "treeq-123.png",
+      "treeq-124.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch14",
+   "title": "Binary Search (Section 16)",
+   "blurb": "The algorithm, its cost and the order-agnostic version (lectures 79-80).",
+   "topics": [
+    {
+     "id": "t14-1",
+     "title": "Binary search: the idea",
+     "screenshots": [
+      "bsrch-001.png",
+      "bsrch-002.png",
+      "bsrch-003.png",
+      "bsrch-004.png",
+      "bsrch-005.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t14-2",
+     "title": "Time complexity of binary search",
+     "screenshots": [
+      "bsrch-006.png",
+      "bsrch-007.png",
+      "bsrch-008.png",
+      "bsrch-009.png",
+      "bsrch-010.png",
+      "bsrch-011.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t14-3",
+     "title": "Binary search in Java",
+     "screenshots": [
+      "bsrch-012.png",
+      "bsrch-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t14-4",
+     "title": "Order-agnostic binary search",
+     "screenshots": [
+      "bsrch-014.png",
+      "bsrch-015.png",
+      "bsrch-016.png",
+      "bsrch-017.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch15",
+   "title": "Binary Search Interview Questions (Section 17)",
+   "blurb": "Peak element, ceiling, floor, next letter, first and last position, infinite array, mountain array, rotated array and split array (lectures 81-84 area).",
+   "topics": [
+    {
+     "id": "t15-1",
+     "title": "Peak element and mountain array",
+     "screenshots": [
+      "bsq-001.png",
+      "bsq-002.png",
+      "bsq-003.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-2",
+     "title": "Ceiling of a number: the idea",
+     "screenshots": [
+      "bsq-004.png",
+      "bsq-005.png",
+      "bsq-006.png",
+      "bsq-007.png",
+      "bsq-008.png",
+      "bsq-009.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-3",
+     "title": "Floor of a number: the idea",
+     "screenshots": [
+      "bsq-010.png",
+      "bsq-011.png",
+      "bsq-012.png",
+      "bsq-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-4",
+     "title": "Ceiling and floor in Java",
+     "screenshots": [
+      "bsq-014.png",
+      "bsq-015.png",
+      "bsq-016.png",
+      "bsq-017.png",
+      "bsq-018.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-5",
+     "title": "Smallest letter greater than target",
+     "screenshots": [
+      "bsq-019.png",
+      "bsq-020.png",
+      "bsq-021.png",
+      "bsq-022.png",
+      "bsq-023.png",
+      "bsq-024.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-6",
+     "title": "First and last position of an element",
+     "screenshots": [
+      "bsq-025.png",
+      "bsq-026.png",
+      "bsq-027.png",
+      "bsq-028.png",
+      "bsq-029.png",
+      "bsq-030.png",
+      "bsq-031.png",
+      "bsq-032.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-7",
+     "title": "Search in an infinite sorted array",
+     "screenshots": [
+      "bsq-033.png",
+      "bsq-034.png",
+      "bsq-035.png",
+      "bsq-036.png",
+      "bsq-037.png",
+      "bsq-038.png",
+      "bsq-039.png",
+      "bsq-040.png",
+      "bsq-041.png",
+      "bsq-042.png",
+      "bsq-043.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-8",
+     "title": "Peak index in a mountain array",
+     "screenshots": [
+      "bsq-044.png",
+      "bsq-045.png",
+      "bsq-046.png",
+      "bsq-047.png",
+      "bsq-048.png",
+      "bsq-049.png",
+      "bsq-050.png",
+      "bsq-051.png",
+      "bsq-052.png",
+      "bsq-053.png",
+      "bsq-054.png",
+      "bsq-055.png",
+      "bsq-056.png",
+      "bsq-057.png",
+      "bsq-058.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-9",
+     "title": "Find in a mountain array",
+     "screenshots": [
+      "bsq-059.png",
+      "bsq-060.png",
+      "bsq-061.png",
+      "bsq-062.png",
+      "bsq-063.png",
+      "bsq-064.png",
+      "bsq-065.png",
+      "bsq-066.png",
+      "bsq-067.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-10",
+     "title": "Search in a rotated sorted array: the idea",
+     "screenshots": [
+      "bsq-068.png",
+      "bsq-069.png",
+      "bsq-070.png",
+      "bsq-071.png",
+      "bsq-072.png",
+      "bsq-073.png",
+      "bsq-074.png",
+      "bsq-075.png",
+      "bsq-076.png",
+      "bsq-077.png",
+      "bsq-078.png",
+      "bsq-079.png",
+      "bsq-080.png",
+      "bsq-081.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-11",
+     "title": "Rotated sorted array in Java",
+     "screenshots": [
+      "bsq-082.png",
+      "bsq-083.png",
+      "bsq-084.png",
+      "bsq-085.png",
+      "bsq-086.png",
+      "bsq-087.png",
+      "bsq-088.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-12",
+     "title": "Rotated sorted array with duplicates",
+     "screenshots": [
+      "bsq-089.png",
+      "bsq-090.png",
+      "bsq-091.png",
+      "bsq-092.png",
+      "bsq-093.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-13",
+     "title": "Rotation count of a rotated sorted array",
+     "screenshots": [
+      "bsq-094.png",
+      "bsq-095.png",
+      "bsq-096.png",
+      "bsq-097.png",
+      "bsq-098.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-14",
+     "title": "Split array largest sum: the idea",
+     "screenshots": [
+      "bsq-099.png",
+      "bsq-100.png",
+      "bsq-101.png",
+      "bsq-102.png",
+      "bsq-103.png",
+      "bsq-104.png",
+      "bsq-105.png",
+      "bsq-106.png",
+      "bsq-107.png",
+      "bsq-108.png",
+      "bsq-109.png",
+      "bsq-110.png",
+      "bsq-111.png",
+      "bsq-112.png",
+      "bsq-113.png",
+      "bsq-114.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t15-15",
+     "title": "Split array largest sum in Java",
+     "screenshots": [
+      "bsq-115.png",
+      "bsq-116.png",
+      "bsq-117.png",
+      "bsq-118.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch16",
+   "title": "Binary Search in 2D Arrays and Basic Sorts (Section 18)",
+   "blurb": "Matrix search, bubble sort, selection sort and insertion sort (lectures 90-94).",
+   "topics": [
+    {
+     "id": "t16-1",
+     "title": "Searching a matrix sorted by rows and columns",
+     "screenshots": [
+      "b2d-001.png",
+      "b2d-002.png",
+      "b2d-003.png",
+      "b2d-004.png",
+      "b2d-005.png",
+      "b2d-006.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-2",
+     "title": "Binary search in a strictly sorted matrix",
+     "screenshots": [
+      "b2d-007.png",
+      "b2d-008.png",
+      "b2d-009.png",
+      "b2d-010.png",
+      "b2d-011.png",
+      "b2d-012.png",
+      "b2d-013.png",
+      "b2d-014.png",
+      "b2d-015.png",
+      "b2d-016.png",
+      "b2d-017.png",
+      "b2d-018.png",
+      "b2d-019.png",
+      "b2d-020.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-3",
+     "title": "Bubble sort: the idea",
+     "screenshots": [
+      "b2d-021.png",
+      "b2d-022.png",
+      "b2d-023.png",
+      "b2d-024.png",
+      "b2d-025.png",
+      "b2d-026.png",
+      "b2d-027.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-4",
+     "title": "Bubble sort: complexity and stability",
+     "screenshots": [
+      "b2d-028.png",
+      "b2d-029.png",
+      "b2d-030.png",
+      "b2d-031.png",
+      "b2d-032.png",
+      "b2d-033.png",
+      "b2d-034.png",
+      "b2d-035.png",
+      "b2d-036.png",
+      "b2d-037.png",
+      "b2d-038.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-5",
+     "title": "Bubble sort in Java",
+     "screenshots": [
+      "b2d-039.png",
+      "b2d-040.png",
+      "b2d-041.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-6",
+     "title": "Selection sort",
+     "screenshots": [
+      "b2d-042.png",
+      "b2d-043.png",
+      "b2d-044.png",
+      "b2d-045.png",
+      "b2d-046.png",
+      "b2d-047.png",
+      "b2d-048.png",
+      "b2d-049.png",
+      "b2d-050.png",
+      "b2d-051.png",
+      "b2d-052.png",
+      "b2d-053.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t16-7",
+     "title": "Insertion sort",
+     "screenshots": [
+      "b2d-054.png",
+      "b2d-055.png",
+      "b2d-056.png",
+      "b2d-057.png",
+      "b2d-058.png",
+      "b2d-059.png",
+      "b2d-060.png",
+      "b2d-061.png",
+      "b2d-062.png",
+      "b2d-063.png",
+      "b2d-064.png",
+      "b2d-065.png",
+      "b2d-066.png",
+      "b2d-067.png",
+      "b2d-068.png",
+      "b2d-069.png",
+      "b2d-070.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  },
+  {
+   "id": "ch17",
+   "title": "Linear Search and Cycle Sort (Section 19)",
+   "blurb": "Linear search on arrays, strings, ranges and 2D arrays, LeetCode practice, and cycle sort with its interview problems (lectures 95-100).",
+   "topics": [
+    {
+     "id": "t17-1",
+     "title": "Linear search: the idea and its cost",
+     "screenshots": [
+      "lin-001.png",
+      "lin-002.png",
+      "lin-003.png",
+      "lin-004.png",
+      "lin-005.png",
+      "lin-006.png",
+      "lin-007.png",
+      "lin-008.png",
+      "lin-009.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-2",
+     "title": "Linear search in Java",
+     "screenshots": [
+      "lin-010.png",
+      "lin-011.png",
+      "lin-012.png",
+      "lin-013.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-3",
+     "title": "Linear search in a string",
+     "screenshots": [
+      "lin-014.png",
+      "lin-015.png",
+      "lin-016.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-4",
+     "title": "Linear search in a range",
+     "screenshots": [
+      "lin-017.png",
+      "lin-018.png",
+      "lin-019.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-5",
+     "title": "Find the minimum element",
+     "screenshots": [
+      "lin-020.png",
+      "lin-021.png",
+      "lin-022.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-6",
+     "title": "Linear search and maximum in a 2D array",
+     "screenshots": [
+      "lin-023.png",
+      "lin-024.png",
+      "lin-025.png",
+      "lin-026.png",
+      "lin-027.png",
+      "lin-028.png",
+      "lin-029.png",
+      "lin-030.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-7",
+     "title": "Find numbers with an even number of digits",
+     "screenshots": [
+      "lin-031.png",
+      "lin-032.png",
+      "lin-033.png",
+      "lin-034.png",
+      "lin-035.png",
+      "lin-036.png",
+      "lin-037.png",
+      "lin-038.png",
+      "lin-039.png",
+      "lin-040.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-8",
+     "title": "Richest customer wealth",
+     "screenshots": [
+      "lin-041.png",
+      "lin-042.png",
+      "lin-043.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-9",
+     "title": "Cycle sort: the idea (in progress)",
+     "screenshots": [
+      "lin-044.png",
+      "lin-045.png",
+      "lin-046.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-10",
+     "title": "Cycle sort: how it works and its cost",
+     "screenshots": [
+      "lin-047.png",
+      "lin-048.png",
+      "lin-049.png",
+      "lin-050.png",
+      "lin-051.png",
+      "lin-052.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-11",
+     "title": "Missing number (LeetCode 268)",
+     "screenshots": [
+      "lin-053.png",
+      "lin-054.png",
+      "lin-055.png",
+      "lin-056.png",
+      "lin-057.png",
+      "lin-058.png",
+      "lin-059.png",
+      "lin-060.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-12",
+     "title": "Find all numbers disappeared in an array (LeetCode 448)",
+     "screenshots": [
+      "lin-061.png",
+      "lin-062.png",
+      "lin-063.png",
+      "lin-064.png",
+      "lin-065.png",
+      "lin-066.png",
+      "lin-067.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-13",
+     "title": "Find the duplicate number (LeetCode 287)",
+     "screenshots": [
+      "lin-068.png",
+      "lin-069.png",
+      "lin-070.png",
+      "lin-071.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-14",
+     "title": "Find all duplicates in an array (LeetCode 442)",
+     "screenshots": [
+      "lin-072.png",
+      "lin-073.png",
+      "lin-074.png",
+      "lin-075.png",
+      "lin-076.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-15",
+     "title": "Set mismatch (LeetCode 645)",
+     "screenshots": [
+      "lin-077.png",
+      "lin-078.png",
+      "lin-079.png",
+      "lin-080.png",
+      "lin-081.png"
+     ],
+     "sourceNote": ""
+    },
+    {
+     "id": "t17-16",
+     "title": "First missing positive (LeetCode 41)",
+     "screenshots": [
+      "lin-082.png",
+      "lin-083.png",
+      "lin-084.png",
+      "lin-085.png",
+      "lin-086.png",
+      "lin-087.png",
+      "lin-088.png",
+      "lin-089.png"
+     ],
+     "sourceNote": ""
+    }
+   ]
+  }
+ ]
+}

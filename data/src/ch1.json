@@ -1,0 +1,754 @@
+[
+ {
+  "id": "t1-1",
+  "title": "Types of programming languages",
+  "source": "DSNOTES.docx (Lecture 2)",
+  "simple": "Languages can be grouped by **how you write programs** (procedural, functional, object oriented) and by **when types are checked** (static, dynamic). Java is object oriented and statically typed.",
+  "detailed": [
+   "**Procedural**: a program is a sequence of well-structured steps, procedures and functions. C is the classic example. **Functional**: a program is built from pure functions that never modify variables; they return new values. It is used where the same set of operations runs over lots of data (the slide mentions ML). **Object oriented**: a program is a set of objects, each bundling data and the code that works on it. It was developed to make software easier to develop, debug, reuse and maintain.",
+   "**Static vs dynamic.** In a statically typed language (Java, C++) the compiler checks types before the program runs, so type errors show up at compile time and you must declare each variable's type. In a dynamically typed language (Python, JavaScript) types are checked while running, so you do not declare them and a type error may appear only when that line executes. The slide's example `a = 10` followed by `a = \"Kunal\"` is legal in a dynamic language and a compile error in Java.",
+   "Real languages mix paradigms: Java is object oriented first, but lambdas and streams let you write functional style, and static methods are procedural."
+  ],
+  "pros": [
+   "Static typing catches mistakes before running",
+   "Static typing gives IDE auto-complete and faster code",
+   "Dynamic typing needs less code to write"
+  ],
+  "cons": [
+   "Static typing needs more declarations",
+   "Dynamic typing errors can hide until runtime"
+  ],
+  "use": [
+   "Choose static typing for large, long-lived codebases",
+   "Choose functional style for data transformation pipelines"
+  ],
+  "avoid": [
+   "Avoid forcing one paradigm everywhere; use the one that fits each problem"
+  ],
+  "why": "DSA code in Java depends on static typing: you must know whether a value is an `int`, `long` or `int[]`, because that decides memory use, overflow behaviour and which methods exist. Knowing the paradigms also explains why Java programs are organised into classes with `static` helper methods.",
+  "internals": "When Java source is compiled, the compiler resolves the declared type of every variable and checks each assignment and method call against it. The resulting bytecode contains typed instructions (for example `iadd` for int addition), so the JVM does not have to guess types at runtime. A dynamic language keeps the type with each value and checks it at the moment an operation runs.",
+  "concepts": [
+   "Procedural",
+   "Functional (pure functions)",
+   "Object oriented",
+   "Static vs dynamic typing",
+   "Compile time vs runtime"
+  ],
+  "shots": [
+   [
+    "ds-021",
+    "Types of languages: procedural, functional, object oriented",
+    "A tree with three branches. Procedural: a series of well-structured steps and procedures; systematic order of statements, functions and commands. Functional: only pure functions, never modify variables, create new ones as output; used for many operations on the same data like ML; ends with a question mark on 'First class functions?'. Object oriented: revolves around objects; Code + Data = Object; developed to make software easier to develop, debug, reuse and maintain.",
+    {
+     "text": "Types of languages\nProcedural | Functional | Object Oriented\nProcedural - specifies a series of well-structured steps and procedures to compose a program. - Contains a systematic order of statements, functions and commands to complete a task.\nFunctional - Writing a program only in pure functions i.e. never modify variables, but only create new ones as an output. - Used in situations where we have to perform lots of different operations on the same set of data, like ML. - First class functions?\nObject Oriented - Revolves around objects - Code + Data = Object - Developed to make it easier to develop, debug, reuse, and maintain software."
+    }
+   ],
+   [
+    "ds-022",
+    "Static vs dynamic languages",
+    "Static: type checking at compile time, errors show at compile time, declare data type before use, more control. Dynamic: type checking at runtime, errors might not show until the program runs, no need to declare data types, saves time writing code but might give an error at runtime. The example `a = 10` then `a = \"Kunal\"` shows reassigning a variable to a different type, only valid in a dynamic language.",
+    {
+     "text": "Static vs Dynamic Languages\nStatic - Perform type checking at compile time - Errors will show at compile time - Declare datatype before you use it - More control\nDynamic - Perform type checking at runtime - Error might not show till program is run - No need to declare datatype of variables - Saves time in writing code but might give error at runtime\na = 10\na = \"Kunal\""
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "One task in three paradigms, plus static typing",
+    "file": "t1-1/Paradigms.java",
+    "walk": [
+     [
+      "static int proceduralStyle(...)",
+      "Loops over the array and updates the local variable `total`: the procedural style (steps that change state)."
+     ],
+     [
+      "return Arrays.stream(nums).filter(...).map(...).sum()",
+      "Functional style: no variable is changed; each stage produces a new stream. The lambdas `n -> n % 2 == 0` are the pure functions."
+     ],
+     [
+      "static class SquareSummer",
+      "Object-oriented style: the data (list) and the behaviour (`sumOfEvenSquares`) live in one class."
+     ],
+     [
+      "int a = 10;",
+      "Declares the type of `a` once. The commented line `a = \"Kunal\"` would be rejected by the compiler."
+     ]
+    ],
+    "flow": "main builds the array, calls each style (all give 4+16+36 = 56), then uses the OO version, and finally prints `a`.",
+    "edge": [
+     "An empty array gives 0 in all three styles.",
+     "Negative evens still work because `n % 2 == 0` is true for -2 (Java's % keeps the sign of the dividend, and -2 % 2 is 0)."
+    ]
+   }
+  ],
+  "uses": [
+   "Java backend services (object oriented) with stream pipelines (functional) for data processing.",
+   "Python scripts for quick data exploration use dynamic typing for speed of writing."
+  ],
+  "mistakes": [
+   "Believing 'static' in static typing is the same as the Java keyword `static` (different meanings).",
+   "Assuming dynamic means untyped. Every value still has a type; it is checked later."
+  ],
+  "practices": [
+   "Declare the narrowest suitable type (`int` vs `long`).",
+   "Prefer immutable data when it keeps code simpler."
+  ],
+  "qa": [
+   [
+    "Is Java compiled or interpreted?",
+    "Both: javac compiles source to bytecode, and the JVM interprets and JIT-compiles bytecode. See How Java runs."
+   ],
+   [
+    "Is Java purely object oriented?",
+    "No. It has primitive types (`int`, `boolean`) that are not objects, and static methods that do not need an object."
+   ],
+   [
+    "What is a pure function?",
+    "One whose result depends only on its arguments and which changes nothing outside itself."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Rewrite `proceduralStyle` to sum the odd numbers instead."
+   ],
+   [
+    "Intermediate",
+    "Write the functional version that returns the maximum even square, or -1 if none."
+   ],
+   [
+    "Advanced",
+    "Explain why `var x = 10; x = \"a\";` is still a compile error in Java."
+   ]
+  ],
+  "summary": [
+   "Three paradigms: procedural, functional, object oriented.",
+   "Static = types checked at compile time (Java); dynamic = at runtime.",
+   "Java is statically typed and mostly object oriented, with functional features."
+  ],
+  "related": [
+   "t1-2",
+   "t1-5"
+  ]
+ },
+ {
+  "id": "t1-2",
+  "title": "Memory: stack, heap and references",
+  "source": "DSNOTES.docx (Lecture 2)",
+  "simple": "Small values like numbers are stored right inside the method's own memory (the **stack**). Bigger things such as arrays and objects live in a shared area (the **heap**), and your variable only holds an arrow (a **reference**) to them. Two variables can hold arrows to the same object, so changing it through one is visible through the other.",
+  "detailed": [
+   "Each method call gets a **stack frame** holding its local variables. For a primitive like `int a = 10`, the frame holds the value. For an object or array the frame holds a **reference variable**, and the object itself is created on the **heap**.",
+   "The handwritten slides make three points: (1) `a = 10` is an object on the heap with `a` as the reference variable pointing to it; (2) one object can have many names (Kunal, son, brother, baby all point at one person), so many reference variables can point at the same object; (3) `b = a` for an array copies the reference, not the array, so `a[0] = 99` is visible through `b`.",
+   "Java is always pass-by-value: when you pass an array to a method the method receives a copy of the reference. It can change the shared object, but reassigning its own copy of the reference does not affect the caller."
+  ],
+  "why": "Recursion questions pass arrays and lists between calls. Whether a change made in a deeper call is visible to the caller (for example the shared `ArrayList` in Find All Indices) depends entirely on this reference behaviour.",
+  "internals": "The JVM gives every thread its own stack. A frame is pushed on method entry and popped on exit, so stack memory is reclaimed automatically and is fast. The heap is shared, managed by the garbage collector, and an object is reclaimed only when no reference can reach it. `a == b` on references compares addresses, not contents; use `Arrays.equals` or `.equals` for contents.",
+  "concepts": [
+   "Stack frame",
+   "Heap",
+   "Reference variable",
+   "Aliasing",
+   "Pass by value (of the reference)"
+  ],
+  "notes": "OBJECT CHAGNE TO REFERENCE VARIABLE IT WILL ALSO  CHANGED THE  (the sentence is cut off in your document; the meaning is: if an object is changed through one reference variable, it is also changed for every other reference variable pointing to it.)",
+  "review": [
+   "Your typed note ends mid-sentence at 'CHANGED THE'. The completion above is inferred from the diagram it follows (ds-025), not from your text."
+  ],
+  "shots": [
+   [
+    "ds-023",
+    "Stack and heap, a = 10",
+    "Two regions are drawn. The left box is the **stack** with a variable `a`; an arrow goes from `a` to a box containing 10 in the **heap**. Below: `a = 10`, with `a` labelled 'ref variable' and 10 labelled 'object'. The bottom of the slide is covered by the video progress bar.",
+    {
+     "unclear": "Bottom part of the slide is overlaid by the video player bar; the labels 'object' and 'ref variable' are partly obscured but readable."
+    }
+   ],
+   [
+    "ds-024",
+    "One object, many reference names",
+    "Four arrows labelled Kunal, son, brother and baby point to a single stick figure (one object). On the right: `name = \"Kunal\"`, then a block with `a = 10` and `b = 57.5` pointing to the heap. It shows that multiple reference variables can refer to the same object, and that values like 10 and 57.5 are objects on the heap in the lecturer's model.",
+    {
+     "unclear": "The lecturer's model of `a = 10` as a heap object matches how Python works. In Java, a local `int` is stored directly in the stack frame (see Corrections)."
+    }
+   ],
+   [
+    "ds-025",
+    "Two references, one array (aliasing)",
+    "`a` and `b` both have arrows to one array. Steps written on the right: `a = [1, 3, 5, 9]`, `b = a`, `a[0] = 99`, then 'Output:' (cut off). The array in the diagram shows 99 in the first slot, so printing `b` shows `[99, 3, 5, 9]`.",
+    {
+     "unclear": "The word 'Output:' is cropped; the result above is deduced from the diagram."
+    }
+   ]
+  ],
+  "corrections": [
+   "ds-023/ds-024: the lecturer draws `a = 10` as an object on the heap. In Java a local primitive `int` lives directly in the stack frame; only objects and arrays live on the heap. The 'a points to 10 on the heap' picture is true for Python and for boxed `Integer` objects, not for a Java `int`."
+  ],
+  "code": [
+   {
+    "title": "Primitives vs references, aliasing, pass-by-value",
+    "file": "t1-2/StackHeapDemo.java",
+    "walk": [
+     [
+      "int y = x; y = 20;",
+      "Copies the value 10. Changing `y` leaves `x` alone."
+     ],
+     [
+      "int[] b = a;",
+      "Copies the reference. `a` and `b` now name the same heap array."
+     ],
+     [
+      "a[0] = 99;",
+      "Writes into the shared array, so both names see 99."
+     ],
+     [
+      "arr[0] = 99;  (in changeFirst)",
+      "The method got a copy of the reference, but it points at the same array, so the caller sees the change."
+     ],
+     [
+      "arr = new int[]{7,7,7};",
+      "Rebinds only the method's local copy of the reference. The caller's `a` is unchanged."
+     ],
+     [
+      "name = name + \"!\"",
+      "Strings are immutable, so this creates a new String object; `alias` still points at the old one."
+     ]
+    ],
+    "flow": "x/y show value semantics; a/b show aliasing; changeFirst mutates the shared array; reassign has no visible effect; the String example shows immutability.",
+    "edge": [
+     "`a == b` is true (same object); `a == new int[]{...}` would be false even with equal contents.",
+     "Passing `null` and then calling `arr[0]` throws NullPointerException."
+    ]
+   }
+  ],
+  "uses": [
+   "Understanding why a shared `ArrayList` passed down recursive calls collects results.",
+   "Avoiding bugs when returning an internal array from a getter (callers could modify it)."
+  ],
+  "mistakes": [
+   "Thinking `b = a` copies an array (use `Arrays.copyOf` or `clone`).",
+   "Believing Java passes objects by reference; it passes the reference by value.",
+   "Comparing arrays or Strings with `==` instead of `equals`."
+  ],
+  "practices": [
+   "Copy defensively when you must not share state.",
+   "Use `Arrays.toString` to print arrays."
+  ],
+  "qa": [
+   [
+    "Where are local variables stored?",
+    "In the method's stack frame; objects they refer to are on the heap."
+   ],
+   [
+    "Is Java pass by value or pass by reference?",
+    "Always pass by value. For objects, the value passed is the reference."
+   ],
+   [
+    "What happens to an object nothing refers to?",
+    "It becomes unreachable and the garbage collector may reclaim it."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Predict the output of: `int[] p={1,2}; int[] q=p; q[1]=5; print(p[1]);`"
+   ],
+   [
+    "Intermediate",
+    "Write `swap(int[] a, int i, int j)` and explain why a method `swap(int x, int y)` on two ints cannot work."
+   ],
+   [
+    "Advanced",
+    "Explain why `String s=\"a\"; s.concat(\"b\");` leaves `s` unchanged."
+   ]
+  ],
+  "summary": [
+   "Primitives live in the stack frame; objects and arrays live on the heap.",
+   "Variables of object type hold references; copying them aliases the object.",
+   "Java is pass-by-value; the value is the reference."
+  ],
+  "related": [
+   "t1-1",
+   "t2-1",
+   "t4-3"
+  ]
+ },
+ {
+  "id": "t1-3",
+  "title": "Flowcharts and pseudocode",
+  "source": "DSNOTES.docx (Lecture 3)",
+  "simple": "A **flowchart** draws the steps of a solution with standard shapes. **Pseudocode** writes the same steps in plain structured English. Both help you plan before you type Java.",
+  "detailed": [
+   "Four shapes are used: an **oval** for Start/Stop, a **parallelogram** for Input/Output, a **rectangle** for Processing, and a **diamond** for a Condition with two exits (Y and N).",
+   "The example problem: take a salary as input; if it is greater than 10,000 add a bonus of 2,000, otherwise add 1,000, then output the salary. The flowchart reads: Start, Input Salary, decision `salary > 10000`; on Y do `salary = salary + 2000`, on N do `salary = salary + 1000`; both paths join at Output Salary, then End."
+  ],
+  "why": "Every recursion and DSA problem in later chapters starts with a plan such as 'what is the base condition, what is the smaller problem'. Flowcharts train you to see decisions and flow before coding.",
+  "internals": "A flowchart is a directed graph: shapes are nodes, arrows are edges. Sequential code is a chain of nodes; `if` creates a node with two outgoing edges that later merge; loops create an edge going backwards. Translating to code is mechanical: each diamond becomes an `if` or `while` condition.",
+  "concepts": [
+   "Start/Stop oval",
+   "Input/Output parallelogram",
+   "Process rectangle",
+   "Decision diamond"
+  ],
+  "shots": [
+   [
+    "ds-026",
+    "Lecture 3 header",
+    "Udemy sidebar crop showing lecture 3: Flow of Program - Flowcharts / Pseudocode (27 min). It is a title only and marks the start of this lecture's slides.",
+    {}
+   ],
+   [
+    "ds-027",
+    "Flowchart symbols",
+    "Title 'Flowcharts'. Start/Stop is an oval, Input/Output a parallelogram, Processing a rectangle, Condition a diamond.",
+    {}
+   ],
+   [
+    "ds-028",
+    "Symbols plus the first problem",
+    "The same four symbols (slightly different layout) and the problem statement at the bottom: 'Take input of a salary. If the salary is greater than 10,000 add bonus as 2000, otherwise add bonus as 1000.'",
+    {}
+   ],
+   [
+    "ds-029",
+    "Flowchart for the salary bonus",
+    "Start, Input Salary, diamond `salary > 10000` with Y going left to `salary = salary + 2000` and N going right to `salary = salary + 1000`; both reach Output Salary, then End.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "The salary flowchart as Java",
+    "file": "t1-3/SalaryBonus.java",
+    "walk": [
+     [
+      "if (salary > 10000)",
+      "The decision diamond. True is the Y branch."
+     ],
+     [
+      "salary = salary + 2000;",
+      "The rectangle on the Y branch."
+     ],
+     [
+      "salary = salary + 1000;",
+      "The rectangle on the N branch."
+     ],
+     [
+      "return salary;",
+      "Where both branches merge; main prints it (Output parallelogram)."
+     ]
+    ],
+    "flow": "Each sample salary enters the method once, takes exactly one branch, and returns.",
+    "edge": [
+     "Exactly 10000 is not greater than 10000, so it takes the N branch (+1000).",
+     "Negative salaries still get +1000 here; real code would validate input first."
+    ]
+   }
+  ],
+  "uses": [
+   "Business rules (discount, tax slab, bonus) are naturally decisions.",
+   "Explaining a design to a non-programmer."
+  ],
+  "mistakes": [
+   "Using `>=` where the flowchart says `>`.",
+   "Forgetting that both branches must merge before output."
+  ],
+  "practices": [
+   "Write the base case/decision first.",
+   "Dry-run with boundary values (10000, 10001)."
+  ],
+  "qa": [
+   [
+    "What does a diamond represent?",
+    "A condition with two outgoing paths, yes and no."
+   ],
+   [
+    "Flowchart vs pseudocode?",
+    "Flowchart is graphical, pseudocode is textual; both are language independent."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Draw the flowchart for 'print the larger of two numbers'."
+   ],
+   [
+    "Intermediate",
+    "Add a third tier: salary above 50000 gets bonus 5000. Update the Java."
+   ],
+   [
+    "Advanced",
+    "Convert the flowchart to a `switch` on salary bands and compare readability."
+   ]
+  ],
+  "summary": [
+   "Four shapes: oval, parallelogram, rectangle, diamond.",
+   "A diamond maps to an `if` or loop condition.",
+   "Plan with a flowchart, then code."
+  ],
+  "related": [
+   "t1-4"
+  ]
+ },
+ {
+  "id": "t1-4",
+  "title": "Prime number: flowchart to optimized pseudocode",
+  "source": "DSNOTES.docx (Lecture 3)",
+  "simple": "To check if a number is prime, try dividing it by 2, 3, 4, ... If anything divides it exactly it is not prime. The lecture then shows you only need to try up to the **square root** of the number.",
+  "detailed": [
+   "**Version 1.** Input `num`, set `c = 2`, loop while `c < num`; if `num % c == 0` output 'not prime'; otherwise `c = c + 1`. If the loop ends, output 'prime'. For 7 you test 2, 3, 4, 5, 6.",
+   "**Why stop early?** Divisors come in pairs. For 36 the pairs are 1x36, 2x18, 3x12, 4x9, 6x6 and then they repeat mirrored (9x4, 12x3, 18x2, 36x1). Every pair has one factor at most sqrt(n), so if there is no divisor up to sqrt(n) there is none at all.",
+   "**Version 2.** Handle `n <= 1` ('neither prime nor composite'), then loop `while c*c <= n`. Using `c*c <= n` instead of `Math.sqrt` avoids floating point. Time drops from O(n) to O(sqrt n)."
+  ],
+  "why": "Primality is a standard interview question and the first example of improving an algorithm by thinking about the structure of the problem. It is also your first complexity comparison: O(n) vs O(sqrt n).",
+  "internals": "For n = 999,999,937 version 1 performs about 10^9 iterations; version 2 performs at most about 31,623. The loop condition `c*c <= n` is evaluated with int arithmetic; for n close to Integer.MAX_VALUE `c*c` could overflow, which is why production code uses `long` or `c <= n / c`.",
+  "pros": [
+   "Version 2 is dramatically faster",
+   "Same logic, only the loop bound changes"
+  ],
+  "cons": [
+   "Needs the divisor-pair insight",
+   "c*c can overflow int for very large n"
+  ],
+  "use": [
+   "Checking a handful of numbers"
+  ],
+  "avoid": [
+   "Checking millions of numbers: use a sieve instead"
+  ],
+  "concepts": [
+   "Divisor pairs",
+   "sqrt(n) bound",
+   "O(n) vs O(sqrt n)",
+   "Edge case n <= 1"
+  ],
+  "shots": [
+   [
+    "ds-030",
+    "Prime flowchart, version 1",
+    "Problem: 'Input a number and print whether it is prime or not.' Flow: Start, Input num, c = 2, diamond `c < num`; if true, diamond `n % c = 0` leads to 'Output Not Prime'; else `c = c + 1` and back to the test; if `c < num` is false, 'Output Prime', then End. A sample value 16 is written at top right.",
+    {
+     "unclear": "The bottom of the image is cropped: the End oval is cut off. The flowchart writes `n % c` in one place and `num` elsewhere; treat n and num as the same variable."
+    }
+   ],
+   [
+    "ds-031",
+    "Walk-through for 7",
+    "Same flowchart. Handwritten on the right: 7, then the candidates 2, 3, 4, 5, 6 and `7%2` highlighted. It shows that for 7 the loop tests divisibility by every number from 2 up to 6.",
+    {}
+   ],
+   [
+    "ds-032",
+    "Pseudocode next to the flowchart (first draft)",
+    "Pseudocode: start / input num / c = 2 / while c < num: if num%c=0: output \"not prime\" / c = c+1 / end while / output / exit. This draft has no `exit` after printing 'not prime' and the final `output` has no text.",
+    {
+     "unclear": "The last `output` line is incomplete in this first draft; the next screenshot corrects it."
+    }
+   ],
+   [
+    "ds-033",
+    "Corrected pseudocode",
+    "Adds `exit` after output \"not prime\" and completes the last line as output \"prime\", then exit. The flowchart is on the left for comparison.",
+    {
+     "code": "start\ninput num\nc = 2\nwhile c < num:\n    if num % c == 0:\n        output \"not prime\"\n        exit\n    c = c + 1\nend while\noutput \"prime\"\nexit"
+    }
+   ],
+   [
+    "ds-034",
+    "Factor pairs of 36",
+    "Lists 1x36, 2x18, 3x12, 4x9, 6x6 circled together, then 9x4, 12x3, 18x2, 36x1 circled as the mirror. Right side: 2x18 = 36 and 18x2 = 36 show the repeat. The red ovals show the second half repeats the first, so checking up to 6 is enough.",
+    {
+     "unclear": "The last line (36 x 1 = 36) is partly hidden behind the video progress bar."
+    }
+   ],
+   [
+    "ds-035",
+    "Optimised pseudocode",
+    "Adds an early check `if n <= 1: print(\"neither prime nor composite\")`, and changes the loop condition to `while c*c <= n`. Also `c += 1`.",
+    {
+     "code": "start\ninput n\nif n <= 1:\n    print(\"neither prime nor composite\")\n\nc = 2\nwhile c*c <= n:\n    if n % c == 0:\n        output \"not prime\"\n        exit\n    c += 1\nend while\noutput \"prime\"\n\nexit"
+    }
+   ],
+   [
+    "ds-036",
+    "Checking the bound with examples",
+    "Same pseudocode with side notes: for 17, `int(sqrt(17)) = 4`, test 2, 3, 4; for 36, `sqrt(36) = 6`, test 2, 3, 4, 5, 6; and c = 5 as an intermediate value. Confirms `c*c <= n` tests exactly the numbers up to sqrt(n).",
+    {}
+   ]
+  ],
+  "corrections": [
+   "ds-035/036 print 'neither prime nor composite' for n <= 1 but do not stop; in real code you must return/exit there or the loop still runs. The Java version below returns immediately.",
+   "ds-032 (first draft) has no exit after 'not prime', so it would keep looping and could print more than once; ds-033 fixes this."
+  ],
+  "code": [
+   {
+    "title": "Both versions in Java",
+    "file": "t1-4/PrimeCheck.java",
+    "fix": "The course pseudocode prints for n <= 1 without stopping; this Java returns immediately.",
+    "walk": [
+     [
+      "if (n <= 1) return ...",
+      "0, 1 and negatives are neither prime nor composite."
+     ],
+     [
+      "while (c < n)",
+      "Version 1: tries every c up to n-1."
+     ],
+     [
+      "while (c * c <= n)",
+      "Version 2: stops once c exceeds sqrt(n)."
+     ],
+     [
+      "return \"not prime\" inside the loop",
+      "The `exit` of the pseudocode."
+     ],
+     [
+      "fast(999_999_937)",
+      "A large prime: about 31,600 iterations, so it prints instantly."
+     ]
+    ],
+    "flow": "main compares fast and slow on a list of tests (the output shows no MISMATCH) and then runs fast on a large prime.",
+    "edge": [
+     "2 and 3: loop body never runs (c*c = 4 > 2 and 3), so they are prime.",
+     "4: c=2, 4 % 2 == 0 so not prime.",
+     "Perfect squares such as 36 are caught at c = 2; 49 at c = 7 (needs the `<=`, not `<`)."
+    ]
+   }
+  ],
+  "uses": [
+   "Cryptography key generation starts from primality tests.",
+   "Hash table sizing often uses primes."
+  ],
+  "mistakes": [
+   "Using `c*c < n` (misses perfect squares of primes like 25).",
+   "Forgetting the n <= 1 case.",
+   "Computing `Math.sqrt` inside the loop."
+  ],
+  "practices": [
+   "Compare versions on many inputs (as `main` does).",
+   "Mind overflow: use `long` for n above ~46,000^2."
+  ],
+  "qa": [
+   [
+    "Why only check up to sqrt(n)?",
+    "A composite number has a divisor pair (a,b) with a*b = n, and the smaller one is at most sqrt(n)."
+   ],
+   [
+    "What is the time complexity?",
+    "O(sqrt n) time, O(1) space."
+   ],
+   [
+    "Is 1 prime?",
+    "No. Prime numbers have exactly two distinct divisors."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "List all primes below 50 using `fast`."
+   ],
+   [
+    "Intermediate",
+    "Skip even numbers after 2 to halve the work."
+   ],
+   [
+    "Advanced",
+    "Implement the Sieve of Eratosthenes and compare with repeated `fast` for n = 1,000,000."
+   ]
+  ],
+  "summary": [
+   "Version 1 is O(n); version 2 is O(sqrt n).",
+   "Divisors come in pairs, so checking up to sqrt(n) is enough.",
+   "Always handle n <= 1."
+  ],
+  "related": [
+   "t1-3"
+  ]
+ },
+ {
+  "id": "t1-5",
+  "title": "How Java runs: JDK, JRE, JVM, JIT",
+  "source": "DSNOTES.docx (Lecture 4)",
+  "simple": "You write a `.java` file. The **compiler** turns it into a `.class` file of bytecode. The **JVM** runs the bytecode on your machine. That is why the same class file runs on Windows, Mac and Linux.",
+  "detailed": [
+   "**Compile time**: `javac` (part of the JDK) converts `.java` source into `.class` bytecode, not machine code. **Run time**: the JVM loads classes, verifies them, and executes them.",
+   "**JDK = JRE + development tools** (javac, jar, javadoc, debugger). **JRE = JVM + library classes**. **JVM** executes bytecode and contains the **JIT** compiler.",
+   "**Class loader** has three phases: *Loading* (read the .class file, create a Class object on the heap), *Linking* (verify the file, allocate memory for class variables with default values, replace symbolic references with direct ones), *Initialization* (assign static variables their declared values and run static blocks). The **bytecode verifier** checks format and safety.",
+   "**Interpreter vs JIT.** The interpreter executes line by line, so a method called many times is interpreted again and again. The JIT notices repeated (hot) methods and compiles them to machine code so they are not re-interpreted, which makes execution faster. A **garbage collector** frees unused heap objects.",
+   "**Platform independence.** Bytecode runs on any OS that has a JVM. C/C++ compile to a platform-specific `.exe`. So Java is platform independent but the JVM is platform dependent."
+  ],
+  "why": "Interview basics, and it explains performance behaviour: why the first run of a method is slower, why `StackOverflowError` is a JVM limit, and why you need a JDK to compile but only a JRE/JVM to run.",
+  "internals": "Pipeline: source -> javac -> bytecode -> class loader (load, link, initialise) -> bytecode verifier -> interpreter -> (hot methods) -> JIT -> machine code -> hardware. The JVM runtime data areas include per-thread stacks (call frames) and the shared heap; the GC reclaims heap objects. Modern JVMs use tiered compilation: quick C1 compile first, aggressive C2 later.",
+  "concepts": [
+   "javac",
+   "Bytecode",
+   "Class loader",
+   "Bytecode verifier",
+   "Interpreter",
+   "JIT",
+   "Garbage collector",
+   "Platform independence"
+  ],
+  "corrections": [
+   "ds-044 draws JDK -> Bytecode -> JVM -> JRE. In reality the JRE *contains* the JVM and the JDK's `javac` produces the bytecode; ds-040 shows the correct nesting (JDK contains JRE contains JVM contains JIT).",
+   "ds-042 lists 'Deployment technologies' and 'User interface toolkits' in the JRE. Applets and Java Web Start were removed in modern Java, and since Java 11 JDK builds do not ship a separate JRE by default; the layering concept still holds."
+  ],
+  "review": [
+   "ds-043: the bottom line of the JVM-execution notes ('Garbage collector') is cut off by the player bar.",
+   "ds-045 is only the lecture-5 header ('First Java Program - Input_Output, Debugging and Datatypes Part 1'); the lecture content is not in your notes."
+  ],
+  "shots": [
+   [
+    "ds-037",
+    "Lecture 4 header",
+    "Sidebar crop: lecture 4 Introduction to Java - Architecture Installation (26 min). Title only.",
+    {}
+   ],
+   [
+    "ds-038",
+    "How Java code executes",
+    "A left-to-right pipeline: `.java` file (human readable, 'this is the source code') -- compiler (entire file) --> `.class` file (byte code) -- interpreter (line by line) --> Machine code (0 and 1). Notes: this code will not directly run on a system; we need JVM to run this; reason why Java is platform independent.",
+    {}
+   ],
+   [
+    "ds-039",
+    "More about platform independence",
+    "Bullets: byte code can run on all operating systems; source must be converted to machine code so the computer can understand; compiler turns it into executable code, a set of instructions for the computer; after compiling C/C++ we get a .exe which is platform dependent; in Java we get bytecode and the JVM converts it to machine code; Java is platform independent but JVM is platform dependent.",
+    {}
+   ],
+   [
+    "ds-040",
+    "JDK vs JRE vs JVM vs JIT",
+    "Nested boxes. Outer: JDK = JRE + Development Tools (Java Development Kit). Inside: JRE = JVM + Library Classes (Java Runtime Environment). Inside: Java Virtual Machine (JVM). Innermost: JIT (just-in-time).",
+    {}
+   ],
+   [
+    "ds-041",
+    "JDK",
+    "Provides the environment to develop and run Java programs. A package including: 1 development tools, 2 JRE to execute your program, 3 a compiler (javac), 4 archiver (jar), 5 docs generator (javadoc), 6 interpreter/loader.",
+    {}
+   ],
+   [
+    "ds-042",
+    "JRE",
+    "An installation package that provides the environment to only run the program. Consists of: deployment technologies, user interface toolkits, integration libraries, base libraries, JVM. After the .class file, at runtime: 1 the class loader loads all classes needed; 2 JVM sends code to the byte code verifier to check the format of code.",
+    {}
+   ],
+   [
+    "ds-043",
+    "Compile time vs runtime, and how the JVM works",
+    "Left column: `.java` file -- javac (compilation) --> `.class` file. Middle column (Runtime): Class Loader -> Byte code verifier -> Interpreter -> Runtime -> Hardware. Right: 'How JVM works' Class Loader notes (Loading, Linking, Initialization) and 'JVM contains the Stack and Heap memory allocations'. Bottom left: JVM execution - Interpreter: line by line, methods called many times are interpreted again and again; JIT: repeated methods get direct machine code so re-interpretation is not required, execution is faster; then 'Garbage collector' (cut off).",
+    {
+     "unclear": "The final line ('Garbage collector') is partly hidden by the video progress bar.",
+     "text": "Compile time: .java file --javac (compilation)--> .class file\nRuntime: Class Loader -> Byte code verifier -> Interpreter -> Runtime -> Hardware\n(How JVM works) Class Loader\n- Loading: reads .class file and generate binary data; an object of this class is created in heap\n- Linking: JVM verifies the .class file; allocates memory for class variables & default values; replace symbolic references from the type with direct references\n- Initialization: all static variables are assigned with their values defined in the code and static block\nJVM contains the Stack and Heap memory allocations.\nJVM Execution\nInterpreter: - Line by line execution - when one method is called many times, it will interpret again and again\nJIT: - those methods that are repeated, JIT provides direct machine code so re-interpretation is not required. - makes execution faster\nGarbage collector (cut off)"
+    }
+   ],
+   [
+    "ds-044",
+    "Summary flow: source to JRE",
+    "Java Source Code -> JDK -> Bytecode -> JVM, with an arrow from JVM up to JRE. A simplified summary of the previous slides.",
+    {
+     "unclear": "This diagram is a loose summary; see Corrections for how the JDK/JRE/JVM really nest."
+    }
+   ],
+   [
+    "ds-045",
+    "Lecture 5 header",
+    "Sidebar crop: lecture 5 First Java Program - Input_Output, Debugging and Datatypes Part 1 (26 min). Title only, no content captured.",
+    {
+     "unclear": "No lecture content captured. Add screenshots for lectures 5-7 if you want those notes."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "HelloJvm: compile with javac, run with java",
+    "file": "t1-5/HelloJvm.java",
+    "walk": [
+     [
+      "javac HelloJvm.java",
+      "JDK step: produces HelloJvm.class (bytecode)."
+     ],
+     [
+      "java HelloJvm",
+      "JVM step: class loader loads the class, verifier checks it, interpreter/JIT run `main`."
+     ],
+     [
+      "Object o = new Object();",
+      "Allocated on the heap; `o` (a reference) lives in main's stack frame."
+     ],
+     [
+      "int local = 42;",
+      "A primitive stored directly in the stack frame."
+     ],
+     [
+      "HelloJvm.class.getClassLoader()",
+      "Shows a class loader was used (non-null for application classes)."
+     ]
+    ],
+    "flow": "The JVM calls `main`, which prints three lines and exits; the frame is popped and the object becomes garbage.",
+    "edge": [
+     "Running `java HelloJvm.java` (source-file mode in Java 11+) compiles in memory and runs, skipping the explicit javac step.",
+     "Running on a machine with only a JRE and no javac cannot compile but can run the .class."
+    ]
+   }
+  ],
+  "uses": [
+   "Write once, run anywhere: ship the same JAR to Windows and Linux servers.",
+   "Tuning: the JIT is why Java benchmarks need a warm-up phase."
+  ],
+  "mistakes": [
+   "Saying 'Java is interpreted' only; it is compiled to bytecode then interpreted/JIT-compiled.",
+   "Calling the JVM platform independent (the JVM is platform specific)."
+  ],
+  "practices": [
+   "Install a JDK (not just a JRE) for development.",
+   "Benchmark after warm-up, with JMH."
+  ],
+  "qa": [
+   [
+    "JDK vs JRE vs JVM?",
+    "JVM runs bytecode; JRE = JVM + libraries to run programs; JDK = JRE + tools (javac etc.) to develop."
+   ],
+   [
+    "What does the JIT compiler do?",
+    "Compiles frequently executed bytecode to native machine code at run time so it need not be interpreted repeatedly."
+   ],
+   [
+    "Why is Java platform independent?",
+    "Source compiles to bytecode that any platform's JVM can execute."
+   ],
+   [
+    "What are the class loader's three steps?",
+    "Loading, linking (verify, prepare, resolve), initialization."
+   ],
+   [
+    "What is a StackOverflowError?",
+    "The thread stack exceeded its limit, typically due to infinite or very deep recursion (see Chapter 2)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Compile and run HelloJvm from a terminal; inspect the created .class file."
+   ],
+   [
+    "Intermediate",
+    "Run `javap -c HelloJvm` and find the instruction that creates the Object."
+   ],
+   [
+    "Advanced",
+    "Explain why a static initializer runs once, at class initialization, not at each object creation."
+   ]
+  ],
+  "summary": [
+   "javac makes bytecode; the JVM runs it.",
+   "JDK contains JRE contains JVM contains JIT.",
+   "Class loader: load, link, initialise; interpreter runs line by line; JIT speeds up hot code.",
+   "Java is platform independent, the JVM is not."
+  ],
+  "related": [
+   "t1-2",
+   "t2-1"
+  ]
+ }
+]

@@ -1,0 +1,1806 @@
+[
+ {
+  "id": "t12-1",
+  "title": "Why trees, and the vocabulary",
+  "source": "14-BINARY TREE.docx (Lecture 67)",
+  "simple": "A tree stores items in a branching shape. In a **binary tree** every node has at most two children: `left` and `right`.",
+  "detailed": [
+   "A linked list node holds `value` and `next`. A binary tree node holds `value`, `left` and `right`.",
+   "The top node is the **root**. A node above another is its **parent**; nodes with the same parent are **siblings**; a node with no children is a **leaf**.",
+   "**Size** is the number of nodes. An **edge** is one parent-child link.",
+   "**Height** of a node is the number of edges on the longest path from it down to a leaf.",
+   "Uses listed in the lecture: file systems, databases, networking, maths, decision trees in machine learning, file compression."
+  ],
+  "why": "A balanced tree gives `O(log N)` search and keeps data ordered.",
+  "internals": "Each node is a separate object linked by two references.",
+  "concepts": [
+   "root, parent, child, sibling",
+   "leaf",
+   "edge",
+   "height",
+   "level"
+  ],
+  "corrections": [
+   "Screenshot 6 writes level as \"height of root - height of node\". The **level** (depth) of a node is the number of edges from the root to it. The subtraction does not give that for every node: a leaf just under the root of a tall tree would get a large number but is at level 1."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-001",
+    "Section 14 outline",
+    "Lessons 67-72: binary trees, BST, AVL, segment trees, large numbers."
+   ],
+   [
+    "tree-002",
+    "Why trees?",
+    "`O(log N)` access, ordered storage, cost efficient. A list is a chain; a tree branches."
+   ],
+   [
+    "tree-003",
+    "Where trees are used",
+    "File systems, databases, algorithms and networking, maths, decision trees, compression."
+   ],
+   [
+    "tree-004",
+    "A node and its links",
+    "`BT: int value, Node left, Node right`. 3 and 4 are siblings."
+   ],
+   [
+    "tree-005",
+    "First list of terms",
+    "Size, child and parent, siblings, edge, height.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-006",
+    "Terms completed",
+    "Height is the longest path to a leaf; leaf nodes; level.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Size, height and leaves",
+    "file": "t12-1/TreeTerms.java",
+    "walk": [
+     [
+      "n == null ? -1",
+      "An empty tree has height -1, so a leaf has height 0."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Counting nodes instead of edges for height.",
+   "Reading **level** as a subtraction of two heights."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What is the height of a single node?",
+    "0 edges."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Write a method returning the depth of a given value."
+   ]
+  ],
+  "summary": [
+   "Binary tree: at most two children.",
+   "Height counts edges downwards."
+  ],
+  "related": [
+   "t12-2"
+  ]
+ },
+ {
+  "id": "t12-2",
+  "title": "Types of binary trees",
+  "source": "14-BINARY TREE.docx (Lecture 67)",
+  "simple": "Binary trees get names from their shape: complete, full, perfect, balanced, skewed and ordered.",
+  "detailed": [
+   "**Complete**: every level is full except possibly the last, which fills from the left.",
+   "**Full** (strict): every node has 0 or 2 children. Used in compression and segment trees.",
+   "**Perfect**: every level is completely full.",
+   "**Height balanced**: height stays `O(log N)`.",
+   "**Skewed**: every node has only one child, so the height is `O(N)`, like a linked list.",
+   "**Ordered**: nodes follow a rule about their values, for example a binary search tree."
+  ],
+  "why": "The shape decides how fast operations are.",
+  "internals": "Operations walk one root-to-node path, so their cost follows the height.",
+  "concepts": [
+   "complete",
+   "full",
+   "perfect",
+   "balanced",
+   "skewed"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-007",
+    "Complete binary tree",
+    "All levels full; the last one fills from the left.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-008",
+    "Full or strict tree (mid-drawing)",
+    "Each node should have 0 or 2 children. In this frame one node still shows a single child.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-009",
+    "Full tree and its uses",
+    "Compression and segment trees."
+   ],
+   [
+    "tree-010",
+    "Perfect tree (mid-drawing)",
+    "\"All levels are full\". This frame has one extra node hanging below.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-011",
+    "Height balanced and skewed",
+    "Balanced trees have average height `O(log N)`."
+   ],
+   [
+    "tree-012",
+    "Skewed tree",
+    "Height `O(N)`, behaves like a linked list."
+   ],
+   [
+    "tree-013",
+    "Ordered tree",
+    "Every node keeps a property; example: BST."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Testing the shapes",
+    "file": "t12-2/TreeTypes.java",
+    "walk": [
+     [
+      "(n.left == null) != (n.right == null)",
+      "Exactly one child: not full."
+     ],
+     [
+      "2 * index + 1",
+      "Array position of the left child; a gap means not complete."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Mixing up full, complete and perfect."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Is every perfect tree also full and complete?",
+    "Yes. The reverse is not true."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write `isBalanced` that runs in `O(N)`."
+   ]
+  ],
+  "summary": [
+   "Full: 0 or 2 children. Perfect: all levels full. Complete: filled left to right."
+  ],
+  "related": [
+   "t12-1",
+   "t12-3"
+  ]
+ },
+ {
+  "id": "t12-3",
+  "title": "Counting properties of binary trees",
+  "source": "14-BINARY TREE.docx (Lecture 67)",
+  "simple": "Some counts follow directly from the shape of a tree.",
+  "detailed": [
+   "A perfect tree of height `h` has `1 + 2 + 4 + … + 2^h = 2^(h+1) - 1` nodes.",
+   "It has `2^h` leaves and `2^h - 1` internal nodes.",
+   "In a full tree with `N` leaves there are `N - 1` internal nodes, so `leaves = internal + 1`.",
+   "In **any** binary tree: `leaves = 1 + number of nodes with two children`, with the root counted."
+  ],
+  "why": "These facts size arrays for heaps and segment trees.",
+  "internals": "The first formula is the sum of a geometric progression.",
+  "concepts": [
+   "2^(h+1) - 1 nodes",
+   "2^h leaves",
+   "leaves = two-child nodes + 1"
+  ],
+  "corrections": [
+   "Screenshot 22 says the two-child nodes are counted **not including root**. The root must be included. A root with two leaf children has 2 leaves and 1 two-child node (the root): `1 + 1 = 2`. Leaving the root out gives 1. The added program shows this."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-014",
+    "Nodes per level",
+    "1, 2, 4, 8, … in a perfect tree."
+   ],
+   [
+    "tree-015",
+    "Total and leaves",
+    "`2^(h+1) - 1` nodes, `2^h` leaves."
+   ],
+   [
+    "tree-016",
+    "The geometric progression",
+    "Total nodes of a perfect tree of height h."
+   ],
+   [
+    "tree-017",
+    "Internal nodes",
+    "Total minus leaves: `2^(h+1) - 1 - 2^h`."
+   ],
+   [
+    "tree-018",
+    "Full tree with N leaves",
+    "It has `N - 1` internal nodes."
+   ],
+   [
+    "tree-019",
+    "Leaves and internal nodes",
+    "`leaves = internal + 1`."
+   ],
+   [
+    "tree-020",
+    "Checking on a drawing",
+    "4 internal nodes go with 5 leaves.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-021",
+    "Any binary tree (being written)",
+    "Leaves equal 1 plus the two-child nodes."
+   ],
+   [
+    "tree-022",
+    "The captured statement",
+    "It adds \"not including root\", which is not right; see the correction."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Checking the leaf formula",
+    "file": "t12-3/LeafFormula.java",
+    "walk": [
+     [
+      "n.left != null && n.right != null",
+      "Counts two-child nodes, root included."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Leaving the root out of the two-child count."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "A full tree has 10 internal nodes. Leaves?",
+    "11."
+   ],
+   [
+    "Height of a perfect tree with 15 nodes?",
+    "3."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Prove `leaves = two-child nodes + 1` by induction."
+   ]
+  ],
+  "summary": [
+   "Perfect: `2^(h+1)-1` nodes.",
+   "Leaves = two-child nodes + 1."
+  ],
+  "related": [
+   "t12-2",
+   "t12-4"
+  ]
+ },
+ {
+  "id": "t12-4",
+  "title": "Ways to store a tree",
+  "source": "14-BINARY TREE.docx (Lecture 68)",
+  "simple": "A tree can be stored as linked nodes or inside an array.",
+  "detailed": [
+   "**Linked representation**: each node has references `left` and `right`.",
+   "**Sequential (array) representation**: root at index 0; the children of index `i` are at `2i + 1` and `2i + 2`; a missing node leaves an empty slot.",
+   "A balanced tree of `N` nodes has height about `log2 N`, because the level sizes double."
+  ],
+  "why": "Arrays suit complete trees (heaps); linked nodes suit uneven trees.",
+  "internals": "With an array, a skewed tree wastes exponentially many slots.",
+  "concepts": [
+   "2i+1 and 2i+2",
+   "parent = (i-1)/2",
+   "h ≈ log2 N"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-023",
+    "Lesson 68",
+    "Binary trees: implementation."
+   ],
+   [
+    "tree-024",
+    "Two implementations",
+    "Linked representation, or sequential using an array."
+   ],
+   [
+    "tree-025",
+    "Array layout",
+    "`[5, 6, 8, 9, null, 11]` with indexes written on the nodes."
+   ],
+   [
+    "tree-026",
+    "Height is logarithmic",
+    "`N = 2^h`, so `h = log N`."
+   ],
+   [
+    "tree-027",
+    "Base 2",
+    "`h = log2 N`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Tree in an array",
+    "file": "t12-4/ArrayTree.java",
+    "walk": [
+     [
+      "2 * i + 1",
+      "Left child position."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `2i` and `2i+1` with a root at index 0."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Parent of index 5?",
+    "`(5-1)/2 = 2`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Print an array tree level by level."
+   ]
+  ],
+  "summary": [
+   "Linked or array; array uses `2i+1`, `2i+2`."
+  ],
+  "related": [
+   "t12-3",
+   "t12-5"
+  ]
+ },
+ {
+  "id": "t12-5",
+  "title": "Building and printing a binary tree",
+  "source": "14-BINARY TREE.docx (Lecture 68)",
+  "simple": "The lecture builds a tree by asking, for every node, whether it has a left child and a right child. Recursion does the rest.",
+  "detailed": [
+   "`BinaryTree` has a private static `Node` class (`value`, `left`, `right`) and one field, `root`.",
+   "`populate(scanner)` reads the root, then `populate(scanner, node)` asks about the left side, recurses, and only then asks about the right.",
+   "The recursion stack holds the path from the root to the current node, so it knows where to return.",
+   "`display` prints the value, then both children with more indent.",
+   "`prettyDisplay` visits **right, node, left**, so the printout reads like the tree turned on its side."
+  ],
+  "why": "It shows that tree code is almost always recursive.",
+  "internals": "`O(N)` time; stack depth equals the height.",
+  "concepts": [
+   "populate",
+   "display",
+   "prettyDisplay",
+   "recursion stack"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-028",
+    "Insert left, then right",
+    "The order in which the recursive calls walk the tree."
+   ],
+   [
+    "tree-029",
+    "The stack while going down",
+    "15, 8, 7 are stacked."
+   ],
+   [
+    "tree-030",
+    "A larger trace",
+    "Tree 15, 6, 8, 14, 10 with the stack beside it."
+   ],
+   [
+    "tree-031",
+    "Node class",
+    "`value`, `left`, `right`, and the `root` field."
+   ],
+   [
+    "tree-032",
+    "populate: the public method",
+    "Reads the root and starts the recursion."
+   ],
+   [
+    "tree-033",
+    "First run",
+    "The program asks for the root value."
+   ],
+   [
+    "tree-034",
+    "The recursive populate",
+    "Ask left, recurse; ask right, recurse."
+   ],
+   [
+    "tree-035",
+    "Console session",
+    "Answers `true` or `false` build the tree."
+   ],
+   [
+    "tree-036",
+    "display",
+    "Value, then children with a longer indent."
+   ],
+   [
+    "tree-037",
+    "prettyDisplay",
+    "Right subtree first, then the node with `|------->`, then left."
+   ],
+   [
+    "tree-038",
+    "prettyDisplay output",
+    "The tree printed sideways."
+   ],
+   [
+    "tree-039",
+    "The sideways picture",
+    "A sketch of the same layout.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-040",
+    "populate again",
+    "The full recursive method."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Build and print",
+    "file": "t12-5/BinaryTreeDemo.java",
+    "walk": [
+     [
+      "in.nextBoolean()",
+      "Answer to \"is there a child?\"."
+     ],
+     [
+      "prettyDisplay(n.right, level + 1);",
+      "Right side is printed first, so it appears on top."
+     ]
+    ],
+    "flow": "The answers come from a String so the program runs without typing.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Typing `yes` when `nextBoolean` expects `true` or `false`.",
+   "Forgetting the `null` base case in `display`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is populate private with a second argument?",
+    "The public method hides the node parameter from the caller."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Build a tree from a level-order array instead of questions."
+   ]
+  ],
+  "summary": [
+   "Recurse left, then right.",
+   "Print right-node-left to draw the tree sideways."
+  ],
+  "related": [
+   "t12-4",
+   "t12-6"
+  ]
+ },
+ {
+  "id": "t12-6",
+  "title": "Binary search tree: insert and balance check",
+  "source": "14-BINARY TREE.docx (Lecture 69)",
+  "simple": "In a binary search tree (BST) smaller values go left and larger values go right.",
+  "detailed": [
+   "Each node also stores its **height**. `height(null)` is -1.",
+   "`insert(value, node)`: an empty spot becomes the new node; otherwise go left or right, **assign the returned child back**, update the height and return the node.",
+   "Equal values are ignored by this code.",
+   "`balanced` checks at every node that the two child heights differ by at most 1."
+  ],
+  "why": "Each comparison discards a whole subtree.",
+  "internals": "Insert and search cost `O(height)`. A BST does not balance itself.",
+  "concepts": [
+   "smaller left, larger right",
+   "node = insert(node)",
+   "stored height",
+   "balanced"
+  ],
+  "corrections": [
+   "Screenshot 43 declares `class node` but uses `Node`; it does not compile. Screenshot 47 has the right name.",
+   "Screenshot 54 calls `insert(root, value)` although the method is `insert(int value, Node node)`. Screenshot 59 has the correct `insert(value, root)`.",
+   "Screenshot 56 calls `display(node.left, …)` twice (two calls on line 75), so every left subtree prints twice. That is why screenshots 60 and 62 repeat lines such as \"Left child of 2 : 1\". The added program calls it once."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-041",
+    "A tree that is not balanced",
+    "A plain BST can lean to one side."
+   ],
+   [
+    "tree-042",
+    "BST example and node",
+    "15, 10, 20, 5, 12; the node gains `int height`. Start from the root."
+   ],
+   [
+    "tree-043",
+    "Class as first typed",
+    "The class is named `node` but the constructor and fields say `Node`."
+   ],
+   [
+    "tree-044",
+    "height and isEmpty",
+    "`height(null)` returns -1. The method is spelled `isEmty` here."
+   ],
+   [
+    "tree-045",
+    "display",
+    "Prints every node with its parent."
+   ],
+   [
+    "tree-046",
+    "Lesson 69",
+    "Continuing the BST."
+   ],
+   [
+    "tree-047",
+    "Node class fixed",
+    "`public class Node`."
+   ],
+   [
+    "tree-048",
+    "getValue and root",
+    "Accessor and the single field."
+   ],
+   [
+    "tree-049",
+    "height and isEmpty",
+    "The spelling is now `isEmpty`."
+   ],
+   [
+    "tree-050",
+    "Inserting 8",
+    "The stack holds 15, 10, 5; 8 becomes the right child of 5."
+   ],
+   [
+    "tree-051",
+    "Class so far",
+    "Node plus constructor."
+   ],
+   [
+    "tree-052",
+    "Empty insert method",
+    "Skeleton before writing the logic."
+   ],
+   [
+    "tree-053",
+    "Recursive insert",
+    "Create, or go left or right, update height, return."
+   ],
+   [
+    "tree-054",
+    "Public insert",
+    "Calls `insert(root, value)`, the arguments in the wrong order."
+   ],
+   [
+    "tree-055",
+    "balanced",
+    "Height difference at most 1 at every node. The public name has a typo, `balaanced`."
+   ],
+   [
+    "tree-056",
+    "display (with a pasted line)",
+    "Line 75 contains the left call twice."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Insert, display, balance check",
+    "file": "t12-6/BstInsert.java",
+    "walk": [
+     [
+      "node.left = insert(value, node.left);",
+      "Re-attach the (possibly new) child."
+     ],
+     [
+      "node.height = Math.max",
+      "Height is recomputed on the way back up."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Calling `insert` without assigning its result.",
+   "Printing a subtree twice by pasting a line twice."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Where does a new value always land?",
+    "As a new leaf."
+   ],
+   [
+    "Worst case of insert?",
+    "`O(N)`, on sorted input."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Add `search` and `delete`."
+   ]
+  ],
+  "summary": [
+   "Smaller left, larger right.",
+   "Update height while returning."
+  ],
+  "related": [
+   "t12-5",
+   "t12-7"
+  ]
+ },
+ {
+  "id": "t12-7",
+  "title": "Filling a BST without making it lopsided",
+  "source": "14-BINARY TREE.docx (Lecture 69)",
+  "simple": "Inserting sorted numbers one by one produces a chain. Insert the middle element first, then each half.",
+  "detailed": [
+   "`populate(nums)` inserts in array order.",
+   "`populatedSorted(nums, start, end)` uses a half-open range: stop when `start >= end`, insert `nums[mid]`, then handle `[start, mid)` and `[mid+1, end)`.",
+   "With `1…10`, one-by-one gives height 9; middle-first gives height 3."
+  ],
+  "why": "It keeps search `O(log N)` when the data is already sorted.",
+  "internals": "Each insert is `O(log N)` here, so `O(N log N)` in total.",
+  "concepts": [
+   "middle first",
+   "half-open range"
+  ],
+  "corrections": [
+   "Screenshot 63 draws 5 as the root. The code in screenshot 64 computes `mid = (0 + 10) / 2 = 5`, and `nums[5]` is **6**, so the program makes 6 the root. Both trees are valid; the drawing is just not what this code builds."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-057",
+    "populate from an array",
+    "Insert every element in order."
+   ],
+   [
+    "tree-058",
+    "Main with ten numbers",
+    "The call is typed as `dislay`."
+   ],
+   [
+    "tree-059",
+    "insert, corrected",
+    "`root = insert(value, root)`."
+   ],
+   [
+    "tree-060",
+    "Run output",
+    "Left-child lines repeat because of the duplicated call."
+   ],
+   [
+    "tree-061",
+    "Compile error",
+    "`cannot find symbol: method dislay()`."
+   ],
+   [
+    "tree-062",
+    "Run after the fix",
+    "`display` compiles; the repeated lines remain."
+   ],
+   [
+    "tree-063",
+    "Sorted values drawn as a tree",
+    "1-10 split around a middle value."
+   ],
+   [
+    "tree-064",
+    "populatedSorted",
+    "Middle element, then the two halves."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Middle-first insertion",
+    "file": "t12-7/SortedPopulate.java",
+    "walk": [
+     [
+      "int mid = (start + end) / 2;",
+      "Upper middle for an even-length range."
+     ],
+     [
+      "populateSorted(nums, mid + 1, end);",
+      "Right half."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `end = nums.length - 1` with the `start >= end` test, which loses elements."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why does sorted input hurt?",
+    "Every new value goes to the right of the last one."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "LeetCode 108: build the tree directly, without repeated inserts."
+   ]
+  ],
+  "summary": [
+   "Middle first gives a balanced tree."
+  ],
+  "related": [
+   "t12-6",
+   "t12-8"
+  ]
+ },
+ {
+  "id": "t12-8",
+  "title": "Tree traversals",
+  "source": "14-BINARY TREE.docx (Lecture 69)",
+  "simple": "A traversal visits every node once. The name says when the node itself is visited.",
+  "detailed": [
+   "**Pre-order** (node, left, right): copying or serialising a tree.",
+   "**In-order** (left, node, right): on a BST this gives sorted order.",
+   "**Post-order** (left, right, node): deleting a tree and bottom-up calculations, such as evaluating an expression tree.",
+   "Each method must recurse into **itself**."
+  ],
+  "why": "Almost every tree problem is one of these three with extra work.",
+  "internals": "`O(N)` time, `O(height)` stack.",
+  "concepts": [
+   "N L R",
+   "L N R",
+   "L R N"
+  ],
+  "corrections": [
+   "Screenshot 70: `postOrder` calls `preOrder` in all three places. On the lecture tree that prints `20 15 13 12 10` instead of `15 13 20 12 10` (see the added program).",
+   "Screenshot 72: the in-order method recurses with `preOrder(node.left)` and `preOrder(node.right)`; both must be `inOrder`. It may be a half-edited frame.",
+   "Screenshot 65 lists \"evaluating math expressions\" under pre-order. Evaluating an expression tree is normally post-order, because both operands are needed first; pre-order can write it out in prefix form."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-065",
+    "Pre-order",
+    "`10, 20, 15, 13, 12`; used for copies and serialisation."
+   ],
+   [
+    "tree-066",
+    "In-order",
+    "`15, 20, 13, 10, 12`; on a BST the result is sorted."
+   ],
+   [
+    "tree-067",
+    "In-order on a BST",
+    "`2, 3, 5, 8, 10, 20`."
+   ],
+   [
+    "tree-068",
+    "Post-order",
+    "`15, 13, 20, 12, 10`; deleting a tree, bottom-up work."
+   ],
+   [
+    "tree-069",
+    "preOrder code",
+    "Print, then recurse left and right."
+   ],
+   [
+    "tree-070",
+    "postOrder as typed",
+    "Both methods call `preOrder` instead of `postOrder`."
+   ],
+   [
+    "tree-071",
+    "inOrder starts",
+    "Same base case."
+   ],
+   [
+    "tree-072",
+    "inOrder body as typed",
+    "The recursive calls still say `preOrder`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Three orders, plus the captured slip",
+    "file": "t12-8/Traversals.java",
+    "walk": [
+     [
+      "static void post",
+      "Calls itself on both sides, then records the node."
+     ],
+     [
+      "capturedPost",
+      "Same shape as screenshot 70."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Copying a traversal and not renaming the recursive calls."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which order prints a BST sorted?",
+    "In-order."
+   ],
+   [
+    "Which order is safe for deleting?",
+    "Post-order."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write the three traversals with an explicit stack."
+   ]
+  ],
+  "summary": [
+   "The position of the node visit names the traversal."
+  ],
+  "related": [
+   "t12-7",
+   "t12-9"
+  ]
+ },
+ {
+  "id": "t12-9",
+  "title": "AVL trees: balance and rotations",
+  "source": "14-BINARY TREE.docx (Lecture 70)",
+  "simple": "An AVL tree is a BST that repairs itself with rotations whenever one side gets two levels taller than the other.",
+  "detailed": [
+   "A plain BST fed increasing values becomes a chain: `O(N)` instead of `O(log N)`.",
+   "Rule: at **every** node `height(left) - height(right)` is -1, 0 or 1.",
+   "The name comes from Adelson-Velsky and Landis.",
+   "After a normal insert, walk back up to the lowest unbalanced node `P`, with child `C` and grandchild `G` on the insertion path.",
+   "**Left-left**: right-rotate `P`. **Left-right**: left-rotate `C`, then right-rotate `P`. **Right-right**: left-rotate `P`. **Right-left**: right-rotate `C`, then left-rotate `P`.",
+   "A rotation changes a few references and keeps the in-order sequence."
+  ],
+  "why": "It guarantees `O(log N)` whatever the input order.",
+  "internals": "Insert is `O(log N)`; each rotation is `O(1)`.",
+  "concepts": [
+   "balance factor",
+   "four cases",
+   "left and right rotation"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-073",
+    "Lesson 70",
+    "AVL trees."
+   ],
+   [
+    "tree-074",
+    "Introduction",
+    "Many moving parts, each simple."
+   ],
+   [
+    "tree-075",
+    "A healthy BST",
+    "Search depth is `log N`."
+   ],
+   [
+    "tree-076",
+    "The problem with BSTs",
+    "Increasing inserts give a chain: `O(N)`."
+   ],
+   [
+    "tree-077",
+    "Measuring balance",
+    "Compare subtree heights; difference at most 1."
+   ],
+   [
+    "tree-078",
+    "The rule",
+    "For every node, `h(l) - h(r)` is -1, +1 or 0."
+   ],
+   [
+    "tree-079",
+    "An unbalanced tree",
+    "Heights differ by 2."
+   ],
+   [
+    "tree-080",
+    "The problem, restated",
+    "Define it before solving it."
+   ],
+   [
+    "tree-081",
+    "Solution",
+    "Self-balancing trees, for example AVL."
+   ],
+   [
+    "tree-082",
+    "The two rotations",
+    "Right rotation from P and left rotation from C undo each other."
+   ],
+   [
+    "tree-083",
+    "Algorithm",
+    "Insert, find the unbalanced node bottom up, rotate by one of four rules."
+   ],
+   [
+    "tree-084",
+    "Case 1: left-left",
+    "Right-rotate P."
+   ],
+   [
+    "tree-085",
+    "Case 2: left-right",
+    "Left-rotate C to line the nodes up."
+   ],
+   [
+    "tree-086",
+    "Case 2 finished",
+    "Then right-rotate P, as in case 1."
+   ],
+   [
+    "tree-087",
+    "Case 3: right-right",
+    "Left-rotate P."
+   ],
+   [
+    "tree-088",
+    "Case 4: right-left",
+    "Right-rotate C, then same as case 3."
+   ],
+   [
+    "tree-089",
+    "Algorithm recap",
+    "Insert, search upwards, rotate."
+   ],
+   [
+    "tree-090",
+    "Naming P, C and G",
+    "Found on the path from the new node upwards."
+   ]
+  ],
+  "code": [
+   {
+    "title": "All four cases",
+    "file": "t12-9/AvlRotations.java",
+    "walk": [
+     [
+      "static Node rightRotate",
+      "Left child moves up."
+     ],
+     [
+      "fix(p);",
+      "The node that moved down is updated first."
+     ],
+     [
+      "n.left = leftRotate(n.left);",
+      "Turns left-right into left-left."
+     ]
+    ],
+    "flow": "Every case ends with root 20 and children 10 and 30.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Updating the upper node's height before the lower one.",
+   "Losing the middle subtree during a rotation."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Does a rotation break the BST order?",
+    "No. The in-order sequence stays the same."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Draw the rotations for inserting 1 to 7."
+   ]
+  ],
+  "summary": [
+   "Difference at most 1.",
+   "Four cases, two rotations."
+  ],
+  "related": [
+   "t12-8",
+   "t12-10"
+  ]
+ },
+ {
+  "id": "t12-10",
+  "title": "AVL insertion examples",
+  "source": "14-BINARY TREE.docx (Lecture 70)",
+  "simple": "Worked inserts showing which rotation repairs each case.",
+  "detailed": [
+   "The numbers beside the nodes in these slides are balance factors written as **right height minus left height**, the opposite sign to the `h(l) - h(r)` used in the rule.",
+   "Insert 14: no rotation needed. Insert 45: one left rotation. Insert 3: one right rotation. Insert 7: left then right. Insert 15: right then left.",
+   "Cost: `O(log N)` to walk down plus `O(1)` for the rotation."
+  ],
+  "why": "Practising by hand fixes the four cases.",
+  "internals": "One insert needs at most one single or double rotation.",
+  "concepts": [
+   "single rotation",
+   "double rotation"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-091",
+    "Insert 14",
+    "The tree stays balanced."
+   ],
+   [
+    "tree-092",
+    "Insert 45",
+    "Left rotation with 30 as pivot."
+   ],
+   [
+    "tree-093",
+    "Insert 3",
+    "Right rotation with 10 as pivot (P = 10, C = 5, G = 4)."
+   ],
+   [
+    "tree-094",
+    "Right-right marked up",
+    "P = 30, C = 35, G = 40."
+   ],
+   [
+    "tree-095",
+    "Insert 7",
+    "Left rotation at 5, then right rotation at 10."
+   ],
+   [
+    "tree-096",
+    "The first step highlighted",
+    "Left rotation with 5 as pivot."
+   ],
+   [
+    "tree-097",
+    "Insert 15",
+    "Right rotation at 16, then left rotation at 9."
+   ],
+   [
+    "tree-098",
+    "Time complexity",
+    "`log N` plus `O(1)` for rotation: `O(log N)`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Replaying the slides",
+    "file": "t12-10/AvlExamples.java",
+    "walk": [
+     [
+      "run(new int[]{30, 5, 35, 32, 40}, 45);",
+      "The insert-45 slide."
+     ],
+     [
+      "level(t.root, s);",
+      "Prints level by level for comparison."
+     ]
+    ],
+    "flow": "The printed level orders match the trees in the slides.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Mixing the two sign conventions for the balance factor."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which case is insert 7 here?",
+    "Left-right."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Add deletion and rebalance on the way up."
+   ]
+  ],
+  "summary": [
+   "Find P, pick the case, rotate."
+  ],
+  "related": [
+   "t12-9",
+   "t12-11"
+  ]
+ },
+ {
+  "id": "t12-11",
+  "title": "AVL tree code",
+  "source": "14-BINARY TREE.docx (Lecture 70)",
+  "simple": "The AVL class is the BST class plus rotations called during insert.",
+  "detailed": [
+   "`Node` stores `value`, `left`, `right` and `height`.",
+   "`rightRotate(p)`: `c = p.left`, `t = c.right`, `c.right = p`, `p.left = t`, update `p` then `c`, return `c`.",
+   "`leftRotate(c)` is the mirror image and returns `p`.",
+   "`height = max(left height, right height) + 1`, with the `+ 1` **outside** `max`.",
+   "The `rotate` method that chooses a case is not in the screenshots; the version in the added code is mine."
+  ],
+  "why": "Returning the new subtree root lets the parent re-attach it.",
+  "internals": "With correct rotations, 1000 increasing inserts give height 9.",
+  "concepts": [
+   "return the new root",
+   "update the lower node first"
+  ],
+  "corrections": [
+   "Screenshot 101: `p.height = Math.max(height(p.left), height(p.right) + 1)` puts `+ 1` inside `max`. It must be `Math.max(height(p.left), height(p.right)) + 1`, and the same for `c`.",
+   "Screenshot 101 also updates `p` before `c`, but `c` is now a child of `p`, so `c` must be updated first. After one rotation of a 3-node chain the captured code stores height 2 where the true height is 1 (added program).",
+   "Screenshot 109 shows height `3` after 1000 inserts. A binary tree of height 3 holds at most 15 nodes, so that output is wrong. With the captured `leftRotate` and my case-selection code the result is 9, so the cause lies in code the screenshots do not show, or the console was from another run."
+  ],
+  "review": [
+   "The `rotate` and `rightRotate` methods were not captured; the added code reconstructs them."
+  ],
+  "shots": [
+   [
+    "tree-099",
+    "What a rotation changes",
+    "t1 and t3 stay under the same node; t2 changes parent."
+   ],
+   [
+    "tree-100",
+    "AVL node class",
+    "Same fields as the BST."
+   ],
+   [
+    "tree-101",
+    "leftRotate as typed",
+    "The two height lines are wrong; see the corrections."
+   ],
+   [
+    "tree-102",
+    "populate methods",
+    "Same as the BST."
+   ],
+   [
+    "tree-103",
+    "isEmpty, height, balanced",
+    "Unchanged."
+   ],
+   [
+    "tree-104",
+    "balanced check",
+    "Recursive test."
+   ],
+   [
+    "tree-105",
+    "populatedSorted",
+    "Middle-first insertion."
+   ],
+   [
+    "tree-106",
+    "display",
+    "Each node with its parent."
+   ],
+   [
+    "tree-107",
+    "isEmpty and height",
+    "`height(null) = -1`."
+   ],
+   [
+    "tree-108",
+    "Rotation reference",
+    "The diagram the code follows."
+   ],
+   [
+    "tree-109",
+    "Test with 1000 inserts",
+    "The console shows `3`, which cannot be the height of a 1000-node tree."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Correct heights and the captured formula",
+    "file": "t12-11/AvlHeight.java",
+    "walk": [
+     [
+      "fix(c);                      // lower node first",
+      "After a left rotation `c` is below `p`."
+     ],
+     [
+      "one captured rotation",
+      "Shows the stored height going wrong."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `Math.max(a, b + 1)` for `Math.max(a, b) + 1`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Smallest possible height with 1000 nodes?",
+    "9, since height 8 holds at most 511."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Write an `O(N)` checker that compares stored and true heights."
+   ]
+  ],
+  "summary": [
+   "`max(...) + 1`, lower node first."
+  ],
+  "related": [
+   "t12-10",
+   "t12-12"
+  ]
+ },
+ {
+  "id": "t12-12",
+  "title": "Segment trees: range queries and updates",
+  "source": "14-BINARY TREE.docx (Lecture 71)",
+  "simple": "A segment tree stores the answer for intervals of an array, so range queries and updates are both fast.",
+  "detailed": [
+   "Each node holds an interval and a value (here the sum). A leaf covers one element.",
+   "It is a full binary tree: `N` leaves, `N - 1` internal nodes, `2N - 1` in total.",
+   "Query: node **inside** the range returns its value; **outside** returns 0; **overlapping** asks both children and adds.",
+   "Update: follow the nodes whose interval contains the index, set the leaf, recompute sums on the way back.",
+   "The same idea works for max, min or product, with a matching \"outside\" value."
+  ],
+  "why": "A plain array answers a range sum in `O(N)`; a segment tree in `O(log N)`.",
+  "internals": "Build `O(N)`, query and update `O(log N)`, space `O(N)`.",
+  "concepts": [
+   "interval node",
+   "inside / outside / overlap",
+   "2N - 1 nodes"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-110",
+    "Lesson 71",
+    "Segment trees and range queries."
+   ],
+   [
+    "tree-111",
+    "The problem",
+    "One element is `O(1)`, a range is `O(N)`; we want `O(log N)`."
+   ],
+   [
+    "tree-112",
+    "Operations",
+    "Range sum, max, average, min, product; update in `O(log N)`."
+   ],
+   [
+    "tree-113",
+    "Example array",
+    "`[3, 8, 7, 6, -2, -8, 4, 9]`, sum between two indexes."
+   ],
+   [
+    "tree-114",
+    "Root and children",
+    "Each circle has a value and an interval."
+   ],
+   [
+    "tree-115",
+    "Growing the tree",
+    "27, then 24 and 3, then 11, 13, -10."
+   ],
+   [
+    "tree-116",
+    "Leaves",
+    "A leaf is a single element."
+   ],
+   [
+    "tree-117",
+    "It is a full tree",
+    "Leaves `N`, internal `N - 1`, total `2N - 1`."
+   ],
+   [
+    "tree-118",
+    "The complete tree",
+    "All sums filled in."
+   ],
+   [
+    "tree-119",
+    "Query [2, 6]",
+    "The question to answer."
+   ],
+   [
+    "tree-120",
+    "Splitting the range",
+    "`[2,3] + [4,5] + [6,6]`."
+   ],
+   [
+    "tree-121",
+    "Case 2: outside",
+    "Return the neutral value, 0 for a sum."
+   ],
+   [
+    "tree-122",
+    "The range on the array",
+    "Elements 2 to 6."
+   ],
+   [
+    "tree-123",
+    "Case 3: overlapping",
+    "Ask both children."
+   ],
+   [
+    "tree-124",
+    "The query traced",
+    "13 from the left and -6 from the right give 7."
+   ],
+   [
+    "tree-125",
+    "Update",
+    "Change index 3 to 14."
+   ],
+   [
+    "tree-126",
+    "Update traced",
+    "6→14, 13→21, 24→32, 27→35."
+   ],
+   [
+    "tree-127",
+    "Update steps",
+    "Check the interval, go down to the leaf, recompute on return."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Query and update",
+    "file": "t12-12/SegmentIdea.java",
+    "walk": [
+     [
+      "return n.data;      // inside",
+      "Whole node counts."
+     ],
+     [
+      "return 0;             // outside",
+      "Neutral value for sums."
+     ],
+     [
+      "update(root, 3, 14);",
+      "The change from the board."
+     ]
+    ],
+    "flow": "Prints 7 for [2,6] and total 35 after the update, as on the board.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning 0 as the outside value for a minimum query."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the query O(log N)?",
+    "At each level only a constant number of nodes overlap partially."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Build a max segment tree."
+   ],
+   [
+    "Advanced",
+    "Add lazy range updates."
+   ]
+  ],
+  "summary": [
+   "Inside: take it. Outside: neutral. Overlap: split."
+  ],
+  "related": [
+   "t12-11",
+   "t12-13"
+  ]
+ },
+ {
+  "id": "t12-13",
+  "title": "Segment tree code",
+  "source": "14-BINARY TREE.docx (Lecture 71)",
+  "simple": "The class builds the tree recursively and then offers `display`, `query` and `update`.",
+  "detailed": [
+   "`constructTree(arr, start, end)`: a leaf takes `arr[start]`; otherwise split at `mid` and add the two children.",
+   "`update` returns the new sum so each parent can recompute itself.",
+   "`display` prints each node with its two children.",
+   "The array typed in `Main` is `{3, 8, 6, 7, …}`: the 6 and 7 are swapped compared with the board. The total is still 27."
+  ],
+  "why": "It is the working form of the previous topic.",
+  "internals": "One node per interval, `2N - 1` objects.",
+  "concepts": [
+   "constructTree",
+   "query",
+   "update"
+  ],
+  "corrections": [
+   "Screenshot 129 creates `Node leaf` and then writes `left.data = arr[start]`. There is no variable `left` there; it has to be `leaf.data`. The later run works, so it was evidently fixed."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-128",
+    "Node and constructor",
+    "Value, interval, two children."
+   ],
+   [
+    "tree-129",
+    "constructTree",
+    "Leaf case, then split and add."
+   ],
+   [
+    "tree-130",
+    "display",
+    "Describes a node and its children."
+   ],
+   [
+    "tree-131",
+    "update",
+    "Recurse and re-add."
+   ],
+   [
+    "tree-132",
+    "display recursion",
+    "Visit both children."
+   ],
+   [
+    "tree-133",
+    "query",
+    "The three cases."
+   ],
+   [
+    "tree-134",
+    "How construction recurses",
+    "Down the left side first: (0,4), (0,2), (0,1), (0,0)."
+   ],
+   [
+    "tree-135",
+    "Display output",
+    "Every interval with its sum."
+   ],
+   [
+    "tree-136",
+    "Blank lines between nodes",
+    "A readability change."
+   ],
+   [
+    "tree-137",
+    "Calling query",
+    "`tree.query(1, 6)`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Build, display, query",
+    "file": "t12-13/SegmentTreeDemo.java",
+    "walk": [
+     [
+      "int mid = (start + end) / 2;",
+      "Split point."
+     ],
+     [
+      "node.data = node.left.data + node.right.data;",
+      "Parent is the sum of its children."
+     ]
+    ],
+    "flow": "query(1,6) = 8+6+7-2-8+4 = 15.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting that both query limits are inclusive."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What does query(0, n-1) cost?",
+    "One step: the root is inside."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Replace the node objects with an array of size `4N`."
+   ]
+  ],
+  "summary": [
+   "Build bottom up, query by three cases."
+  ],
+  "related": [
+   "t12-12",
+   "t12-14"
+  ]
+ },
+ {
+  "id": "t12-14",
+  "title": "BigInteger",
+  "source": "14-BINARY TREE.docx (Lecture 72)",
+  "simple": "`BigInteger` holds whole numbers of any size. `int` and `long` overflow; it does not.",
+  "detailed": [
+   "It lives in `java.math`, extends `Number` and is comparable.",
+   "Create it with `BigInteger.valueOf(long)` or `new BigInteger(\"digits\")`; constants such as `BigInteger.TEN` exist.",
+   "Use methods, not operators: `add`, `subtract`, `multiply`, `divide`, `remainder`, `compareTo`, `intValue`.",
+   "Objects are immutable: every operation returns a new one."
+  ],
+  "why": "Factorials and very large IDs do not fit in 64 bits.",
+  "internals": "Larger numbers make every operation slower.",
+  "concepts": [
+   "immutable",
+   "valueOf vs constructor",
+   "compareTo"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "tree-138",
+    "Lesson 72",
+    "BigInteger and BigDecimal."
+   ],
+   [
+    "tree-139",
+    "Class hierarchy",
+    "`Object` → `Number` → `BigInteger`."
+   ],
+   [
+    "tree-140",
+    "A compile error",
+    "`valueOf` takes a `long`, not a `String`."
+   ],
+   [
+    "tree-141",
+    "Printing a huge number",
+    "Built from a string."
+   ],
+   [
+    "tree-142",
+    "Arithmetic",
+    "The frame declares `sub` twice, which would not compile; the output is the subtraction."
+   ],
+   [
+    "tree-143",
+    "compareTo",
+    "Prints `Yes` when X is smaller than C."
+   ],
+   [
+    "tree-144",
+    "A very large factorial",
+    "`Factorial.fact(234567)`; the Factorial class is not shown."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Big arithmetic and factorial",
+    "file": "t12-14/BigIntegerDemo.java",
+    "walk": [
+     [
+      "ans = ans.multiply",
+      "Assign the result: BigInteger never changes in place."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Calling `a.add(b)` and ignoring the result.",
+   "Comparing with `==`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How do you build one from a long string of digits?",
+    "`new BigInteger(s)`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Print the 200th Fibonacci number."
+   ]
+  ],
+  "summary": [
+   "Any size, immutable, method calls."
+  ],
+  "related": [
+   "t12-13",
+   "t12-15"
+  ]
+ },
+ {
+  "id": "t12-15",
+  "title": "BigDecimal",
+  "source": "14-BINARY TREE.docx (Lecture 72)",
+  "simple": "`BigDecimal` does exact decimal arithmetic; `double` stores binary fractions and can be slightly off.",
+  "detailed": [
+   "`0.04 - 0.03` as `double` prints `0.010000000000000002`.",
+   "A `BigDecimal` is an arbitrary-precision **unscaled integer** and a 32-bit **scale**: value = unscaledValue × 10^(-scale).",
+   "Build from a `String`; `new BigDecimal(0.03)` copies the binary error.",
+   "Operations: `add`, `subtract`, `multiply`, `pow`, `negate`; constant `BigDecimal.ONE`."
+  ],
+  "why": "Money needs exact decimals.",
+  "internals": "Exactness costs speed. `divide` needs a rounding rule when the result does not terminate.",
+  "concepts": [
+   "unscaled value",
+   "scale",
+   "string constructor"
+  ],
+  "corrections": [
+   "Screenshot 147 gives the double error as about `10^-19`. A double carries about 16 significant decimal digits (relative error about `10^-16`).",
+   "Screenshots 148 and 149 say \"random precision\"; it means **arbitrary** precision. The formula value = unscaled × 10^(-scale) holds for any sign of the scale."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "tree-145",
+    "The double problem",
+    "`0.04 - 0.03` is not exactly 0.01."
+   ],
+   [
+    "tree-146",
+    "Why",
+    "float and double are binary fraction times power of two."
+   ],
+   [
+    "tree-147",
+    "Exact answers",
+    "BigDecimal avoids the error."
+   ],
+   [
+    "tree-148",
+    "Range",
+    "Unscaled integer value and 32-bit int scale."
+   ],
+   [
+    "tree-149",
+    "Scale meaning",
+    "Digits to the right of the point, or a power of ten.",
+    {
+     "unclear": "Handwriting or a cropped frame; read visually."
+    }
+   ],
+   [
+    "tree-150",
+    "Creating BigDecimals",
+    "Use strings."
+   ],
+   [
+    "tree-151",
+    "Operations and output",
+    "Add, subtract, multiply, pow, negate."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Exact decimals",
+    "file": "t12-15/BigDecimalDemo.java",
+    "walk": [
+     [
+      "new BigDecimal(\"0.04\")",
+      "From a String: exact."
+     ],
+     [
+      "new BigDecimal(0.03)",
+      "From a double: shows the stored binary value."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using the double constructor.",
+   "Using `equals` when scales differ: `2.0` and `2.00` are not equal, `compareTo` says 0."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Scale of 123.45?",
+    "2."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Total a bill in BigDecimal and round to 2 places."
+   ]
+  ],
+  "summary": [
+   "Strings in, exact decimals out."
+  ],
+  "related": [
+   "t12-14"
+  ]
+ }
+]

@@ -1,0 +1,1052 @@
+[
+ {
+  "id": "t3-1",
+  "title": "Print numbers: N to 1, 1 to N, both ways",
+  "source": "RECURSION.docx (Lecture 31, Part 1)",
+  "simple": "Whether a recursive function prints numbers going **down** (5,4,3,2,1) or **up** (1,2,3,4,5) depends on one thing: does the `print` come **before** or **after** the recursive call?",
+  "detailed": [
+   "`fun(n)`: if `n == 0` return (base condition); print `n`; call `fun(n-1)`. Printing happens on the way **down**, so the output is 5 4 3 2 1.",
+   "`funRev(n)`: if `n == 0` return; call `funRev(n-1)`; then print `n`. The print waits until the deeper calls return, so it happens on the way **up** as the stack unwinds: 1 2 3 4 5.",
+   "`funBoth(n)`: print, recurse, print again: 5 4 3 2 1 1 2 3 4 5.",
+   "Your note on the stack: *function 1 comes out of the stack and function 2 ...* (cut off): when `f(1)` finishes it is popped, then `f(2)` resumes and runs its remaining statements, and so on. That 'remaining statements after the call' are exactly what runs when the print is placed after the call."
+  ],
+  "why": "This is the key mental model for every recursion problem: code before the call runs while descending, code after the call runs while returning. Reverse, factorial, tree traversals (pre/in/post order) and backtracking all rely on it.",
+  "internals": "Frames are pushed for n=5..1; the frame for n=0 returns immediately. Statements placed before the call have already executed in each frame; statements after it are still pending in the frame and execute when control returns. So frame n=1 prints first in `funRev` because it is the first to resume.",
+  "concepts": [
+   "Pre-call vs post-call work",
+   "Unwinding the stack",
+   "Base condition n == 0"
+  ],
+  "notes": "FUNCITON 1 COMES OUT OF THE STACK AND FUNCTION 2  (typed note in your document, cut off after 'FUNCTION 2'; it describes the stack unwinding order.)",
+  "review": [
+   "Your typed note ends after 'FUNCTION 2'. It sits after rec-045 in your document and is interpreted here as the unwinding order."
+  ],
+  "shots": [
+   [
+    "rec-039",
+    "Section 5 header",
+    "Sidebar: Section 5 Recursion - Level 1 Questions (Theory + Code + Tips), lectures 31-33, 0/3, 1hr 13min. Lecture 31 highlighted.",
+    {}
+   ],
+   [
+    "rec-040",
+    "Lecture 31 header",
+    "Sidebar crop: 31. Recursion - Level 1 Questions (Theory + Code + Tips) Part 1 (21 min).",
+    {}
+   ],
+   [
+    "rec-041",
+    "Tracing fun(5)",
+    "N = 5. `fun(5) -> f(4) -> f(3) -> f(2) -> f(1)` with 5, 4, 3, 2, 1 below. Inside the box: `fun(n) { prints(n); fun(n-1); if n==1 print(1) }`. On the right a stack column with struck-out frames f(1), f(2), f(3): they leave the stack as they finish.",
+    {
+     "unclear": "The bottom of the handwriting is hidden by the player box; the lecturer's pseudo-code (`if n==1`) is an informal sketch of the base case."
+    }
+   ],
+   [
+    "rec-042",
+    "Code: fun with debugger",
+    "`static void fun(int n)` with breakpoints on the first two lines; `if (n == 0) { return; }` then `System.out.println(n);` then `fun(n-1);`. main calls `fun(5)`. The debugger shows `n == 0 = false`.",
+    {
+     "code": "    public static void main(String[] args) {\n        fun(5);\n    }\n\n    static void fun(int n) {\n        if (n == 0) {\n            return;\n        }\n        System.out.println(n);\n        fun(n-1);\n    }\n}"
+    }
+   ],
+   [
+    "rec-043",
+    "Code: fun and funRev",
+    "Class Nto1 in package com.kunal.easy: main calls `funRev(5)`. `fun` as before, and `funRev`: `if (n == 0) return;` then `funRev(n-1);` then `System.out.println(n);` (print after the call).",
+    {
+     "code": "package com.kunal.easy;\n\npublic class Nto1 {\n    public static void main(String[] args) {\n        funRev(5);\n    }\n\n    static void fun(int n) {\n        if (n == 0) {\n            return;\n        }\n        System.out.println(n);\n        fun(n-1);\n    }\n\n    static void funRev(int n) {\n        if (n == 0) {\n            return;\n        }\n        funRev(n-1);\n        System.out.println(n);\n    }\n}"
+    }
+   ],
+   [
+    "rec-044",
+    "Code: funBoth",
+    "`static void funBoth(int n)`: base case; `System.out.println(n);` `funBoth(n-1);` `System.out.println(n);`. Print both before and after the call.",
+    {
+     "code": "    static void funBoth(int n) {\n        if (n == 0) {\n            return;\n        }\n        System.out.println(n);\n        funBoth(n-1);\n        System.out.println(n);\n    }"
+    }
+   ],
+   [
+    "rec-045",
+    "Trace for N = 5",
+    "N = 5 with the expected numbers 1, 2, 3, 4, 5 written; below `f(5) -> f(4) -> f(3) -> f(2) -> f(1)` with 5 4 3 2 1 under each; the last two calls are crossed out as they return. Illustrates that the function ends at f(1)/f(0) and then returns back.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "fun, funRev and funBoth",
+    "file": "t3-1/PrintNumbers.java",
+    "walk": [
+     [
+      "if (n == 0) return;",
+      "Base condition shared by all three."
+     ],
+     [
+      "System.out.print(n + \" \"); fun(n - 1);",
+      "Print first: descending order 5..1."
+     ],
+     [
+      "funRev(n - 1); System.out.print(n + \" \");",
+      "Recurse first: the print is queued until the stack unwinds, ascending order."
+     ],
+     [
+      "print; funBoth(n-1); print;",
+      "Each number appears twice, once going down and once coming back."
+     ]
+    ],
+    "flow": "fun(5) prints before each deeper call, so numbers appear as the stack grows. funRev(5) prints nothing until fun(0) returns; then frame n=1 prints 1, n=2 prints 2, etc.",
+    "edge": [
+     "n = 0 prints nothing.",
+     "Negative n never reaches n == 0 and overflows the stack; guard with `n <= 0`."
+    ]
+   }
+  ],
+  "uses": [
+   "Printing a tree in pre-order vs post-order.",
+   "Undoing choices in backtracking happens after the recursive call."
+  ],
+  "mistakes": [
+   "Expecting `funRev` to print descending because the call is written first.",
+   "Using `n == 0` as the base when n can start negative."
+  ],
+  "practices": [
+   "Decide first whether the work belongs before or after the call.",
+   "Use `n <= 0` as a defensive base condition."
+  ],
+  "qa": [
+   [
+    "How do you print 1 to N recursively without a loop?",
+    "Call recursively with n-1 first, then print n after the call returns."
+   ],
+   [
+    "What is the stack depth when printing N numbers?",
+    "N+1 frames (including the n=0 call), so O(N) space."
+   ],
+   [
+    "Where does 'work after the call' execute?",
+    "When the callee returns and the caller's frame resumes."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Predict the output of funBoth(3)."
+   ],
+   [
+    "Intermediate",
+    "Write `printEvens(n)` that prints the even numbers from 2 to n in ascending order, recursively."
+   ],
+   [
+    "Advanced",
+    "Use one function with a boolean flag to print ascending or descending."
+   ]
+  ],
+  "summary": [
+   "Code before the recursive call runs on the way down; code after runs on the way up.",
+   "Print-then-recurse gives N to 1; recurse-then-print gives 1 to N.",
+   "Frames are removed LIFO; each resumes where it paused."
+  ],
+  "related": [
+   "t2-2",
+   "t3-2"
+  ]
+ },
+ {
+  "id": "t3-2",
+  "title": "Factorial and sum of first N",
+  "source": "RECURSION.docx (Lecture 31)",
+  "simple": "N factorial (N!) is N x (N-1)!, so a factorial function just multiplies N by the factorial of the number below it. Summing 1 to N works the same way: N + sum(N-1).",
+  "detailed": [
+   "**Factorial.** For N = 5, `5! = 5*4*3*2*1 = 5 x 4! = 120`. So `Fact(5) = 5 * Fact(4)`, `Fact(4) = 4 * Fact(3)` and so on. The recurrence is `F(N) = N * F(N-1)` with `F(1) = 1`. The slides expand `F(5) -> 5*F(4) -> 4*F(3) -> 3*F(2) -> 2*F(1)` and cross out F(1) because its value is known.",
+   "**Sum of the first N numbers.** The code in the course is `sum(n)`: `if (n <= 1) return 1; return n + sum(n-1);`.",
+   "Unlike the printing examples, these functions **return a value** and use it: the result is built on the way **back up**, after the inner call returns."
+  ],
+  "why": "This is the first 'return value' recursion: the answer of the bigger problem is computed from the answer of the smaller one. Almost every recursion problem is a variation of: answer(n) = combine(n, answer(smaller)).",
+  "internals": "For `fact(3)`: frames fact(3) -> fact(2) -> fact(1). fact(1) returns 1; fact(2) multiplies 2*1 = 2 and returns; fact(3) multiplies 3*2 = 6. The multiplication cannot be done earlier because the inner value is not known yet. Time is O(n), space O(n) for the stack. `long` overflows from 21! onward, so use BigInteger for larger inputs.",
+  "concepts": [
+   "F(N) = N * F(N-1)",
+   "Return value flows back up",
+   "Base case F(1) = 1",
+   "Overflow"
+  ],
+  "corrections": [
+   "rec-050: the base condition `n <= 1 -> return 1` is wrong for `sum`: sum(0) would return 1. For sums, the correct base is `n <= 0 -> return 0` (or `n == 1 -> return 1` for n >= 1). The added example uses the corrected version."
+  ],
+  "review": [
+   "The factorial code itself is not in your screenshots (the IDE tabs show Fact.java, but only the Sum.java code was captured). The Java below is added, following your recurrence F(N) = N * F(N-1)."
+  ],
+  "shots": [
+   [
+    "rec-046",
+    "Factorial of a number",
+    "'Q: Factorial of a number'. N = 5, Ans = 5! = 5*4*3*2*1 = 5 x 4! = 120. Below: `Fact(5) = 5 * Fact(4)` and an arrow `4 * Fact(...)`.",
+    {
+     "unclear": "The lower line is cut off by the screenshot border."
+    }
+   ],
+   [
+    "rec-047",
+    "The recurrence",
+    "`F(N) = N * F(N-1)` and the base case `F(1) = 1`.",
+    {}
+   ],
+   [
+    "rec-048",
+    "N! and unrolling",
+    "Same recurrence with N! circled. Expansion: F(5) -> 5*F(4) -> 4*F(3) -> 3*F(2) ...",
+    {
+     "unclear": "Bottom is cut off by the player box."
+    }
+   ],
+   [
+    "rec-049",
+    "Full expansion",
+    "F(5) -> 5 * F(4); F(4) -> 4 * F(3); F(3) -> 3 * F(2); F(2) -> 2 * F(1), with the final F(1) crossed out because it is the base case and returns 1.",
+    {}
+   ],
+   [
+    "rec-050",
+    "Code: Sum",
+    "Class Sum (package com.kunal.easy). main: `int ans = sum(5); System.out.println(ans);`. `static int sum(int n) { if (n <= 1) { return 1; } return n + sum(n-1); }`.",
+    {
+     "code": "package com.kunal.easy;\n\npublic class Sum {\n    public static void main(String[] args) {\n        int ans = sum(5);\n        System.out.println(ans);\n    }\n\n    static int sum(int n) {\n        if (n <= 1) {\n            return 1;\n        }\n        return n + sum(n-1);\n    }\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Factorial and sum, with corrected base case",
+    "file": "t3-2/FactorialSum.java",
+    "fix": "Course `sum` uses `n <= 1 -> return 1`, giving sum(0) == 1. This version uses n <= 0 -> 0.",
+    "walk": [
+     [
+      "if (n <= 1) return 1;",
+      "Base case for factorial (0! = 1! = 1)."
+     ],
+     [
+      "return n * fact(n - 1);",
+      "The multiplication waits for the recursive result."
+     ],
+     [
+      "if (n <= 0) return 0;",
+      "Corrected base for sum."
+     ],
+     [
+      "fact(21)",
+      "Demonstrates long overflow: the printed value is negative and wrong."
+     ]
+    ],
+    "flow": "fact(5): 5*(4*(3*(2*1))) = 120. sum(5): 5+4+3+2+1 = 15.",
+    "edge": [
+     "0! = 1.",
+     "Negative n: fact(-3) returns 1 here (wrong); validate input in real code.",
+     "Overflow beyond 20! for long."
+    ]
+   }
+  ],
+  "uses": [
+   "Counting permutations and combinations.",
+   "Series sums and mathematical recurrences."
+  ],
+  "mistakes": [
+   "Base case returning 0 for factorial (everything becomes 0).",
+   "Using int and silently overflowing at 13!."
+  ],
+  "practices": [
+   "Check small values by hand.",
+   "Choose the right numeric type, or BigInteger."
+  ],
+  "qa": [
+   [
+    "Recurrence for factorial?",
+    "F(N) = N * F(N-1), F(1) = 1."
+   ],
+   [
+    "Time and space?",
+    "O(N) both."
+   ],
+   [
+    "Why does 21! print a negative number for long?",
+    "The true value exceeds 2^63-1 and wraps around (overflow)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Compute 6! by expanding the recursion on paper."
+   ],
+   [
+    "Intermediate",
+    "Write `power(x, n)` recursively."
+   ],
+   [
+    "Advanced",
+    "Make `power` O(log n) by squaring when n is even."
+   ]
+  ],
+  "summary": [
+   "F(N) = N * F(N-1) with F(1) = 1.",
+   "The result is built on the way back, not on the way down.",
+   "Check the base case for 0 and negative inputs.",
+   "Watch for overflow."
+  ],
+  "related": [
+   "t3-1",
+   "t3-3"
+  ]
+ },
+ {
+  "id": "t3-3",
+  "title": "Sum and product of digits",
+  "source": "RECURSION.docx (Lecture 32)",
+  "simple": "To work on the digits of a number, peel off the **last digit** with `n % 10` and keep going with the **rest** `n / 10`. For 1342: last digit 2, rest 134.",
+  "detailed": [
+   "**Q: Sum of digits.** N = 1342, answer 1+3+4+2 = 10, which is `1 + F(342)`, and `F(342) = 3 + F(42)`... The recurrence on the slide is `F(N) = F(N/10) + (N % 10)`: `rem = N % 10` gives the last digit and `N = N / 10` removes it (1342 -> 134, remainder 2).",
+   "**Code:** `sum(n)`: if `n == 0` return 0 (no digits left); return `(n % 10) + sum(n / 10)`.",
+   "**Product of digits** is the same shape with `*`: `prod(n)`: `if (n % 10 == n) return n;` (a single digit) else `(n % 10) * prod(n / 10)`. The base case is the single digit rather than 0 because the neutral element for multiplication is 1, and returning 0 at the end would make every product 0."
+  ],
+  "why": "Digit manipulation is a very common warm-up and interview pattern, and it demonstrates 'combine current piece with answer of the smaller problem'.",
+  "internals": "Integer division truncates toward zero, so n/10 drops the last digit; n%10 yields it. sum(1342) -> 2 + sum(134) -> 4 + sum(13) -> 3 + sum(1) -> 1 + sum(0) -> 0. Depth = number of digits, so space O(log10 n), time O(log10 n).",
+  "concepts": [
+   "n % 10 (last digit)",
+   "n / 10 (remove last digit)",
+   "Base case: 0 for sum, single digit for product"
+  ],
+  "shots": [
+   [
+    "rec-051",
+    "Q: Sum of digits (start)",
+    "N = 1342, Ans = 1 + 3 + 4 + 2 = 10. The arrow shows `1 + F(342)`, and `3 + F(42)` below.",
+    {}
+   ],
+   [
+    "rec-052",
+    "Deriving the recurrence",
+    "Adds `rem = N % 10` and `N = N/10` giving 134. Boxed result `F(N) = F(N/10) + (N % 10)` with a worked division 1342/10 -> 134, remainder 2.",
+    {
+     "unclear": "Right bottom corner is covered by the course logo."
+    }
+   ],
+   [
+    "rec-053",
+    "Return values in the chain",
+    "`f(1342) -> return 2 + f(134)`, then `return 4 + f(13)`. Shows each call returning (last digit + answer of the smaller number).",
+    {}
+   ],
+   [
+    "rec-054",
+    "Code: DigitSum",
+    "Class DigitSum (com.kunal.easy). main: `int ans = sum(1342); println(ans);`. `static int sum(int n) { if (n == 0) { return 0; } return (n%10) + sum(n/10); }`.",
+    {
+     "code": "package com.kunal.easy;\n\npublic class DigitSum {\n    public static void main(String[] args) {\n        int ans = sum(1342);\n        System.out.println(ans);\n    }\n\n    static int sum(int n) {\n        if (n == 0) {\n            return 0;\n        }\n        return (n%10) + sum(n/10);\n    }\n}"
+    }
+   ],
+   [
+    "rec-055",
+    "Code: DigitProduct",
+    "`static int prod(int n) { if (n%10 == n) { return n; } return (n%10) * prod(n/10); }` and main calls `prod(1342)` printing `ans`.",
+    {
+     "code": "public class DigitProduct {\n    public static void main(String[] args) {\n        int ans = prod(1342);\n        System.out.println(ans);\n    }\n\n    static int prod(int n) {\n        if (n%10 == n) {\n            return n;\n        }\n        return (n%10) * prod(n/10);\n    }\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Digit sum and digit product",
+    "file": "t3-3/DigitOps.java",
+    "walk": [
+     [
+      "(n % 10) + sum(n / 10)",
+      "Last digit plus the sum of all other digits."
+     ],
+     [
+      "if (n % 10 == n)",
+      "True only when n has a single digit (0-9): the base case for product."
+     ],
+     [
+      "prod(1002)",
+      "A zero digit makes the whole product 0, as expected."
+     ]
+    ],
+    "flow": "sum(1342) = 2+4+3+1 = 10, prod(1342) = 24. The digits are processed right to left.",
+    "edge": [
+     "sum(0) = 0; prod(0) = 0 (single digit).",
+     "Negative numbers: n % 10 is negative in Java, so take Math.abs first."
+    ]
+   }
+  ],
+  "uses": [
+   "Checksum digits (Luhn), digital root, validating IDs."
+  ],
+  "mistakes": [
+   "Returning 0 as the base for product.",
+   "Forgetting that n/10 on single digits gives 0 (so an `n == 0` base for product multiplies by 0)."
+  ],
+  "practices": [
+   "Test with numbers containing zero and with single digits."
+  ],
+  "qa": [
+   [
+    "Time complexity?",
+    "O(d) where d is the number of digits = O(log n)."
+   ],
+   [
+    "Why `n % 10 == n` for product?",
+    "It detects a single digit, stopping before the multiplication by 0."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Write the recursive digital root (repeat sum of digits until one digit)."
+   ],
+   [
+    "Intermediate",
+    "Count the digits of n recursively."
+   ],
+   [
+    "Advanced",
+    "Handle negative input and Integer.MIN_VALUE correctly."
+   ]
+  ],
+  "summary": [
+   "n % 10 gives the last digit, n / 10 removes it.",
+   "sum base: n == 0; product base: single digit.",
+   "Depth = number of digits."
+  ],
+  "related": [
+   "t3-5",
+   "t3-7"
+  ]
+ },
+ {
+  "id": "t3-4",
+  "title": "n-- versus --n in recursive calls",
+  "source": "RECURSION.docx (Lecture 32)",
+  "simple": "`n--` passes the **old** value and then subtracts; `--n` subtracts **first** and passes the new value. In a recursive call, using `n--` means you pass the same number again and never make progress.",
+  "detailed": [
+   "The slide compares `n--` vs `--n` and `// n = n-1`. `--n`: subtract first, then pass. `n--`: pass first, then subtract (the subtraction happens on the caller's copy, which is no longer used).",
+   "In the code screenshot, `concept(n--)` is commented out and `concept(--n)` is used instead, with the note `// n-- vs --n`.",
+   "So `concept(n--)` behaves like `concept(n)`: infinite recursion and a StackOverflowError. `concept(--n)` and `concept(n - 1)` behave identically in a recursive call; `n - 1` is the clearest."
+  ],
+  "why": "This tiny difference is a classic cause of 'my recursion never ends'.",
+  "internals": "Post-decrement evaluates to the old value of n and then stores n-1 in the variable. Because Java passes arguments by value, the callee receives the old value; the decrement affects only the caller's local variable.",
+  "concepts": [
+   "Post-decrement",
+   "Pre-decrement",
+   "Pass by value"
+  ],
+  "review": [
+   "rec-056: the right part of the handwriting ('subtract first, then pass') is partly covered by the course logo."
+  ],
+  "shots": [
+   [
+    "rec-056",
+    "n-- vs --n",
+    "Handwritten: `n--` vs `--n` vs `// n = n-1`. For `n--` an arrow points to 'for (n=5)' . For `--n`: 'subtract first, then pass'.",
+    {
+     "unclear": "Part of the note is covered by the course logo."
+    }
+   ],
+   [
+    "rec-057",
+    "Code: using --n",
+    "`static void concept(int n) { if (n == 0) { return; } System.out.println(n); // concept(n--); concept(--n); // n-- vs --n }`.",
+    {
+     "code": "    static void concept(int n) {\n        if (n == 0) {\n            return;\n        }\n        System.out.println(n);\n//      concept(n--);\n        concept(--n);\n//      n-- vs --n\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Pre- vs post-decrement as the argument",
+    "file": "t3-4/PrePostDecrement.java",
+    "walk": [
+     [
+      "good(--n)",
+      "Decrements first, so the next call gets n-1."
+     ],
+     [
+      "bad(n--)",
+      "Passes the old n. A safety counter stops the demo after 5 calls."
+     ],
+     [
+      "int b = a--;",
+      "b = 5, then a = 4."
+     ],
+     [
+      "int c = --a;",
+      "a = 3, then c = 3."
+     ]
+    ],
+    "flow": "good(5) prints 5 4 3 2 1. bad(5) prints 5 five times (no progress) and is stopped by the counter. The last line shows the same operators on plain variables.",
+    "edge": [
+     "Without the safety counter bad(5) overflows the stack."
+    ]
+   }
+  ],
+  "uses": [
+   "Debugging infinite recursion."
+  ],
+  "mistakes": [
+   "Writing `f(n--)` or `f(n++)` as an argument."
+  ],
+  "practices": [
+   "Write `f(n - 1)`; it never modifies n and reads clearly."
+  ],
+  "qa": [
+   [
+    "What does f(n--) pass?",
+    "The current value of n; n is decremented afterward in the caller."
+   ],
+   [
+    "Which is clearer, --n or n - 1?",
+    "n - 1, because it does not change the caller's variable."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Predict output: int x=3; System.out.println(x-- + \" \" + --x);"
+   ],
+   [
+    "Intermediate",
+    "Find the bug: `static int sum(int n){ if(n==0) return 0; return n + sum(n--); }`."
+   ],
+   [
+    "Advanced",
+    "Explain what `sum(--n)` would compute if used inside `n + sum(--n)` (hint: evaluation order)."
+   ]
+  ],
+  "summary": [
+   "n-- passes the old value; --n passes the new value.",
+   "In recursion f(n--) never progresses.",
+   "Prefer n - 1."
+  ],
+  "related": [
+   "t2-2",
+   "t3-1"
+  ]
+ },
+ {
+  "id": "t3-5",
+  "title": "Reverse a number",
+  "source": "RECURSION.docx (Lectures 32-33)",
+  "simple": "To reverse 1234 into 4321, take the last digit and put it in front: build the answer by `answer = answer*10 + lastDigit` as you peel digits off the right end.",
+  "detailed": [
+   "**Approach 1: a global (static) variable.** `sum = 0`; `rev1(n)`: if `n == 0` return; `rem = n % 10`; `sum = sum*10 + rem`; `rev1(n/10)`. For 1342: 2, 24, 243, 2431. The sample call in the course is `rev1(1234)` then print `sum`.",
+   "**Approach 2: no global.** Think 4 + f(123), but the 4 must become 4 x 1000. So the recurrence is `f(N, args) = rem * 10^(args-1) + f(N/10, args-1)` where `args` is the number of digits left. Because you need an additional variable, make **another (helper) function** and compute `digits = (int)(Math.log10(n)) + 1` in the wrapper.",
+   "The lecture's comment: *sometimes you might need some additional variables in the argument; in that case, make another function.*"
+  ],
+  "why": "Reversal appears directly (palindromes) and teaches the helper-function pattern: a public method with the natural signature and a private helper carrying extra state.",
+  "internals": "Static approach: the answer is accumulated while descending; nothing is done on return. The helper approach computes the answer while returning: `rem * 10^(digits-1)` is added to the reversed rest. `Math.log10(n)` is the number of digits minus one for n >= 1; it is undefined for n <= 0.",
+  "concepts": [
+   "Accumulate while descending",
+   "Helper function",
+   "Extra arguments",
+   "Static state"
+  ],
+  "corrections": [
+   "The static `sum` of rev1 keeps its value between calls: a second `rev1` call would continue from the old sum. The example resets it explicitly.",
+   "Reversing numbers ending in 0 loses the zeros (1200 -> 21), which is expected for integers.",
+   "`Math.log10(0)` is -Infinity, so `rev2(0)` has an invalid digit count; rev3 handles 0 cleanly."
+  ],
+  "shots": [
+   [
+    "rec-058",
+    "Q: Reverse a number",
+    "N = 1824 -> 4281. Breakdown: 1824 -> 4 + F(182); F(182) -> 2 + F(18)... and `F(N) = (N%10) F(N/10)` with the remark that the digit must be placed at the front.",
+    {
+     "unclear": "The lower part is covered by the course logo, so the precise formula is partially hidden."
+    }
+   ],
+   [
+    "rec-059",
+    "Idea 1: accumulate in a variable",
+    "Red: (1) `sum = 0` circled; `fun(n) { if (n==0) { return; } rem = n%10; sum = sum*10 + rem; fun(n/10); }`. On the right the example 1342 -> 2431 built as 2, 24 (2*10+4), 243 (24*10+3), 2431 (243*10+1).",
+    {}
+   ],
+   [
+    "rec-060",
+    "Code: Reverse (rev1)",
+    "Class Reverse: `static int sum = 0;` `static void rev1(int n) { if (n == 0) { return; } int rem = n % 10; sum = sum * 10 + rem; rev1(n/10); }`. main: `rev1(1234); System.out.println(sum);`.",
+    {
+     "code": "package com.kunal.easy;\n\npublic class Reverse {\n    static int sum = 0;\n    static void rev1(int n) {\n        if (n == 0) {\n            return;\n        }\n        int rem = n % 10;\n        sum = sum * 10 + rem;\n        rev1(n/10);\n    }\n\n    public static void main(String[] args) {\n        rev1(1234);\n        System.out.println(sum);\n    }\n\n}"
+    }
+   ],
+   [
+    "rec-061",
+    "Lecture 33 header",
+    "Sidebar crop: 33. Recursion - Level 1 Questions (Theory + Code + Tips) Part 3 (26 min). The reverse-number second approach is taught in this lecture.",
+    {}
+   ],
+   [
+    "rec-062",
+    "Idea 2: without a global variable",
+    "N = 1234: 4 + 123 is wrong; the 4 must become 4 x 1000, so 4*10^3 + f(123), then 3*10^2 + f(12)... Formula `f(N, args) = rem * 10^(args-1) + f(N/10, args-1)`.",
+    {
+     "unclear": "The last lines are hidden by the course logo."
+    }
+   ],
+   [
+    "rec-063",
+    "Code: rev2 with helper",
+    "`static int rev2(int n)` with comment 'sometimes you might need some additional variables in the argument, in that case, make another function'. `int digits = (int)(Math.log10(n)) + 1; return helper(n, digits);`. `private static int helper(int n, int digits) { if (n%10 == n) { return n; } int rem = n % 10; return rem * (int)(Math.pow(10, digits-1)) + helper(n/10, digits-1); }`.",
+    {
+     "code": "    static int rev2(int n) {\n        // sometimes you might need some additional variables in the argument\n        // in that case, make another function\n        int digits = (int)(Math.log10(n)) + 1;\n        return helper(n, digits);\n    }\n\n    private static int helper(int n, int digits) {\n        if (n%10 == n) {\n            return n;\n        }\n        int rem = n % 10;\n        return rem * (int)(Math.pow(10, digits-1)) + helper(n/10, digits-1);\n    }",
+     "unclear": "The right end of the last line is cropped; `digits-1)` is completed from the formula on rec-062."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Three ways to reverse a number",
+    "file": "t3-5/ReverseNumber.java",
+    "fix": "Static state must be reset between calls; rev2 is undefined for 0; rev3 added as a global-free accumulator alternative.",
+    "walk": [
+     [
+      "sum = sum * 10 + rem;",
+      "Shifts the digits already collected one place left and appends the new digit."
+     ],
+     [
+      "int digits = (int) Math.log10(n) + 1;",
+      "Counts digits so the helper can scale each digit."
+     ],
+     [
+      "rem * (int) Math.pow(10, digits - 1)",
+      "Puts the last digit in the highest place."
+     ],
+     [
+      "rev3(n / 10, acc * 10 + n % 10)",
+      "Carries the partial answer in the argument; the answer is returned when n reaches 0."
+     ]
+    ],
+    "flow": "rev1(1234): 4, 43, 432, 4321. rev2(1234): 4*1000 + (3*100 + (2*10 + 1)) = 4321.",
+    "edge": [
+     "1200 reverses to 21.",
+     "Large numbers overflow int (e.g. 1999999999 reversed).",
+     "rev2(0) is invalid (log10(0))."
+    ]
+   }
+  ],
+  "uses": [
+   "Palindrome check, number puzzles, mirrored IDs."
+  ],
+  "mistakes": [
+   "Forgetting to reset a static accumulator.",
+   "Passing the wrong digit count."
+  ],
+  "practices": [
+   "Prefer the accumulator argument over global state.",
+   "Use a private helper to hide extra parameters."
+  ],
+  "qa": [
+   [
+    "Why avoid global variables in recursion?",
+    "They persist between calls and make code non-reentrant and hard to test."
+   ],
+   [
+    "Time complexity of reversing a number?",
+    "O(d) with d digits."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Reverse 5070 on paper with rev1."
+   ],
+   [
+    "Intermediate",
+    "Reverse a String recursively."
+   ],
+   [
+    "Advanced",
+    "Detect overflow while reversing and return -1."
+   ]
+  ],
+  "summary": [
+   "Use sum*10 + digit to build reversed numbers.",
+   "When extra state is needed, add a helper function or an accumulator argument.",
+   "Avoid mutable static state."
+  ],
+  "related": [
+   "t3-3",
+   "t3-6"
+  ]
+ },
+ {
+  "id": "t3-6",
+  "title": "Palindrome number",
+  "source": "RECURSION.docx (Lecture 33)",
+  "simple": "A palindrome reads the same forwards and backwards, like 12321. A number is a palindrome if it **equals its own reverse**.",
+  "detailed": [
+   "Typed heading in your document: *PALINDROME OR NOT*. The code reuses the reverse function: `static boolean palin(int n) { return n == rev(n); }`, with `main` printing `palin(1)`.",
+   "The handwritten slide shows N = 12321 as digits 1 2 3 2 1 with `s` at the first and `e` at the last position and a function `f(n, s, e)`: the two-pointer idea, comparing outer digits and moving inward. The screenshot is cut off before the explanation continues."
+  ],
+  "why": "Palindromes are a very common interview question, and this example shows reuse of an earlier solution.",
+  "internals": "`n == rev(n)` is O(d). The `s/e` approach compares characters at both ends then recurses on the inside range; it stops when `s >= e`, and uses O(d) stack.",
+  "concepts": [
+   "Palindrome = equals its reverse",
+   "Two pointers s and e",
+   "Reusing a helper"
+  ],
+  "corrections": [
+   "The course call `rev(n)` refers to the reverse function from the previous lecture. If that version uses a static `sum`, calling palin twice returns wrong answers unless sum is reset (see Reverse a number)."
+  ],
+  "review": [
+   "rec-065 is cut off: only the digits and `f(n, s, e)` are visible; the continuation of the explanation is not in your notes."
+  ],
+  "shots": [
+   [
+    "rec-064",
+    "Code: palin",
+    "`static boolean palin(int n) { return n == rev(n); }` and main printing `palin(1)`.",
+    {
+     "code": "    static boolean palin(int n) {\n        return n == rev(n);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(palin(1));\n    }\n\n}"
+    }
+   ],
+   [
+    "rec-065",
+    "Q: Palindrome or not (two-pointer idea)",
+    "N = 12321 with the digits split as 1 2 3 2 1, `s` above the first and `e` above the last digit. On the right `f(n, s, e)`.",
+    {
+     "unclear": "The explanation is cut off; only the setup is visible."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Palindrome by reversing, and by two pointers",
+    "file": "t3-6/Palindrome.java",
+    "walk": [
+     [
+      "return n == rev(n, 0);",
+      "Compares the number with its reversal."
+     ],
+     [
+      "if (lo >= hi) return true;",
+      "Two-pointer base case: pointers met or crossed."
+     ],
+     [
+      "if (s.charAt(lo) != s.charAt(hi)) return false;",
+      "Mismatch means not a palindrome."
+     ],
+     [
+      "palinStr(s, lo + 1, hi - 1)",
+      "Move both pointers inward."
+     ]
+    ],
+    "flow": "Both methods agree for each test. 10 reverses to 1, so it is not a palindrome.",
+    "edge": [
+     "Single digits and 0 are palindromes.",
+     "Negative numbers are usually defined as not palindromes (not handled here)."
+    ]
+   }
+  ],
+  "uses": [
+   "Validating symmetric codes, string questions."
+  ],
+  "mistakes": [
+   "Treating numbers ending in 0 as palindromes."
+  ],
+  "practices": [
+   "Reuse tested helpers; write tests with 10, 11, 121."
+  ],
+  "qa": [
+   [
+    "Is 10 a palindrome?",
+    "No: its reverse is 1."
+   ],
+   [
+    "Complexity of the two pointer version?",
+    "O(d) time and O(d) stack."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Check 1221 by hand."
+   ],
+   [
+    "Intermediate",
+    "Palindrome check of a String ignoring case."
+   ],
+   [
+    "Advanced",
+    "Longest palindromic substring (recursive with memo)."
+   ]
+  ],
+  "summary": [
+   "palin(n) = n equals reverse(n).",
+   "Two pointers give a string-based alternative.",
+   "Be careful with shared state in the reverse helper."
+  ],
+  "related": [
+   "t3-5"
+  ]
+ },
+ {
+  "id": "t3-7",
+  "title": "Count zeros in a number",
+  "source": "RECURSION.docx (Lecture 33)",
+  "simple": "Count how many digits equal 0 in a number, for example 30204 has 2 zeros. Peel off digits one by one and carry a counter in the arguments.",
+  "detailed": [
+   "Typed heading: *COUNT NO OF ZEROS*. Handwritten: N = 30204, Ans = 2. Idea (1): **take the count inside the argument**: `F(N, 0)`: if the digit is 0 then `F(N/10, c+1)`, else `F(N/10, c)`.",
+   "Code: `count(n)` calls a private `helper(n, c)`. `helper`: if `n == 0` return `c`; `rem = n % 10`; if `rem == 0` return `helper(n/10, c+1)`; otherwise return `helper(n/10, c)`.",
+   "**'Special example to return the same value to the above function calls':** `F(30204, 0) -> (3020, 0) -> (302, 1) -> (30, 1) -> (3, 2)...` The slide shows that the final answer is returned **unchanged** by every call back to the first one, because each call simply `return`s the result of the next."
+  ],
+  "why": "This introduces carrying state in arguments and passing the answer unchanged through the call chain, a pattern used in the next chapter (linear search, find all indices) and in the LeetCode example.",
+  "internals": "The argument `c` in each frame is a different variable (one per frame). No frame changes anything after the recursive call: they all `return helper(...)`, so the base case's `return c` is the answer for every frame.",
+  "concepts": [
+   "Counter as argument",
+   "Return the callee's result unchanged",
+   "Helper function"
+  ],
+  "corrections": [
+   "Edge case: the number 0 itself contains one zero digit but `count(0)` returns 0 because the base case `n == 0` fires first. Handle `n == 0` in `count` if that matters."
+  ],
+  "review": [
+   "rec-069: the drawing is cut off at (3, 2); the remaining steps (2/0, then the return arrows) are not visible."
+  ],
+  "shots": [
+   [
+    "rec-066",
+    "Q: Count no. of zeros in a number",
+    "N = 30204 with 'Ans = 2' circled. Idea 1: 'If we take count inside argument': `F(N, 0)` -> 'If digit = 0' -> `F(N/10, c+1)`; 'else' follows.",
+    {
+     "unclear": "The else branch is hidden by the course logo."
+    }
+   ],
+   [
+    "rec-067",
+    "Code: CountZeros",
+    "Class CountZeros: main prints `count(30210004)`. `count(int n) { return helper(n, c: 0); }`. `private static int helper(int n, int c)`: `if (n == 0) { return c; }` `int rem = n % 10;` `if (rem == 0) { return helper(n/10, c+1); }` `return helper(n/10, c);`.",
+    {
+     "code": "public class CountZeros {\n    public static void main(String[] args) {\n        System.out.println(count(30210004));\n    }\n\n    static int count(int n) {\n        return helper(n, 0);\n    }\n\n    private static int helper(int n, int c) {\n        if (n == 0) {\n            return c;\n        }\n\n        int rem = n % 10;\n        if (rem == 0) {\n            return helper(n/10, c+1);\n        }\n        return helper(n/10, c);\n    }\n}"
+    }
+   ],
+   [
+    "rec-068",
+    "Counter passed as the second argument",
+    "`F(N, c)`: if digit = 0 then `F(N/10, c+1)`; else `F(N/10, c)`.",
+    {}
+   ],
+   [
+    "rec-069",
+    "Special example: return the same value up",
+    "'Special example to return same value to above function calls.' `F(30204, 0) -> (3020, 0) -> (302, 1) -> (30, 1) -> (3, 2)` with arrows curving back to the first call.",
+    {
+     "unclear": "Bottom of the drawing is covered by the video progress bar."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Count zeros with a counter argument",
+    "file": "t3-7/CountZeros.java",
+    "walk": [
+     [
+      "count(int n) { return helper(n, 0); }",
+      "Public API with the natural signature; the counter starts at 0."
+     ],
+     [
+      "if (n == 0) return c;",
+      "Base: no digits left, return the accumulated count."
+     ],
+     [
+      "rem == 0 -> helper(n / 10, c + 1)",
+      "Zero digit found: increment the counter for the next call."
+     ],
+     [
+      "return helper(n / 10, c);",
+      "Not zero: pass the counter unchanged."
+     ]
+    ],
+    "flow": "count(30204): digits 4,0,2,0,3 give c = 1 after '0', 2 after the next '0', then n becomes 0 and 2 is returned through every frame.",
+    "edge": [
+     "count(0) returns 0 though 0 has a zero digit (see Corrections).",
+     "count(1000) = 3.",
+     "Negative numbers: n % 10 is negative or zero; zero is still detected."
+    ]
+   }
+  ],
+  "uses": [
+   "Digit statistics, validation."
+  ],
+  "mistakes": [
+   "Declaring the counter as a static variable and forgetting to reset it.",
+   "Calling `helper(n/10, c++)`, which passes the old value."
+  ],
+  "practices": [
+   "Prefer accumulator arguments with a wrapper."
+  ],
+  "qa": [
+   [
+    "Why a helper?",
+    "To keep the public signature simple and hide the extra accumulator parameter."
+   ],
+   [
+    "Time and space?",
+    "O(d) both."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Count the digit 5 in a number."
+   ],
+   [
+    "Intermediate",
+    "Fix count(0)."
+   ],
+   [
+    "Advanced",
+    "Count occurrences of every digit using an int[10] argument."
+   ]
+  ],
+  "summary": [
+   "Carry the counter as an argument.",
+   "Return the base-case value unchanged through all frames.",
+   "Use a wrapper + helper."
+  ],
+  "related": [
+   "t3-5",
+   "t3-8",
+   "t4-3"
+  ]
+ },
+ {
+  "id": "t3-8",
+  "title": "LeetCode 1342: steps to reduce a number to zero",
+  "source": "RECURSION.docx (Lecture 33)",
+  "simple": "Given a number: if it is even divide it by 2, if odd subtract 1, and count the steps until you reach 0. For 14 the answer is 6.",
+  "detailed": [
+   "LeetCode 1342 (Easy). Example 1: `num = 14`, 6 steps: 14 -> 7 -> 6 -> 3 -> 2 -> 1 -> 0. Example 2: `num = 8`, 4 steps.",
+   "The solution on screen uses the same pattern as 'count zeros': `numberOfSteps(num)` calls `helper(num, 0)`. `helper(num, steps)`: if `num == 0` return `steps`; if `num % 2 == 0` return `helper(num/2, steps+1)`; else `return helper(num-1, steps+1)`.",
+   "The handwritten trace for 41: (41,0) -> (40,1) -> (20,2) -> (10,3) -> (5,4) -> (4,5) -> (2,6) -> (1,7) -> (0,8), then 8 is returned back up through every call."
+  ],
+  "why": "A real interview-site problem solved with the pattern you just learned. It shows how to turn a problem statement into (number, counter) arguments.",
+  "internals": "Each division by 2 halves the number and each odd step makes it even, so there are at most about 2*log2(n) steps; the recursion depth is the answer, O(log n). Since the recursive call is the last statement (tail position) a compiler could reuse the frame, but Java does not, so space is O(log n).",
+  "concepts": [
+   "Problem-to-recursion translation",
+   "Accumulator argument",
+   "Tail position"
+  ],
+  "review": [
+   "rec-070 to rec-072: LeetCode pages are screenshots of the website; the page content is third-party and is only described here. The editor panels in rec-070/071 show the empty method template."
+  ],
+  "shots": [
+   [
+    "rec-070",
+    "LeetCode 1342 problem page",
+    "LeetCode problem 1342 'Number of Steps to Reduce a Number to Zero' (Easy). Statement: given an integer num, return the number of steps to reduce it to zero; in one step, if even divide by 2, otherwise subtract 1. Example 1: num = 14, output 6 with the six steps listed. Editor shows `class Solution { public int numberOfSteps(int num) { } }`.",
+    {
+     "unclear": "Bottom of the page is hidden by the course overlay."
+    }
+   ],
+   [
+    "rec-071",
+    "Same page, scrolled",
+    "Statement plus Examples 1 and 2 (num = 14 -> 6; num = 8 -> 4). The code editor still has the empty method.",
+    {}
+   ],
+   [
+    "rec-072",
+    "Solution code on LeetCode",
+    "Java solution: `numberOfSteps(num)` returns `helper(num, 0)`. `private int helper(int num, int steps)`: `if (num == 0) return steps;` `if (num % 2 == 0) return helper(num/2, steps+1);` `return helper(num-1, steps+1);`.",
+    {
+     "code": "class Solution {\n    public int numberOfSteps(int num) {\n        return helper(num, 0);\n    }\n\n    private int helper(int num, int steps) {\n        if (num == 0) {\n            return steps;\n        }\n\n        if (num % 2 == 0) {\n            return helper(num/2, steps+1);\n        }\n        return helper(num-1, steps+1);\n    }\n}"
+    }
+   ],
+   [
+    "rec-073",
+    "Trace: (41,0) to (10,3)",
+    "Pairs (number, steps): (41, 0) -> (40, 1) -> (20, 2) -> (10, 3) with downward arrows.",
+    {}
+   ],
+   [
+    "rec-074",
+    "Trace continued",
+    "(10, 3) -> (5, 4) -> (4, 5), then an arrow to (2, 6) and an upward arrow starting the return.",
+    {}
+   ],
+   [
+    "rec-075",
+    "Trace: the end",
+    "(2, 6) -> (1, 7) -> (0, 8) circled: the base case; upward arrows show 8 returned to every previous call.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "numberOfSteps with the course's helper",
+    "file": "t3-8/NumberOfSteps.java",
+    "walk": [
+     [
+      "return helper(num, 0);",
+      "Starts the counter at 0."
+     ],
+     [
+      "if (num == 0) return steps;",
+      "Base: reached zero."
+     ],
+     [
+      "num % 2 == 0 -> helper(num / 2, steps + 1)",
+      "Even step."
+     ],
+     [
+      "helper(num - 1, steps + 1)",
+      "Odd step."
+     ]
+    ],
+    "flow": "41 follows the slide: 41, 40, 20, 10, 5, 4, 2, 1, 0 = 8 steps; the value 8 comes back through all frames.",
+    "edge": [
+     "num = 0 returns 0.",
+     "Largest int needs only about 62 steps, so stack depth is no concern."
+    ]
+   }
+  ],
+  "uses": [
+   "Same accumulator pattern for counting steps in simulations."
+  ],
+  "mistakes": [
+   "Subtracting 1 for even numbers or dividing odd numbers."
+  ],
+  "practices": [
+   "Test with the LeetCode examples (14, 8, 123)."
+  ],
+  "qa": [
+   [
+    "Time complexity?",
+    "O(log n)."
+   ],
+   [
+    "Is an iterative solution possible?",
+    "Yes: loop while num > 0; or count bits: steps = bits - 1 + popcount."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace num = 6."
+   ],
+   [
+    "Intermediate",
+    "Rewrite using bit operations: `num & 1`, `num >> 1`."
+   ],
+   [
+    "Advanced",
+    "Derive the closed form with Integer.bitCount."
+   ]
+  ],
+  "summary": [
+   "Translate the statement into (state, counter) arguments.",
+   "Return the counter at the base case.",
+   "All frames return the same final answer."
+  ],
+  "related": [
+   "t3-7"
+  ]
+ }
+]

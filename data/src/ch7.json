@@ -1,0 +1,1488 @@
+[
+ {
+  "id": "t7-1",
+  "title": "Singly linked list: nodes, insertFirst and display",
+  "source": "9-LINKEDLIST.docx (Lecture 51)",
+  "simple": "A linked list is a chain of small boxes called nodes. Each node stores one value and an arrow (a reference) to the next node. You only keep hold of the first node, called head, and follow the arrows to reach everything else.",
+  "detailed": [
+   "Section 9 is *Linked List Tutorial - Singly + Doubly + Circular (Theory + Code + Implementation)*: 4 lectures, 1 hr 53 min (lectures 51 to 54). Your notes start in lecture 51.",
+   "**Why not an array?** The first handwritten frame compares an array (`O(1)` average access by index) with a list of separate nodes drawn as boxes with arrows. In an array the items sit side by side in memory. In a linked list each node can be anywhere in memory and only the arrows connect them.",
+   "**Parts of the list.** `head` is the first node. `tail` is the last node (it is first written as `head`/`tail` on a one-node list, then `tail` is crossed out and moved when a node is added at the end). The class drawn on the board is `class Node { int val; Node next; }`.",
+   "**insertFirst, step by step (from the board).** Make a new node, set `node.next = head`, set `head = node`. If the list was empty (`tail == null`) also set `tail = head`, and always do `size++`. The board shows a list `3 -> 8 -> 5 -> 2` with a new node `14` pointing to `3`, and a `val = 14, next = null` box for the fresh node.",
+   "**display.** Start a helper `temp` at `head` and move it along while it is not `null`. The board marks `while (head != null) { print(head.val); head = head.next; }` as **Wrong**: it moves `head` itself, so the list is lost when the loop ends (head ends at `null`). Always walk with a copy.",
+   "**Code in the IDE.** The class is `LL` with `private Node head; private Node tail; private int size;`, a constructor that sets `size = 0`, `insertFirst`, and `display` which prints `value -> ` for each node and ends with `END`. `Node` is a private inner class with `value`, `next` and two constructors (one with `next`, one without).",
+   "`Main` creates `LL list = new LL();`, calls `insertFirst` with 3, 2, 8 and 17, then `display()`. Because each insert goes to the front, the printed order is the reverse of the insert order: `17 -> 8 -> 2 -> 3 -> END`."
+  ],
+  "why": "Almost every linked-list question (reverse, middle, cycle, merge) starts from this node-and-head picture. If this part is clear the rest is just moving arrows.",
+  "internals": "Each `new Node(val)` allocates a separate object on the heap; `head` and `tail` are two references on the list object. insertFirst changes only two arrows and never moves other nodes, so it is `O(1)`. display visits each node once, so it is `O(n)`. Reaching the i-th node needs i hops, so there is no fast index access like an array.",
+  "concepts": [
+   "Node = value + next",
+   "head and tail references",
+   "size counter",
+   "insertFirst in O(1)",
+   "Traverse with a copy (temp)",
+   "Empty list: head == null"
+  ],
+  "corrections": [
+   "The board code `while (head != null) { print(head.val); head = head.next; }` is crossed out as **Wrong** in the course itself (see ll-006). It is a common bug, kept here as a warning, not as a model."
+  ],
+  "review": [
+   "Video overlay covers the lower-right corner in several handwritten frames (ll-002, ll-003, ll-005).",
+   "ll-002: the top of the first frame is cut off, so the array row is only partly visible."
+  ],
+  "shots": [
+   [
+    "ll-001",
+    "Section 9 header",
+    "Course sidebar: *Section 9: Linked List Tutorial - Singly + Doubly + Circular (Theory + Code +...*, 1/4, 1 hr 53 min. Lectures 51 (28 min, ticked), 52 (25 min), 53 (25 min) and 54 (35 min).",
+    {}
+   ],
+   [
+    "ll-002",
+    "Array versus nodes",
+    "Handwritten: `O(1) avg.` next to an array row `3 | 9 | 1 | 8 | 19 | 7 ...` with one cell circled, and below it a list drawn as boxes `3 -> 4 -> 1 -> 8 -> 9` with the arrows looping around.",
+    {
+     "unclear": "The top of the frame is cut off and the video logo covers the 8 box."
+    }
+   ],
+   [
+    "ll-003",
+    "Node class and head/tail",
+    "Boxes `3 -> 4 -> 5 -> 7 -> 18` with **head** (red) on the first box and **tail** on the last (an old `tail` label is crossed out). A new box `23` hangs below `18` and is labelled `tail`. Left: `class Node { int val; Node next; }`.",
+    {
+     "unclear": "Video logo covers the lower right."
+    }
+   ],
+   [
+    "ll-004",
+    "Inserting 14 at the front",
+    "A list `3 -> 8 -> 5 -> 2` and a new node `14` drawn below. Notes: `node.next = head`, `head = node`. Right side: `head -> 3` and a separate `14`. The fresh node box reads `val = 14, next = null`.",
+    {}
+   ],
+   [
+    "ll-005",
+    "insertFirst with tail and size",
+    "Same drawing, now with two extra lines: `if (tail == null) tail = head` and `size++`. Right side shows a one-node list `18` labelled `head, tail`.",
+    {}
+   ],
+   [
+    "ll-006",
+    "Walking with temp (and the wrong way)",
+    "Top: a pointer `temp` starts at the first node, next to `head`; braces show it hopping across `7 -> 5 -> 9 -> 8 -> null`. Bottom, marked **Wrong** in red and crossed out: `while (head != null) { print(head.val); head = head.next; }`. Right: output `3, 5, 9, 8`, with `head` and `temp` both pointing at `null`.",
+    {}
+   ],
+   [
+    "ll-007",
+    "Main class in the IDE",
+    "IntelliJ code for `com.kunal.Main`: `LL list = new LL();`, four `list.insertFirst(val: 3 / 2 / 8 / 17)` calls and `list.display();`.",
+    {
+     "code": "public class Main {\n    public static void main(String[] args) {\n        LL list = new LL();\n        list.insertFirst(3);\n        list.insertFirst(2);\n        list.insertFirst(8);\n        list.insertFirst(17);\n\n        list.display();\n    }\n}"
+    }
+   ],
+   [
+    "ll-008",
+    "LL class: fields and constructor",
+    "Top of `LL.java`: package `com.kunal`, fields `head`, `tail`, `size`, constructor `LL()` setting `size = 0`, and the start of `insertFirst` (`Node node = new Node(val); node.next = head;`).",
+    {
+     "code": "package com.kunal;\n\npublic class LL {\n\n    private Node head;\n    private Node tail;\n    private int size;\n\n    public LL() {\n        this.size = 0;\n    }\n\n    public void insertFirst(int val) {\n        Node node = new Node(val);\n        node.next = head;"
+    }
+   ],
+   [
+    "ll-009",
+    "insertFirst complete",
+    "The whole method: new node, `node.next = head`, `head = node`, then `if (tail == null) { tail = head; }` and `size += 1;`.",
+    {
+     "code": "public void insertFirst(int val) {\n    Node node = new Node(val);\n    node.next = head;\n    head = node;\n\n    if (tail == null) {\n        tail = head;\n    }\n\n    size += 1;\n}"
+    }
+   ],
+   [
+    "ll-010",
+    "display()",
+    "A `temp` pointer starts at `head`, prints `temp.value + \" -> \"` while `temp != null`, moves with `temp = temp.next`, and finally prints `END`.",
+    {
+     "code": "public void display() {\n    Node temp = head;\n    while (temp != null) {\n        System.out.print(temp.value + \" -> \");\n        temp = temp.next;\n    }\n    System.out.println(\"END\");\n}"
+    }
+   ],
+   [
+    "ll-011",
+    "The Node class",
+    "`private class Node` with `private int value; private Node next;` and two constructors: `Node(int value)` and `Node(int value, Node next)`.",
+    {
+     "code": "private class Node {\n    private int value;\n    private Node next;\n\n    public Node(int value) {\n        this.value = value;\n    }\n\n    public Node(int value, Node next) {\n        this.value = value;\n        this.next = next;\n    }\n}"
+    }
+   ],
+   [
+    "ll-012",
+    "Lecture 52 header",
+    "Sidebar crop: *52. Linked List Tutorial - Singly + Doubly + Circular (Theory + Code + Implementat...*, 25 min. Lecture 52 starts here.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Singly linked list: Node, insertFirst, display",
+    "file": "t7-1/SinglyBasics.java",
+    "walk": [
+     [
+      "private static class Node { int value; Node next; }",
+      "One box: a value and an arrow to the next box. `next` is `null` until it is linked."
+     ],
+     [
+      "Node node = new Node(val);",
+      "Create the new box. It is not part of the list yet."
+     ],
+     [
+      "node.next = head;",
+      "Point the new box at the old first box. Do this before moving head, or the old list is lost."
+     ],
+     [
+      "head = node;",
+      "The new box is now the first box."
+     ],
+     [
+      "if (tail == null) { tail = head; }",
+      "For an empty list the single node is both first and last."
+     ],
+     [
+      "Node temp = head; while (temp != null) { ... temp = temp.next; }",
+      "Walk the chain with a copy so `head` stays where it is."
+     ]
+    ],
+    "flow": "insertFirst(3): list is `3`. insertFirst(2): `2 -> 3`. insertFirst(8): `8 -> 2 -> 3`. insertFirst(17): `17 -> 8 -> 2 -> 3`. head is 17, tail stays 3.",
+    "edge": [
+     "Empty list: `display()` prints only `END`.",
+     "Without the `tail == null` check, tail would stay `null` after the first insert."
+    ]
+   }
+  ],
+  "uses": [
+   "Stacks and queues are often built on linked lists.",
+   "Undo history, playlists, browser tabs: anything that grows and shrinks at the ends.",
+   "The building block of hash-table chains and graph adjacency lists."
+  ],
+  "mistakes": [
+   "Moving `head` while printing, so the list is gone afterwards (shown as **Wrong** in the lecture).",
+   "Setting `head = node` before `node.next = head`: the new node then points to itself and the old list is lost.",
+   "Forgetting to update `tail` when the first node is inserted into an empty list.",
+   "Forgetting `size++`."
+  ],
+  "practices": [
+   "Use a separate variable (`temp`) to traverse.",
+   "Keep `size` in sync in every insert and delete method.",
+   "Draw the boxes and arrows before writing the pointer assignments."
+  ],
+  "qa": [
+   [
+    "What is stored in a node?",
+    "A value and a reference to the next node (`null` for the last one)."
+   ],
+   [
+    "Why is insertFirst O(1)?",
+    "It changes only the new node's `next` and `head`; no other node is visited."
+   ],
+   [
+    "Why must display() use a copy of head?",
+    "Moving `head` itself loses the start of the list."
+   ],
+   [
+    "What are the downsides compared with an array?",
+    "No index access (you must walk), and each node needs extra memory for its arrow."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Draw the list after insertFirst(5), insertFirst(1), insertFirst(9) and write the printed output."
+   ],
+   [
+    "Intermediate",
+    "Add a `size()` getter and a method `isEmpty()`."
+   ],
+   [
+    "Advanced",
+    "Write a method that returns the value stored in the middle node."
+   ]
+  ],
+  "summary": [
+   "A node = value + next.",
+   "head is the first node; tail is the last.",
+   "insertFirst: `node.next = head; head = node;` then fix tail and size.",
+   "Traverse with a copy, stop at `null`."
+  ],
+  "related": [
+   "t7-2",
+   "t7-3"
+  ]
+ },
+ {
+  "id": "t7-2",
+  "title": "Insert at the end and at an index",
+  "source": "9-LINKEDLIST.docx (Lecture 52)",
+  "simple": "With a tail reference you can add to the end without walking the list. To insert in the middle you walk to the node just before the position, then rewire two arrows.",
+  "detailed": [
+   "**insertLast.** If `tail == null` the list is empty, so call `insertFirst(val)` and return. Otherwise make `node`, do `tail.next = node`, `tail = node` and `size++`. The board draws `3 -> 5 -> 8 -> 9` with a new `17` hanging off the end and labelled `tail`.",
+   "Example in `Main`: four `insertFirst` calls (3, 2, 8, 17) then `list.insertLast(99);` and `display()`.",
+   "**insert(val, index).** Two shortcuts come first: `index == 0` calls `insertFirst`, and `index == size` calls `insertLast`.",
+   "For the middle the board uses a list `3 -> 5 -> 9 -> 8 -> 12 -> 18` numbered `0` to `5`, with a new node `2` and the label `index = 3`. The node *before* the position (value 9, index 2) is called `temp`/`node`. You must stop **one step early**.",
+   "The loop is `Node temp = head; for (int i = 1; i < index; i++) { temp = temp.next; }`. Starting `i` at `1` means `temp` ends on node `index - 1`.",
+   "Then `Node node = new Node(val, temp.next); temp.next = node; size++;`. The two-argument constructor makes the new node point at the node that used to be at `index`, and then the previous node is redirected to it.",
+   "`Main` test: `list.insert(100, 3);` (value first, index second) after the earlier inserts."
+  ],
+  "why": "Insertion in the middle is the first time you have to think about two arrows at once. The order of the two assignments decides whether you keep or lose the rest of the list.",
+  "internals": "insertLast is `O(1)` because of `tail`. insert at an index is `O(index)` for the walk plus `O(1)` for the rewiring. With no tail pointer insertLast would be `O(n)`.",
+  "concepts": [
+   "insertLast with tail",
+   "Walk to index - 1",
+   "Rewire new.next before prev.next",
+   "Shortcuts for index 0 and index size",
+   "O(1) end insert, O(n) middle insert"
+  ],
+  "corrections": [
+   "The course's `insert` method has no bounds check: an index below 0 or above `size` leads to a `NullPointerException`. The added example keeps the course logic; validate the index in your own code."
+  ],
+  "review": [
+   "ll-013 and ll-023 show the same handwritten list with some crossed-out `head` labels; the video logo covers part of ll-013.",
+   "ll-020 and ll-016 are the same drawing at two moments (ll-020 adds the index numbers 0 to 5 and the helper `temp`)."
+  ],
+  "shots": [
+   [
+    "ll-013",
+    "insertLast on the board",
+    "List `3 -> 5 -> 8 -> 9` with `head` above the first node; new node `17` below the end labelled `tail`. Notes: `if (tail == null) { insertFirst(val); }`, `tail.next = node`, `tail = node`, `size++`.",
+    {
+     "unclear": "Video logo covers the lower right corner."
+    }
+   ],
+   [
+    "ll-014",
+    "Main: insertLast(99)",
+    "`Main` with four insertFirst calls and then `list.insertLast(val: 99);` before `display()`.",
+    {
+     "code": "LL list = new LL();\nlist.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\nlist.insertLast(99);\nlist.display();"
+    }
+   ],
+   [
+    "ll-015",
+    "insertLast code",
+    "Empty-list check using `tail == null`, then `tail.next = node; tail = node; size++;`.",
+    {
+     "code": "public void insertLast(int val) {\n    if (tail == null) {\n        insertFirst(val);\n        return;\n    }\n    Node node = new Node(val);\n    tail.next = node;\n    tail = node;\n    size++;\n}"
+    }
+   ],
+   [
+    "ll-016",
+    "Insert in the middle: the idea",
+    "List `3 -> 5 -> 9 -> 8 -> 12 -> 18`. A new node `2` sits below, with arrows from `9` to it and from it to `8`. A pointer labelled `node` marks 3 and 9 (the walk). `index = 3` is circled on the right.",
+    {}
+   ],
+   [
+    "ll-017",
+    "insert(): index 0 and index == size",
+    "Start of `insert(int val, int index)`: `if (index == 0) { insertFirst(val); return; }` and `if (index == size) { insertLast(val); return; }`. The rest is still empty.",
+    {
+     "code": "public void insert(int val, int index) {\n    if (index == 0) {\n        insertFirst(val);\n        return;\n    }\n    if (index == size) {\n        insertLast(val);\n        return;\n    }\n}"
+    }
+   ],
+   [
+    "ll-018",
+    "The walking loop",
+    "Two lines of code: `Node temp = head;` and `for (int i = 1; i < index; i++) { temp = temp.next; }`.",
+    {
+     "code": "Node temp = head;\nfor (int i = 1; i < index; i++) {\n    temp = temp.next;\n}"
+    }
+   ],
+   [
+    "ll-019",
+    "Rewiring after the loop",
+    "The loop, then `Node node = new Node(val, temp.next); temp.next = node; size++;`.",
+    {
+     "code": "if (index == size) {\n    insertLast(val);\n    return;\n}\n\nNode temp = head;\nfor (int i = 1; i < index; i++) {\n    temp = temp.next;\n}\n\nNode node = new Node(val, temp.next);\ntemp.next = node;\n\nsize++;"
+    }
+   ],
+   [
+    "ll-020",
+    "Numbered nodes and temp",
+    "The same drawing as ll-016 with positions `0` to `5` written above the nodes, and the walker called `temp` standing on the node before index 3.",
+    {}
+   ],
+   [
+    "ll-021",
+    "Main: insert(100, 3)",
+    "`Main` adds `list.insert(val: 100, index: 3);` after `insertLast(99)` and before `display()`.",
+    {
+     "code": "list.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\nlist.insertLast(99);\nlist.insert(100, 3);\nlist.display();"
+    }
+   ],
+   [
+    "ll-022",
+    "LL class so far",
+    "Top of the `LL` class again (fields, constructor, `insertFirst`), shown while moving to the next topic.",
+    {
+     "code": "package com.kunal;\n\npublic class LL {\n\n    private Node head;\n    private Node tail;\n    private int size;\n\n    public LL() {\n        this.size = 0;\n    }\n\n    public void insertFirst(int val) {\n        Node node = new Node(val);\n        node.next = head;\n        head = node;\n\n        if (tail == null) {\n            tail = head;\n        }\n        size += 1;\n    }"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "insertFirst, insertLast and insert at an index",
+    "file": "t7-2/SinglyInsert.java",
+    "walk": [
+     [
+      "if (tail == null) { insertFirst(val); return; }",
+      "An empty list has no tail to extend, so reuse insertFirst."
+     ],
+     [
+      "tail.next = node; tail = node;",
+      "Link the old last node to the new one, then move the tail reference."
+     ],
+     [
+      "if (index == 0) insertFirst(val);",
+      "Position 0 is the front."
+     ],
+     [
+      "if (index == size) insertLast(val);",
+      "Position `size` is one past the last node, i.e. the end."
+     ],
+     [
+      "for (int i = 1; i < index; i++) temp = temp.next;",
+      "Stop on the node before the insert position."
+     ],
+     [
+      "new Node(val, temp.next); temp.next = node;",
+      "First make the new node point at the rest, then let the previous node point to the new node."
+     ]
+    ],
+    "flow": "Start `17 -> 8 -> 2 -> 3`. insertLast(99): `17 -> 8 -> 2 -> 3 -> 99`. insert(100, 3): temp walks to index 2 (value 2), the new node points at `3`, and `2` points at the new node: `17 -> 8 -> 2 -> 100 -> 3 -> 99`.",
+    "edge": [
+     "index = 0 and index = size use the shortcuts, so no loop runs.",
+     "An index larger than `size` would fail with a NullPointerException."
+    ]
+   }
+  ],
+  "uses": [
+   "Appending to a log or queue in O(1).",
+   "Inserting an item at a chosen position in an ordered list."
+  ],
+  "mistakes": [
+   "Starting the loop at `i = 0`: temp then ends on the node *at* index, so the new node goes one place too late.",
+   "Writing `temp.next = node` before `node.next = temp.next`, which loses the rest of the list.",
+   "Forgetting `tail = node` in insertLast.",
+   "Passing arguments in the wrong order: the lecture uses `insert(val, index)`."
+  ],
+  "practices": [
+   "Handle index 0 and index == size first, so the general code only deals with real middle positions.",
+   "Always say aloud which node `temp` stops on."
+  ],
+  "qa": [
+   [
+    "Why does the loop in insert stop at index - 1?",
+    "To change `next` of the node before the position you need a reference to that node."
+   ],
+   [
+    "Why is insertLast O(1) here but O(n) without a tail?",
+    "With `tail` you jump to the last node directly; otherwise you must walk the whole list."
+   ],
+   [
+    "Does the order of the two pointer assignments matter?",
+    "Yes. Link the new node to the rest first, then link the previous node to the new node."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Insert 50 at index 1 into `10 -> 20 -> 30` and draw each step."
+   ],
+   [
+    "Intermediate",
+    "Add an `if (index < 0 || index > size)` guard that throws an IllegalArgumentException."
+   ],
+   [
+    "Advanced",
+    "Write insertAfterValue(int target, int val) for the singly list."
+   ]
+  ],
+  "summary": [
+   "insertLast uses tail: `tail.next = node; tail = node;`.",
+   "insert(val, index): shortcuts for 0 and size, else walk to index - 1.",
+   "New node points to the rest first, then the previous node points to the new node.",
+   "Always `size++`."
+  ],
+  "related": [
+   "t7-1",
+   "t7-3"
+  ]
+ },
+ {
+  "id": "t7-3",
+  "title": "Delete first, last and by index; get and find",
+  "source": "9-LINKEDLIST.docx (Lecture 52-53)",
+  "simple": "Deleting means making the previous node skip over the one you want to remove. Deleting the first node moves head forward. Deleting the last node needs the second-last node, because only it can become the new tail.",
+  "detailed": [
+   "**deleteFirst.** Save `val = head.value`, move `head = head.next`, and if the list is now empty (`head == null`) set `tail = null`. Then `size--` and return the saved value. The handwritten frame shows `3` crossed out as old head and `5` as the new `head`.",
+   "In `Main` the test is `System.out.println(list.deleteFirst());` followed by `display()`. The run shows `17 -> 8 -> 2 -> 100 -> 3 -> 99 -> END`, then `17`, then `8 -> 2 -> 100 -> 3 -> 99 -> END`.",
+   "**deleteLast.** Singly lists have no `prev`, so you need the second-last node. The lecture first writes a helper **get(index)**: start at `head` and do `node = node.next` index times. Then `deleteLast` is: if `size <= 1` return `deleteFirst()`; `Node secondLast = get(size - 2); int val = tail.value; tail = secondLast; tail.next = null; return val;`.",
+   "The run after calling deleteLast prints `99` and the list `8 -> 2 -> 100 -> 3 -> END`.",
+   "**delete(index).** `index == 0` uses deleteFirst, `index == size - 1` uses deleteLast. Otherwise `Node prev = get(index - 1); int val = prev.next.value; prev.next = prev.next.next; return val;`. The first version on screen stops after reading `val`. The line `prev.next = prev.next.next;` is added in the next screenshot.",
+   "Running `delete(2)` on `8 -> 2 -> 100 -> 3 -> END` prints `100` and the list becomes `8 -> 2 -> 3 -> END`.",
+   "**find(value).** Walk with `node` while it is not `null`, return the node that has the value, otherwise `null`."
+  ],
+  "why": "Delete is where linked lists beat arrays: no shifting of elements, just one changed arrow once you are standing at the right place.",
+  "internals": "deleteFirst is `O(1)`. deleteLast is `O(n)` in a singly list because you must walk to the second-last node (even though tail is known). delete(index) and find are `O(n)`. The removed node is no longer referenced and the Java garbage collector frees it.",
+  "concepts": [
+   "deleteFirst O(1)",
+   "get(index) helper",
+   "deleteLast needs second-last",
+   "Unlink with prev.next = prev.next.next",
+   "find returns the node or null",
+   "Keep size and tail in sync"
+  ],
+  "corrections": [
+   "`deleteLast` and `delete(index)` in the lecture code do not do `size--`, so `size` would be too large after deleting. The added example fixes both.",
+   "The first `delete(index)` screenshot (ll-031) stops before `prev.next = prev.next.next;`. That is an unfinished frame, not the final code (ll-033 is complete)."
+  ],
+  "review": [
+   "ll-026 and ll-030 show the whole IDE with small text; the output lines are readable but the project tree is not."
+  ],
+  "shots": [
+   [
+    "ll-023",
+    "Delete first on the board",
+    "The `3 -> 5 -> 8 -> 9` drawing with the old `head` crossed out above `3` and a new `head` above `5`. Earlier insertLast notes are still on the page. A new node `17` is the tail.",
+    {
+     "unclear": "Video logo covers the lower right corner."
+    }
+   ],
+   [
+    "ll-024",
+    "deleteFirst code",
+    "`int val = head.value; head = head.next; if (head == null) { tail = null; } size--; return val;`.",
+    {
+     "code": "public int deleteFirst() {\n    int val = head.value;\n    head = head.next;\n    if (head == null) {\n        tail = null;\n    }\n    size--;\n    return val;\n}"
+    }
+   ],
+   [
+    "ll-025",
+    "Main with deleteFirst",
+    "`Main` prints `list.deleteFirst()` and then calls `list.display()`.",
+    {
+     "code": "LL list = new LL();\nlist.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\nlist.insertLast(99);\nlist.insert(100, 3);\nSystem.out.println(list.deleteFirst());\nlist.display();"
+    }
+   ],
+   [
+    "ll-026",
+    "Run: deleteFirst",
+    "IntelliJ run window. Output: `17 -> 8 -> 2 -> 100 -> 3 -> 99 -> END`, then `17` (highlighted), then `8 -> 2 -> 100 -> 3 -> 99 -> END`, `Process finished with exit code 0`.",
+    {}
+   ],
+   [
+    "ll-027",
+    "Delete last on the board",
+    "List `3 -> 5 -> 8 -> 9` with `tail` above 9 and arrows to `null` (the new end) and to `17` (old tail). A separate one-node list `3 -> null` is labelled `h, t`.",
+    {}
+   ],
+   [
+    "ll-028",
+    "get(index)",
+    "`Node node = head; for (int i = 0; i < index; i++) { node = node.next; } return node;`.",
+    {
+     "code": "public Node get(int index) {\n    Node node = head;\n    for (int i = 0; i < index; i++) {\n        node = node.next;\n    }\n    return node;\n}"
+    }
+   ],
+   [
+    "ll-029",
+    "deleteLast code",
+    "If `size <= 1` it returns `deleteFirst()`. Otherwise it takes `secondLast = get(size - 2)`, saves `tail.value`, sets `tail = secondLast` and `tail.next = null`, and returns `val`.",
+    {
+     "code": "public int deleteLast() {\n    if (size <= 1) {\n        return deleteFirst();\n    }\n\n    Node secondLast = get(size - 2);\n    int val = tail.value;\n    tail = secondLast;\n    tail.next = null;\n    return val;\n}",
+     "unclear": "No `size--` appears in this method (see Corrections)."
+    }
+   ],
+   [
+    "ll-030",
+    "Run: deleteFirst and deleteLast",
+    "Lines 13-16 of `Main`: `deleteFirst`, `display`, `deleteLast`, `display`. Output: `17 -> 8 -> 2 -> 100 -> 3 -> 99 -> END`, `17`, `8 -> 2 -> 100 -> 3 -> 99 -> END`, `99`, `8 -> 2 -> 100 -> 3 -> END`.",
+    {}
+   ],
+   [
+    "ll-031",
+    "delete(index): first version",
+    "Start of `delete(int index)`: index 0 uses `deleteFirst()`, `index == size - 1` uses `deleteLast()`, then `Node prev = get(index - 1); int val = prev.next.value; return val;`. The unlinking line is not there yet.",
+    {
+     "code": "public int delete(int index) {\n    if (index == 0) {\n        return deleteFirst();\n    }\n    if (index == size - 1) {\n        return deleteLast();\n    }\n\n    Node prev = get(index - 1);\n    int val = prev.next.value;\n\n    return val;\n}",
+     "unclear": "The first lines are slightly cut at the top, and the delete step is still missing."
+    }
+   ],
+   [
+    "ll-032",
+    "Run: delete(2)",
+    "`Main` with `list.delete(index: 2)`. Output: `8 -> 2 -> 100 -> 3 -> 99 -> END`, `99`, `8 -> 2 -> 100 -> 3 -> END`, `100`, `8 -> 2 -> 3 -> END`.",
+    {}
+   ],
+   [
+    "ll-033",
+    "delete(index): complete",
+    "The same method with `prev.next = prev.next.next;` added before `return val;`.",
+    {
+     "code": "if (index == 0) {\n    return deleteFirst();\n}\nif (index == size - 1) {\n    return deleteLast();\n}\n\nNode prev = get(index - 1);\nint val = prev.next.value;\n\nprev.next = prev.next.next;\n\nreturn val;\n}"
+    }
+   ],
+   [
+    "ll-034",
+    "find(value)",
+    "Walk with `node` from `head`; `if (node.value == value) return node;`, otherwise `node = node.next`; after the loop `return null;`.",
+    {
+     "code": "public Node find(int value) {\n    Node node = head;\n    while (node != null) {\n        if (node.value == value) {\n            return node;\n        }\n        node = node.next;\n    }\n    return null;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Singly list with delete, get and find",
+    "file": "t7-3/SinglyDelete.java",
+    "walk": [
+     [
+      "head = head.next; if (head == null) tail = null;",
+      "Drop the first node. If nothing is left, the tail must go too."
+     ],
+     [
+      "Node secondLast = get(size - 2);",
+      "The only node that can become the new tail."
+     ],
+     [
+      "tail = secondLast; tail.next = null;",
+      "Cut the last node off the chain."
+     ],
+     [
+      "Node prev = get(index - 1);",
+      "Stand on the node before the one to delete."
+     ],
+     [
+      "prev.next = prev.next.next;",
+      "Skip the deleted node. Nothing points to it any more."
+     ],
+     [
+      "size--;",
+      "Added here: the course code leaves it out in deleteLast and delete."
+     ],
+     [
+      "find(): while (node != null) ...",
+      "A plain walk that returns the matching node or `null`."
+     ]
+    ],
+    "flow": "`17 -> 8 -> 2 -> 100 -> 3 -> 99`: deleteFirst returns 17; deleteLast returns 99; delete(2) removes 100 (prev is the node at index 1, value 2) leaving `8 -> 2 -> 3`, size 3.",
+    "edge": [
+     "deleteFirst on an empty list throws a NullPointerException (no guard in the course code).",
+     "With one node, deleteLast calls deleteFirst, which clears both head and tail.",
+     "delete(size - 1) is routed to deleteLast so tail stays correct."
+    ]
+   }
+  ],
+  "uses": [
+   "Removing a finished item from a queue or task list.",
+   "LRU caches and similar structures remove nodes by relinking.",
+   "Interview tasks: delete a node, delete the nth node from the end."
+  ],
+  "mistakes": [
+   "Not setting `tail = null` when the last remaining node is deleted.",
+   "Removing the last node by only writing `tail.next = null`: the tail still points at the removed node.",
+   "Forgetting `size--`.",
+   "Using `get(index)` instead of `get(index - 1)` in delete: you then have the node to delete, not the one before it."
+  ],
+  "practices": [
+   "Write get(index) once and reuse it.",
+   "Return the removed value, as the lecture does, so callers can use it.",
+   "Handle empty and one-node lists before the general case."
+  ],
+  "qa": [
+   [
+    "Why is deleteLast O(n) in a singly list even with a tail pointer?",
+    "The new tail is the second-last node, and without `prev` you must walk to reach it."
+   ],
+   [
+    "How do you delete a node in the middle?",
+    "Stand on the previous node and set `prev.next = prev.next.next`."
+   ],
+   [
+    "What happens to the deleted node?",
+    "Nothing references it, so the garbage collector reclaims it."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Delete index 1 from `4 -> 7 -> 9` and draw the arrows before and after."
+   ],
+   [
+    "Intermediate",
+    "Add `deleteValue(int value)` using find or a walk with a previous pointer."
+   ],
+   [
+    "Advanced",
+    "Delete the n-th node from the end in one pass."
+   ]
+  ],
+  "summary": [
+   "deleteFirst: move head; clear tail if empty.",
+   "deleteLast: walk to second-last, make it the tail.",
+   "delete(index): `prev.next = prev.next.next`.",
+   "find returns the node or null.",
+   "Remember `size--` in every delete."
+  ],
+  "related": [
+   "t7-2",
+   "t7-4"
+  ]
+ },
+ {
+  "id": "t7-4",
+  "title": "References and scope while walking a list (lecture 53)",
+  "source": "9-LINKEDLIST.docx (Lecture 53)",
+  "simple": "A `Node` variable is not the node itself, only a pointer to it. Moving that pointer does not change the list. Changing the fields of the node it points at does.",
+  "detailed": [
+   "Lecture 53 starts with a repeat of the middle-insert drawing (list `3 -> 5 -> 9 -> 8 -> 12 -> 18`, new node `2`, `index = 3`) and the `Node` class with its two constructors.",
+   "Then the board answers a student-style question: after `node = head;` what does `node` do? The handwritten note says **Scope will be in function only; it will not change structure of LL** (the lecture spells it slightly differently). `node` lives only inside the method, and moving it along `3 -> 5 -> 1 -> 9 -> null` just re-points the arrow of `node`.",
+   "The second board adds the rule: moving `node` changes nothing, but `node.something = something` (for example `node.next = ...` or `node.value = ...`) **does change the list**, because you are writing into the real node. A line `node = ...` is crossed out as not a change to the list.",
+   "This is exactly why the walking loops use `temp = temp.next` safely, while `temp.next = node` is the dangerous line that rewires the chain."
+  ],
+  "why": "Most linked-list bugs come from mixing up the two. Knowing that `temp = temp.next` is harmless and `temp.next = x` is a real edit makes pointer code much easier to reason about.",
+  "internals": "A reference holds the address of an object. Copying it (`node = head`) creates a second reference to the same Node object. Assigning a new address to `node` leaves `head` untouched; writing to `node.next` writes into the shared object that `head` can also reach.",
+  "concepts": [
+   "Variables are references",
+   "Reassigning vs mutating",
+   "Local scope of node/temp",
+   "node.next = x changes the list"
+  ],
+  "review": [
+   "The handwritten sentence in ll-038 and ll-039 is partly covered by the video logo; the text above is the best reading.",
+   "ll-035 is a lecture-list crop only (lecture 53)."
+  ],
+  "shots": [
+   [
+    "ll-035",
+    "Lecture 53 header",
+    "Sidebar crop (highlighted): *53. Linked List Tutorial - Singly + Doubly + Circular (Theory + Code + Implementat...*, 25 min.",
+    {}
+   ],
+   [
+    "ll-036",
+    "Middle insert, recap",
+    "The middle-insertion drawing again, positions `0` to `5` written above the nodes, `node` labelled on the first and on the node at index 2, `temp` on node 8, and the new node `2` below. `index = 3` is circled.",
+    {}
+   ],
+   [
+    "ll-037",
+    "Node class, recap",
+    "The `Node` class with `value`, `next` and both constructors, shown while the next question is explained.",
+    {
+     "code": "private class Node {\n    private int value;\n    private Node next;\n\n    public Node(int value) { this.value = value; }\n\n    public Node(int value, Node next) {\n        this.value = value;\n        this.next = next;\n    }\n}"
+    }
+   ],
+   [
+    "ll-038",
+    "node = head and its scope",
+    "A list `3 -> 5 -> 1 -> 9 -> null` with `head` circled above 3 and a second variable `node = head` below it. The note says the scope of `node` is only inside the function and it will not change the structure of the linked list.",
+    {
+     "unclear": "The handwritten note is partly covered by the video logo."
+    }
+   ],
+   [
+    "ll-039",
+    "Moving node vs changing node",
+    "Same list with `node` marks on 3, 5 and 1 (moving along). A circled note: `node.something = su...` (an assignment into the node) means *making a change*; below it a crossed-out `node = ...`.",
+    {
+     "unclear": "The note is cut and partly hidden by the video logo, so it is paraphrased rather than quoted."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Moving a reference vs changing a node",
+    "file": "t7-4/ScopeDemo.java",
+    "walk": [
+     [
+      "Node node = head;",
+      "A second name for the first node. The list is unchanged."
+     ],
+     [
+      "node = node.next;",
+      "Moves the `node` arrow only. `head` still points at the first node."
+     ],
+     [
+      "node.value = 77;",
+      "Writes into the node object. The list now shows 77 because `head` reaches the same object."
+     ],
+     [
+      "node = null;",
+      "Throws away the local arrow; the list is untouched."
+     ],
+     [
+      "while (cur != null) cur = cur.next;",
+      "A full walk with a copy, and `head` is still the first node afterwards."
+     ]
+    ],
+    "flow": "`3 -> 5 -> 1 -> 9`: after moving `node` twice the list still prints the same. After `node.value = 77` the list prints `3 -> 5 -> 77 -> 9`. Setting `node = null` does not change it.",
+    "edge": [
+     "Never walk with `head` itself unless you intend to lose the start of the list."
+    ]
+   }
+  ],
+  "uses": [
+   "Writing safe traversal loops.",
+   "Explaining pointer bugs in interviews."
+  ],
+  "mistakes": [
+   "Believing `node = something` edits the list.",
+   "Using `head = head.next` inside display().",
+   "Forgetting that two references to one node see the same changes."
+  ],
+  "practices": [
+   "Name walking variables `temp`, `curr` or `node`, and keep `head` and `tail` for the structure itself.",
+   "Ask before each assignment: am I moving a reference, or editing a node?"
+  ],
+  "qa": [
+   [
+    "If `node = head` and I set `node = node.next`, does head change?",
+    "No. Only the local reference `node` changes."
+   ],
+   [
+    "If I set `node.value = 9`, does the list change?",
+    "Yes. `node` and `head` refer to the same Node object (when node is head)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Predict the output of the demo before running it."
+   ],
+   [
+    "Intermediate",
+    "Write `setValueAt(int index, int value)` using get()."
+   ]
+  ],
+  "summary": [
+   "A Node variable is a reference.",
+   "Moving it never edits the list.",
+   "Writing `node.next` or `node.value` edits the real node.",
+   "Walk with copies."
+  ],
+  "related": [
+   "t7-1",
+   "t7-2"
+  ]
+ },
+ {
+  "id": "t7-5",
+  "title": "Doubly linked list: structure, insertFirst and reverse print",
+  "source": "9-LINKEDLIST.docx (Lecture 53-54)",
+  "simple": "A doubly linked list gives every node two arrows: `next` to the node after it and `prev` to the node before it. You can walk forward and backward, and a node can reach its neighbour on both sides.",
+  "detailed": [
+   "The board title is **Doubly LL**. Four boxes `8 <-> 3 <-> 2 <-> 5` have `head` above the first and `tail` above the last, with `null` (drawn as a slashed circle) on both outer ends. The node class is `class Node { int val; Node next; Node prev; }`.",
+   "**insertFirst (board).** New node `13` becomes the head. The notes read: `node.next = head`, `node.prev = null`, `head.prev = node` (circled), `head = node`, and a reminder: **check for null pointer**. The circled line is the new step compared with a singly list, and it must not run when the list is empty.",
+   "**Code.** `DLL` has `Node head;`. `insertFirst`: `Node node = new Node(val); node.next = head; node.prev = null; if (head != null) { head.prev = node; } head = node;`. The inner `Node` has `val`, `next`, `prev` and constructors `Node(int val)` and `Node(int val, Node next, Node prev)`.",
+   "**display and reverse.** The first loop prints forward and remembers the last node reached (`last = node`). A second loop then goes backwards with `last = last.prev` after printing `Print in reverse`.",
+   "`Main` uses `DLL list = new DLL();` with `insertFirst` of 3, 2, 8, 17. Output: `17 -> 8 -> 2 -> 3 -> END`, `Print in reverse`, `3 -> 2 -> 8 -> 17 ->`.",
+   "The `insert(val, index)` method of the singly list (ll-044) is selected in the IDE as the code to adapt for the doubly list."
+  ],
+  "why": "Doubly lists make back-and-forth navigation and removal of a known node easy, and they are the base of structures like browser history, LRU caches and deques.",
+  "internals": "Each node costs one more reference (extra memory). insertFirst is `O(1)`. Printing forward then backward is `O(n)`. Every structural change must update two arrows per link, so forgetting one side breaks backward traversal while forward traversal still looks fine.",
+  "concepts": [
+   "next and prev references",
+   "head.prev = node",
+   "Null check on empty list",
+   "Walk backward with prev",
+   "Two arrows per link"
+  ],
+  "review": [
+   "ll-042 and ll-051 show the IDE with the run output; the code area is partly hidden, but the output lines are legible.",
+   "ll-044 is blurry because it is a zoom of a video frame; the highlighted code is the singly-list `insert` and is transcribed as seen."
+  ],
+  "shots": [
+   [
+    "ll-040",
+    "Doubly LL structure",
+    "Title *Doubly LL*. Boxes `8 <-> 3 <-> 2 <-> 5`; `head` above 8, `tail` above 5, null circles at both ends. Below: `class Node { int val; Node next; Node prev; }`.",
+    {}
+   ],
+   [
+    "ll-041",
+    "Insert 13 at first",
+    "A new node `13` labelled `head` and `node` is added left of 8. Notes: `node.next = head`, `node.prev = null`, `head.prev = node` (circled) and `head = node`; a note starts `check for n...` (null).",
+    {
+     "unclear": "The last note is cut off at the bottom and partly covered by the logo."
+    }
+   ],
+   [
+    "ll-042",
+    "Run: forward and reverse",
+    "IDE output: `17 -> 8 -> 2 -> 3 -> END`, `Print in reverse`, `3 -> 2 -> 8 -> 17 ->`, `Process finished with exit code 0`. `Main` builds a `DLL` with insertFirst 3, 2, 8, 17; older singly-list tests are commented out above.",
+    {}
+   ],
+   [
+    "ll-043",
+    "display with reverse",
+    "A `display()` that prints forward and keeps `last`, then prints `Print in reverse` and walks `last = last.prev`.",
+    {
+     "code": "public void display() {\n    Node node = head;\n    Node last = null;\n    while (node != null) {\n        System.out.print(node.val + \" -> \");\n        last = node;\n        node = node.next;\n    }\n    System.out.println(\"END\");\n\n    System.out.println(\"Print in reverse\");\n    while (last != null) {\n        System.out.print(last.val + \" -> \");\n        last = last.prev;\n    }\n    System.out.println();\n}"
+    }
+   ],
+   [
+    "ll-044",
+    "Singly insert selected",
+    "The singly list's `insert(int val, int index)` method is highlighted blue (index 0, index == size, the `temp` walk, new node, `size++`). It is the code being copied and adapted.",
+    {
+     "code": "public void insert(int val, int index) {\n    if (index == 0) {\n        insertFirst(val);\n        return;\n    }\n    if (index == size) {\n        insertLast(val);\n        return;\n    }\n\n    Node temp = head;\n    for (int i = 1; i < index; i++) {\n        temp = temp.next;\n    }\n\n    Node node = new Node(val, temp.next);\n    temp.next = node;\n\n    size++;\n}",
+     "unclear": "Low resolution and the last line is cut off at the bottom."
+    }
+   ],
+   [
+    "ll-045",
+    "DLL Node class",
+    "`public class DLL` with `private class Node { int val; Node next; Node prev; ... }` and constructors `Node(int val)` and `Node(int val, Node next, Node prev)`.",
+    {
+     "code": "package com.kunal;\n\npublic class DLL {\n    private class Node {\n        int val;\n        Node next;\n        Node prev;\n\n        public Node(int val) {\n            this.val = val;\n        }\n\n        public Node(int val, Node next, Node prev) {\n            this.val = val;\n            this.next = next;\n            this.prev = prev;\n        }\n    }\n}"
+    }
+   ],
+   [
+    "ll-046",
+    "DLL insertFirst",
+    "`DLL` has `Node head;` and `insertFirst`: new node, `node.next = head`, `node.prev = null`, `if (head != null) { head.prev = node; }`, `head = node`.",
+    {
+     "code": "public class DLL {\n\n    Node head;\n\n    public void insertFirst(int val) {\n        Node node = new Node(val);\n        node.next = head;\n        node.prev = null;\n        if (head != null) {\n            head.prev = node;\n        }\n        head = node;\n    }"
+    }
+   ],
+   [
+    "ll-047",
+    "Forward display",
+    "`display()` prints `node.val + \" -> \"` while `node != null` and ends with `System.out.println();` (the empty parentheses are highlighted: it is the line where the reverse printing will be added).",
+    {
+     "code": "public void display() {\n    Node node = head;\n    while (node != null) {\n        System.out.print(node.val + \" -> \");\n        node = node.next;\n    }\n    System.out.println();\n}"
+    }
+   ],
+   [
+    "ll-048",
+    "Main for DLL",
+    "`DLL list = new DLL();` then insertFirst 3, 2, 8, 17 and `list.display();`.",
+    {
+     "code": "DLL list = new DLL();\nlist.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\n\nlist.display();"
+    }
+   ],
+   [
+    "ll-049",
+    "Board with tail and null check",
+    "Same *Doubly LL* board with a `last`/`tail` label above 5. Notes: `node.next = head`, `node.prev = null`, `head.prev = node` (circled), `head = node`, **check for null pointer**.",
+    {
+     "unclear": "The word at the end of the last note is covered by the logo."
+    }
+   ],
+   [
+    "ll-050",
+    "display with reverse (IDE)",
+    "The same display-and-reverse method as ll-043, shown in the editor.",
+    {
+     "code": "public void display() {\n    Node node = head;\n    Node last = null;\n    while (node != null) {\n        System.out.print(node.val + \" -> \");\n        last = node;\n        node = node.next;\n    }\n    System.out.println(\"END\");\n\n    System.out.println(\"Print in reverse\");\n    while (last != null) {\n        System.out.print(last.val + \" -> \");\n        last = last.prev;\n    }\n    System.out.println();\n}"
+    }
+   ],
+   [
+    "ll-051",
+    "Run in IntelliJ",
+    "Project tree now shows `DLL`, `LL` and `Main`. Output: `17 -> 8 -> 2 -> 3 -> END`, `Print in reverse`, `3 -> 2 -> 8 -> 17 ->`, exit code 0.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Doubly linked list: insertFirst and display backwards",
+    "file": "t7-5/DoublyBasics.java",
+    "walk": [
+     [
+      "int val; Node next; Node prev;",
+      "Two arrows per node."
+     ],
+     [
+      "node.next = head; node.prev = null;",
+      "The new first node points forward at the old head and has nothing before it."
+     ],
+     [
+      "if (head != null) head.prev = node;",
+      "The old head must point back at the new node. Skip this when the list is empty."
+     ],
+     [
+      "head = node;",
+      "The new node is the head."
+     ],
+     [
+      "last = node; node = node.next;",
+      "While walking forward, remember the last real node."
+     ],
+     [
+      "last = last.prev;",
+      "Walk backward from the end until `null`."
+     ]
+    ],
+    "flow": "After inserting 3, 2, 8, 17 at the front the list is `17 <-> 8 <-> 2 <-> 3`. The forward walk prints `17 -> 8 -> 2 -> 3 -> END`; when it ends, `last` is the node 3, and the backward walk prints `3 -> 2 -> 8 -> 17 ->`.",
+    "edge": [
+     "Empty list: both loops do nothing.",
+     "The program has no tail field; the reverse print finds the end by walking forward."
+    ]
+   }
+  ],
+  "uses": [
+   "Browser back/forward history.",
+   "Undo/redo stacks.",
+   "LRU cache lists where a node must be removed from the middle in O(1)."
+  ],
+  "mistakes": [
+   "Setting `head.prev = node` when `head` is `null` (NullPointerException on the first insert).",
+   "Updating only `next` arrows and forgetting `prev`, so reverse printing breaks.",
+   "Changing `head` before using the old head for `node.next` and `head.prev`."
+  ],
+  "practices": [
+   "Draw both arrows of each new link.",
+   "Write the null check before every `x.prev` or `x.next.prev` assignment."
+  ],
+  "qa": [
+   [
+    "What does a doubly list give you over a singly list?",
+    "Backward traversal and O(1) removal of a node you already hold, at the cost of one extra reference per node."
+   ],
+   [
+    "Why is the null check needed in insertFirst?",
+    "For an empty list `head` is null, and `head.prev` would crash."
+   ],
+   [
+    "How do you print a doubly list in reverse without a tail?",
+    "Walk forward to the last node, then follow `prev`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Draw `5 <-> 9` and then insertFirst(1) with every arrow."
+   ],
+   [
+    "Intermediate",
+    "Add a `tail` field and make the reverse print start from it."
+   ],
+   [
+    "Advanced",
+    "Write `deleteFirst()` for the doubly list, keeping all `prev` links right."
+   ]
+  ],
+  "summary": [
+   "Doubly node = val + next + prev.",
+   "insertFirst: set node.next and node.prev, fix head.prev if head exists, move head.",
+   "Print backward by following prev from the last node."
+  ],
+  "related": [
+   "t7-3",
+   "t7-6"
+  ]
+ },
+ {
+  "id": "t7-6",
+  "title": "Doubly linked list: insertLast and insert after a value",
+  "source": "9-LINKEDLIST.docx (Lecture 54)",
+  "simple": "To add at the end you walk to the last node and connect both arrows. To insert after a value you first `find` that node, then rewire four arrows in the right order.",
+  "detailed": [
+   "**insertLast (board).** A list `8 <-> 1 <-> 5 <-> 7` with `head`, a pointer `last` on the final node, and the new node `19` labelled `node`. The steps written down are: `node.next = null`, `last.next = node`, `node.prev = last`. The first node case is `if (head == null)`.",
+   "**Code.** `Node last = head;` and `node.next = null;`. If `head == null`, set `node.prev = null; head = node; return;`. Otherwise `while (last.next != null) { last = last.next; }`, then `last.next = node; node.prev = last;`. The same method appears twice (ll-058 and ll-073).",
+   "`Main` calls insertFirst for 3, 2, 8 and 17, `insertLast(99)`, and later `list.insert(after: 8, val: 65)`.",
+   "**Insert after a value (board).** The list `8 <-> 2 <-> 5 <-> 7` with a new node `18` placed under `5`. `p` marks the node *after which* we insert (5). Notes: `node.next = p.next`, `p.next = node`, `node.prev = p`, and finally `node.next.prev = node`, with the warning **this may be null** (when `p` is the last node).",
+   "**find(value).** The usual walk: return the node whose `val` equals `value`, else `null`.",
+   "**insert(after, val).** `Node p = find(after); if (p == null) { System.out.println(\"does not exist\"); return; }` then the four steps, with `if (node.next != null) { node.next.prev = node; }` for the last assignment.",
+   "**Review frames inside this lecture.** ll-065 to ll-071 show the *singly* `LL` code again (`insertFirst`, `delete`, `find`, `display`, `get`, `deleteFirst`) and the DLL `Node` class (ll-066). They appear to be the code Kunal copies to build the DLL methods; they use `value` while the DLL uses `val`."
+  ],
+  "why": "Four assignments in the right order is a classic interview skill: insert a node between two others in a doubly list, and remember the null case at the end.",
+  "internals": "insertLast without a tail walks the whole list: `O(n)`. insert-after costs `O(n)` for `find` plus `O(1)` for the rewiring. The rewiring order matters: read `p.next` before overwriting it.",
+  "concepts": [
+   "Walk to last.next == null",
+   "Four-pointer insert",
+   "node.next may be null",
+   "find then insert",
+   "Order of assignments"
+  ],
+  "corrections": [
+   "The course DLL has no `tail`, so `insertLast` is O(n). Adding a tail reference would make it O(1)."
+  ],
+  "review": [
+   "ll-056 is just a lecture-list crop (lecture 54, 35 min).",
+   "ll-062 is a large high-resolution frame; ll-065 is full-screen video with the Udemy overlay *To exit full screen, press Esc*.",
+   "ll-052 to ll-055 and ll-057 are the same drawing at successive moments as notes are added."
+  ],
+  "shots": [
+   [
+    "ll-052",
+    "insertLast: the picture",
+    "`8 <-> 1 <-> 5 <-> 7` with `head` above 8 and a curved arrow from the end of `7` to a new node `19` labelled `node`.",
+    {}
+   ],
+   [
+    "ll-053",
+    "node.next = null; last.next = node",
+    "Same picture with `last` marked on 7. Notes: `node.next = null` and `last.next = node`.",
+    {}
+   ],
+   [
+    "ll-054",
+    "node.prev = last",
+    "One more line added: `node.prev = last`.",
+    {
+     "unclear": "Video logo covers the bottom edge."
+    }
+   ],
+   [
+    "ll-055",
+    "insertLast notes (later frame)",
+    "The same three notes with the picture slightly lower in the frame; `last` and `node` labels are still visible.",
+    {
+     "unclear": "Black border and logo at the right and bottom edges."
+    }
+   ],
+   [
+    "ll-056",
+    "Lecture 54 header",
+    "Sidebar crop: *54. Linked List Tutorial - Singly + Doubly + Circular (Theory + Code + Implementat...*, 35 min.",
+    {}
+   ],
+   [
+    "ll-057",
+    "Empty list case",
+    "Same board plus a note `if (head == null)` on the right, which becomes the first branch in the code.",
+    {}
+   ],
+   [
+    "ll-058",
+    "insertLast code",
+    "Creates `node` and `last = head`, sets `node.next = null`, handles `head == null` (prev null, head = node, return), walks to the end and links both ways.",
+    {
+     "code": "public void insertLast(int val) {\n    Node node = new Node(val);\n    Node last = head;\n\n    node.next = null;\n\n    if (head == null) {\n        node.prev = null;\n        head = node;\n        return;\n    }\n\n    while (last.next != null) {\n        last = last.next;\n    }\n\n    last.next = node;\n    node.prev = last;\n}"
+    }
+   ],
+   [
+    "ll-059",
+    "Main: insertLast(99)",
+    "Build the list with insertFirst 3, 2, 8, 17 and call `list.insertLast(99)` before `display()`.",
+    {
+     "code": "DLL list = new DLL();\nlist.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\nlist.insertLast(99);\n\nlist.display();"
+    }
+   ],
+   [
+    "ll-060",
+    "Insert after: the picture",
+    "`8 <-> 2 <-> 5 <-> 7 -> null` with a new node `18` below, joined to `5` and `7` with arrows in both directions.",
+    {}
+   ],
+   [
+    "ll-061",
+    "Insert after: the first steps",
+    "`p` marks 5. Notes: `node.next = p.next`, `p.next = node`, `node.prev = p`.",
+    {
+     "unclear": "Video logo covers the bottom edge."
+    }
+   ],
+   [
+    "ll-062",
+    "Insert after: the fourth step",
+    "Same notes plus a circled `node.next.prev = node` with the remark **this may be null**; node 18 is circled in the picture.",
+    {}
+   ],
+   [
+    "ll-063",
+    "find in the DLL",
+    "`find(int value)` walks from `head`, compares `node.val == value`, returns the node, or `null` at the end.",
+    {
+     "code": "public Node find(int value) {\n    Node node = head;\n    while (node != null) {\n        if (node.val == value) {\n            return node;\n        }\n        node = node.next;\n    }\n    return null;\n}"
+    }
+   ],
+   [
+    "ll-064",
+    "insert(after, val)",
+    "Finds `p`, prints `does not exist` when it is `null`, builds the node and runs the four assignments, with a null check before `node.next.prev = node`.",
+    {
+     "code": "public void insert(int after, int val) {\n    Node p = find(after);\n\n    if (p == null) {\n        System.out.println(\"does not exist\");\n        return;\n    }\n\n    Node node = new Node(val);\n    node.next = p.next;\n    p.next = node;\n    node.prev = p;\n    if (node.next != null) {\n        node.next.prev = node;\n    }\n}"
+    }
+   ],
+   [
+    "ll-065",
+    "Singly LL code (full screen)",
+    "Full-screen video of the singly list `LL` class: fields `head`, `tail`, `size`, constructor, and `insertFirst`. Udemy shows *To exit full screen, press Esc*.",
+    {
+     "code": "package com.kunal;\n\npublic class LL {\n\n    private Node head;\n    private Node tail;\n    private int size;\n\n    public LL() {\n        this.size = 0;\n    }\n\n    public void insertFirst(int val) {\n        Node node = new Node(val);\n        node.next = head;\n        head = node;\n\n        if (tail == null) {\n            tail = head;\n        }\n        size += 1;\n    }"
+    }
+   ],
+   [
+    "ll-066",
+    "DLL Node class",
+    "`private class Node` with `int val; Node next; Node prev;` and both constructors.",
+    {
+     "code": "private class Node {\n    int val;\n    Node next;\n    Node prev;\n\n    public Node(int val) {\n        this.val = val;\n    }\n\n    public Node(int val, Node next, Node prev) {\n        this.val = val;\n        this.next = next;\n        this.prev = prev;\n    }\n}"
+    }
+   ],
+   [
+    "ll-067",
+    "Singly delete(index)",
+    "The final singly `delete(int index)` with `prev.next = prev.next.next;`.",
+    {
+     "code": "public int delete(int index) {\n    if (index == 0) {\n        return deleteFirst();\n    }\n    if (index == size - 1) {\n        return deleteLast();\n    }\n\n    Node prev = get(index - 1);\n    int val = prev.next.value;\n\n    prev.next = prev.next.next;\n\n    return val;\n}"
+    }
+   ],
+   [
+    "ll-068",
+    "Singly find",
+    "`find(int value)` using `node.value`.",
+    {
+     "code": "public Node find(int value) {\n    Node node = head;\n    while (node != null) {\n        if (node.value == value) {\n            return node;\n        }\n        node = node.next;\n    }\n    return null;\n}"
+    }
+   ],
+   [
+    "ll-069",
+    "Singly display",
+    "`display()` with `temp`, ending in `END`.",
+    {
+     "code": "public void display() {\n    Node temp = head;\n    while (temp != null) {\n        System.out.print(temp.value + \" -> \");\n        temp = temp.next;\n    }\n    System.out.println(\"END\");\n}"
+    }
+   ],
+   [
+    "ll-070",
+    "Singly get(index)",
+    "`get(int index)` walking `index` times from `head`.",
+    {
+     "code": "public Node get(int index) {\n    Node node = head;\n    for (int i = 0; i < index; i++) {\n        node = node.next;\n    }\n    return node;\n}"
+    }
+   ],
+   [
+    "ll-071",
+    "Singly deleteFirst",
+    "`deleteFirst()` returning the old head value.",
+    {
+     "code": "public int deleteFirst() {\n    int val = head.value;\n    head = head.next;\n    if (head == null) {\n        tail = null;\n    }\n    size--;\n    return val;\n}"
+    }
+   ],
+   [
+    "ll-072",
+    "Main: insert(after: 8, val: 65)",
+    "After `insertFirst` 3, 2, 8, 17 and `insertLast(99)` it calls `list.insert(after: 8, val: 65);` then `display()`.",
+    {
+     "code": "DLL list = new DLL();\nlist.insertFirst(3);\nlist.insertFirst(2);\nlist.insertFirst(8);\nlist.insertFirst(17);\nlist.insertLast(99);\nlist.insert(8, 65);\n\nlist.display();"
+    }
+   ],
+   [
+    "ll-073",
+    "insertLast (repeat)",
+    "The same `insertLast` as ll-058, as the lecture finishes the doubly list.",
+    {
+     "code": "public void insertLast(int val) {\n    Node node = new Node(val);\n    Node last = head;\n\n    node.next = null;\n\n    if (head == null) {\n        node.prev = null;\n        head = node;\n        return;\n    }\n\n    while (last.next != null) {\n        last = last.next;\n    }\n\n    last.next = node;\n    node.prev = last;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Doubly list: insertLast, find and insert after",
+    "file": "t7-6/DoublyInsert.java",
+    "walk": [
+     [
+      "Node last = head; while (last.next != null) last = last.next;",
+      "Walk to the final node."
+     ],
+     [
+      "last.next = node; node.prev = last;",
+      "Join the two nodes in both directions."
+     ],
+     [
+      "Node p = find(after);",
+      "Locate the node we insert after; stop if it does not exist."
+     ],
+     [
+      "node.next = p.next;",
+      "Step 1: the new node takes over what used to follow p."
+     ],
+     [
+      "p.next = node;",
+      "Step 2: p points forward at the new node."
+     ],
+     [
+      "node.prev = p;",
+      "Step 3: the new node points back at p."
+     ],
+     [
+      "if (node.next != null) node.next.prev = node;",
+      "Step 4: the following node points back at the new node, unless there is none."
+     ]
+    ],
+    "flow": "`17 -> 8 -> 2 -> 3 -> 99`: find(8) returns that node; 65 is placed between 8 and 2, giving `17 -> 8 -> 65 -> 2 -> 3 -> 99`. Inserting 1 after 99 hits the null case for step 4.",
+    "edge": [
+     "`insert(500, 4)` prints `does not exist` and changes nothing.",
+     "Insert after the last node: only steps 1 to 3 apply."
+    ]
+   }
+  ],
+  "uses": [
+   "Insert an item next to a known item in an editor buffer or playlist.",
+   "Interview: insert a node after a given node in a doubly list."
+  ],
+  "mistakes": [
+   "Doing `p.next = node` first and then reading `p.next`: you read the new node instead of the old next.",
+   "Calling `node.next.prev = node` without the null check.",
+   "Forgetting the empty-list branch in insertLast."
+  ],
+  "practices": [
+   "Say the four steps as a checklist: forward link of the new node, forward link of p, back link of the new node, back link of the next node.",
+   "Return early with a message when `find` returns null."
+  ],
+  "qa": [
+   [
+    "How many pointer assignments does insert-after need in a doubly list?",
+    "Four (three when inserting after the last node)."
+   ],
+   [
+    "Why can `node.next.prev = node` fail?",
+    "If `p` was the last node, `node.next` is `null`."
+   ],
+   [
+    "How could insertLast be O(1)?",
+    "Keep a `tail` reference and update it."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Draw insert(after 2, 9) on `1 <-> 2 <-> 3`."
+   ],
+   [
+    "Intermediate",
+    "Add `tail` to the DLL and update insertLast and insertFirst."
+   ],
+   [
+    "Advanced",
+    "Write `delete(int value)` for the doubly list, covering head, middle and last nodes."
+   ]
+  ],
+  "summary": [
+   "insertLast: walk to the end, link both ways.",
+   "insert-after: find p, then four assignments in the right order.",
+   "The last assignment needs a null check.",
+   "Both methods need an empty-list or not-found guard."
+  ],
+  "related": [
+   "t7-5",
+   "t7-7"
+  ]
+ },
+ {
+  "id": "t7-7",
+  "title": "Circular linked list: insert, display and delete",
+  "source": "9-LINKEDLIST.docx (Lecture 54)",
+  "simple": "In a circular list the last node points back to the first node instead of `null`. There is no natural end, so loops must stop when they come back to `head`.",
+  "detailed": [
+   "**Board.** *Circular LL*: `head` on 8, then 9, 2, and `tail` on 7, with the arrow from 7 returning to 8. The node class is the singly one: `class Node { int val; Node next; }`.",
+   "**Insert 17 at the end.** The new node `17` goes after `tail` (7). Steps: `tail.next = node`, `node.next = head`, `tail = node`. If `head == null`: `head = node; tail = node;`.",
+   "**Code.** `CLL` has `head` and `tail`, both set to `null` in the constructor. `insert(int val)`: build the node; if `head == null` set both head and tail to it and return; else `tail.next = node; node.next = head; tail = node;`.",
+   "**display.** Use a **do-while** loop: `if (head != null) { do { print(node.val + \" -> \"); node = node.next; } while (node != head); } print(\"HEAD\");`. A normal `while (node != head)` would not print the first node, and `while (node != null)` would never stop.",
+   "Test: inserts 23, 3, 19, 75 give `23 -> 3 -> 19 -> 75 -> HEAD`.",
+   "**Delete a value (board).** List `8 -> 9 -> 1 -> 5` (`val = 1`). Two pointers walk the circle, `node` and `n` (the node after it). When `n.val == val` skip it: `node.next = n.next`.",
+   "**Code.** If `node == null` return. If the head holds the value: `head = head.next; tail.next = head; return;`. Otherwise do-while: `Node n = node.next; if (n.val == val) { node.next = n.next; break; } node = node.next;` while `node != head`.",
+   "Run: `23 -> 3 -> 19 -> 75 -> HEAD` then, after `delete(19)`, `23 -> 3 -> 75 -> HEAD`. (The output frame shows a smudge where `19` was crossed.)"
+  ],
+  "why": "Circular lists model round-robin work (scheduling, music loops) and the same do-while pattern appears in interview questions on cycles.",
+  "internals": "`tail.next` is always `head`, so the structure has no `null` link at all. Insert at the end is `O(1)` with `tail`. Display and delete are `O(n)` and must stop when the walker returns to `head`.",
+  "concepts": [
+   "tail.next = head",
+   "do-while traversal",
+   "First node: head = tail = node",
+   "Delete head: fix tail.next",
+   "Two-pointer walk with node and n"
+  ],
+  "corrections": [
+   "In the course's `delete`, removing the **tail** node leaves `tail` pointing at the removed node, because the code only does `node.next = n.next`. The added example sets `tail = node` in that case.",
+   "A one-element list is not handled: `head = head.next` keeps pointing at the same node (it points to itself), so the value is never removed. The added example clears head and tail.",
+   "When the new first node is inserted, the course sets `head = node` and `tail = node` but not `node.next = head`; for a one-node circle that link should point to itself. The added example sets it."
+  ],
+  "review": [
+   "ll-084 is cut at the bottom by the purple progress bar: the line after `head = head.next;` is read as `tail.next = head;` and `return;`. ll-085 confirms it.",
+   "ll-083: the output `23 -> 3 -> 75 -> HEAD` has a hand-drawn mark over the arrow after `3`; ignore it."
+  ],
+  "shots": [
+   [
+    "ll-074",
+    "Circular LL: the picture",
+    "Title *Circular LL*. A ring `8 -> 9 -> 2 -> 7` with `head` at 8 and `tail` at 7, and an arrow from 7 back to 8. On the right: `class Node { int val; Node next; }`.",
+    {}
+   ],
+   [
+    "ll-075",
+    "Insert 17 into the circle",
+    "Node `17` placed before `8` with `tail`, `node`. Notes: `tail.next = node`, `node.next = head`, `tail = node`; right: `if (head == null) { head = node; tail = node; }`. A lone node `17` marked `h` is shown.",
+    {
+     "unclear": "Logo covers part of the bottom right."
+    }
+   ],
+   [
+    "ll-076",
+    "CLL class",
+    "`public class CLL` with `private Node head; private Node tail;` (highlighted) and a constructor that sets both to `null`.",
+    {
+     "code": "package com.kunal;\n\npublic class CLL {\n\n    private Node head;\n    private Node tail;\n\n    public CLL() {\n        this.head = null;\n        this.tail = null;\n    }"
+    }
+   ],
+   [
+    "ll-077",
+    "insert(val)",
+    "Creates `node`; if `head == null` sets head and tail to it and returns; otherwise `tail.next = node; node.next = head; tail = node;`.",
+    {
+     "code": "public void insert(int val) {\n    Node node = new Node(val);\n    if (head == null) {\n        head = node;\n        tail = node;\n        return;\n    }\n\n    tail.next = node;\n    node.next = head;\n    tail = node;\n}"
+    }
+   ],
+   [
+    "ll-078",
+    "display() with do-while",
+    "`Node node = head;` and `if (head != null) { do { print(node.val + \" -> \"); node = node.next; } while (node != head); }` then `println(\"HEAD\")`.",
+    {
+     "code": "public void display() {\n    Node node = head;\n    if (head != null) {\n        do {\n            System.out.print(node.val + \" -> \");\n            node = node.next;\n        } while (node != head);\n    }\n    System.out.println(\"HEAD\");\n}",
+     "unclear": "The bottom of the method is cut off in the frame."
+    }
+   ],
+   [
+    "ll-079",
+    "Run: four inserts",
+    "`CLL list = new CLL();` and `insert(23)`, `insert(3)`, `insert(19)`, `insert(75)`, `display()`. Output: `23 -> 3 -> 19 -> 75 -> HEAD`, exit code 0.",
+    {}
+   ],
+   [
+    "ll-080",
+    "Delete: the picture",
+    "Ring `8 -> 9 -> 1 -> 5` with `head` on 8, `tail` on 5, and `val = 1` written at the top right.",
+    {
+     "unclear": "Logo covers the lower right."
+    }
+   ],
+   [
+    "ll-081",
+    "Delete: node and n",
+    "Same ring; `node` is marked beside 9 and `n` beside 1 (the node that holds the value).",
+    {
+     "unclear": "Logo covers the lower right."
+    }
+   ],
+   [
+    "ll-082",
+    "Delete: unlinking",
+    "A smaller view: `head` circled on 8, `node` at 9. The arrow that used to go from 9 to `1` now goes around it, and `n` (1) is left outside the ring. `val = 1` at the top right.",
+    {
+     "unclear": "Logo covers the bottom edge."
+    }
+   ],
+   [
+    "ll-083",
+    "Run: delete(19)",
+    "`insert` 23, 3, 19, 75, `display`, `delete(19)`, `display`. Output: `23 -> 3 -> 19 -> 75 -> HEAD` and `23 -> 3 -> 75 -> HEAD`.",
+    {
+     "unclear": "A hand-drawn mark is over the arrow after 3 in the second output line."
+    }
+   ],
+   [
+    "ll-084",
+    "delete(val): head case",
+    "`delete(int val)`: `Node node = head; if (node == null) { return; }` then `if (node.val == val) { head = head.next; tail.next = head; return; }`.",
+    {
+     "code": "public void delete(int val) {\n    Node node = head;\n    if (node == null) {\n        return;\n    }\n\n    if (node.val == val) {\n        head = head.next;\n        tail.next = head;\n        return;\n    }\n}",
+     "unclear": "The last lines are covered by the progress bar; the missing lines are confirmed in the next frame."
+    }
+   ],
+   [
+    "ll-085",
+    "delete(val): the loop",
+    "The head case, then `do { Node n = node.next; if (n.val == val) { node.next = n.next; break; } node = node.next; } while (node != head);`.",
+    {
+     "code": "if (node.val == val) {\n    head = head.next;\n    tail.next = head;\n    return;\n}\n\ndo {\n    Node n = node.next;\n    if (n.val == val) {\n        node.next = n.next;\n        break;\n    }\n    node = node.next;\n} while (node != head);\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Circular list with safe delete",
+    "file": "t7-7/CircularList.java",
+    "walk": [
+     [
+      "node.next = node;",
+      "A single node points to itself, closing the circle."
+     ],
+     [
+      "tail.next = node; node.next = head; tail = node;",
+      "Add after the tail and close the circle again."
+     ],
+     [
+      "do { ... } while (node != head);",
+      "Run the body once, then continue until we are back at the start."
+     ],
+     [
+      "head = head.next; tail.next = head;",
+      "Delete the head: the tail must now point to the new head."
+     ],
+     [
+      "node.next = n.next; if (n == tail) tail = node;",
+      "Skip the matching node and fix tail if the last node was removed."
+     ]
+    ],
+    "flow": "`23 -> 3 -> 19 -> 75`: delete(19) gives `23 -> 3 -> 75`. delete(23) (head) gives `3 -> 75` with `tail.next` = 3. delete(75) (tail) makes 3 the tail. Insert 8 gives `3 -> 8`. Deleting 3 and 8 leaves an empty list that prints only `HEAD`.",
+    "edge": [
+     "Empty list: display prints only `HEAD`.",
+     "Deleting a value that is not there ends the loop after one full round.",
+     "One node: handled by the extra `head == tail` check."
+    ]
+   }
+  ],
+  "uses": [
+   "Round-robin CPU scheduling.",
+   "Multiplayer turn order, music playlists on repeat.",
+   "Circular buffers."
+  ],
+  "mistakes": [
+   "Using `while (node != null)`: it loops forever on a circle.",
+   "Using a plain `while (node != head)` for display: it prints nothing.",
+   "Forgetting `tail.next = head` after deleting the head.",
+   "Forgetting to move `tail` when the last node is deleted."
+  ],
+  "practices": [
+   "Use do-while for any full walk of a circle.",
+   "After every change, check that `tail.next == head`."
+  ],
+  "qa": [
+   [
+    "How does a circular list differ from a singly list?",
+    "The last node's `next` points to the head, so there is no `null` end."
+   ],
+   [
+    "Why do-while for display?",
+    "The stop condition `node == head` is already true at the start, so the body must run once first."
+   ],
+   [
+    "What must change when the head is deleted?",
+    "`head` moves forward and `tail.next` is re-pointed to the new head."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Insert 4, 5, 6 and write the printed result with `HEAD`."
+   ],
+   [
+    "Intermediate",
+    "Add `size` and update it in insert and delete."
+   ],
+   [
+    "Advanced",
+    "Detect whether an arbitrary list is circular using two pointers."
+   ]
+  ],
+  "summary": [
+   "A circular list closes itself: `tail.next = head`.",
+   "Insert at end: `tail.next = node; node.next = head; tail = node`.",
+   "Walk with do-while and stop at `head`.",
+   "Delete needs special cases for head, tail and a single node."
+  ],
+  "related": [
+   "t7-6",
+   "t4-1"
+  ]
+ }
+]

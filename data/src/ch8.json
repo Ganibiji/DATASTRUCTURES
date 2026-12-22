@@ -1,0 +1,1365 @@
+[
+ {
+  "id": "t8-1",
+  "title": "Insert at an index using recursion",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 55)",
+  "simple": "Instead of walking with a loop, ask the rest of the list to do the insert, then re-attach whatever it hands back.",
+  "detailed": [
+   "The board shows two ways to write it: **(1)** a `void` method that changes the list, or **(2)** a method that **returns a node**, so the caller can rewire `next`. The lecture uses the second.",
+   "`insertRec(val, index, node)`: when `index == 0`, build `new Node(val, node)` and return it. Otherwise set `node.next = insertRec(val, index - 1, node.next)` and return `node`.",
+   "The public method is `head = insertRec(val, index, head)`, so inserting at index 0 also works."
+  ],
+  "why": "Returning the new sub-list head is the pattern behind most recursive linked list and tree problems.",
+  "internals": "`O(index)` time and `O(index)` call stack. Each frame remembers one node and gets its new `next` while returning.",
+  "concepts": [
+   "Return the node, reassign next",
+   "Base case index == 0",
+   "Public wrapper + private helper"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-001",
+    "Section 10 outline",
+    "Lectures 55-59: linked list interview questions."
+   ],
+   [
+    "ll2-002",
+    "The problem on the board",
+    "Insert `7` at index 3 of `3 -> 5 -> 9 -> 1`. Below are the two design choices: void return type, or return a node."
+   ],
+   [
+    "ll2-003",
+    "Counting the index down",
+    "The call `(3, val)` becomes `(2, val)`, `(1, val)`, `(0, val)`. At 0 the new node goes in."
+   ],
+   [
+    "ll2-004",
+    "Relinking on the way back",
+    "The new `7` points to `1`, and `9` is re-pointed to `7`."
+   ],
+   [
+    "ll2-005",
+    "Returning up to head",
+    "Each frame returns its node, up to `head`."
+   ],
+   [
+    "ll2-006",
+    "insertRec in the debugger",
+    "`index: 0`, so `new Node(val, node)` is about to run.",
+    {
+     "code": "public void insertRec(int val, int index) {\n    head = insertRec(val, index, head);\n}\nprivate Node insertRec(int val, int index, Node node) {\n    if (index == 0) {\n        Node temp = new Node(val, node);\n        size++;\n        return temp;\n    }\n    node.next = insertRec(val, index - 1, node.next);\n    return node;\n}"
+    }
+   ],
+   [
+    "ll2-007",
+    "Run output",
+    "`insertRec(88, 2)` turns `8 -> 2 -> 3 -> END` into `8 -> 2 -> 88 -> 3 -> END`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Recursive insert",
+    "file": "t8-1/InsertRecursion.java",
+    "walk": [
+     [
+      "if (index == 0) return new Node(val, node);",
+      "The new node goes in front of `node`."
+     ],
+     [
+      "node.next = insertRec(node.next, val, index - 1);",
+      "Let the rest of the list insert, then re-attach it."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Calling insertRec without assigning the result, so an insert at index 0 is lost.",
+   "No guard for an index past the end: the course code throws NullPointerException."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why return a node?",
+    "So each caller can store the possibly changed sub-list in its `next` (or in head)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace insertRec(7, 3) on paper."
+   ],
+   [
+    "Intermediate",
+    "Write deleteRec(index) the same way."
+   ]
+  ],
+  "summary": [
+   "`node.next = recurse(node.next)` and return node."
+  ],
+  "related": [
+   "t8-2"
+  ]
+ },
+ {
+  "id": "t8-2",
+  "title": "LeetCode 83: remove duplicates from a sorted list",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 55)",
+  "simple": "Because the list is sorted, equal values sit next to each other. If the next node has the same value, skip it.",
+  "detailed": [
+   "Stand on `node`. If `node.value == node.next.value`, unlink the next one with `node.next = node.next.next`; otherwise move forward.",
+   "When the loop ends, `node` is the last node, so the lecture sets `tail = node; tail.next = null;`.",
+   "Do **not** move forward after unlinking: there may be a third copy, as in `3, 3, 3`."
+  ],
+  "why": "A classic warm-up that tests whether you can change links safely.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "Sorted means duplicates are adjacent",
+   "Skip with next.next",
+   "Update tail and size"
+  ],
+  "corrections": [
+   "The course loop `while (node.next != null)` throws NullPointerException on an empty list. The added example checks `node != null` too."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "ll2-008",
+    "The idea drawn",
+    "`1,1,1,2,4,4` becomes `1 -> 2 -> 4` by re-pointing arrows past the copies."
+   ],
+   [
+    "ll2-009",
+    "LeetCode 83 statement",
+    "Delete all duplicates so each value appears once."
+   ],
+   [
+    "ll2-010",
+    "Lecture 56 header",
+    "Part 2 of the interview questions."
+   ],
+   [
+    "ll2-011",
+    "Where the pointer ends",
+    "`node` finishes on the last value, so `tail = node` and `tail.next = null`."
+   ],
+   [
+    "ll2-012",
+    "duplicates() code",
+    "The loop from the course.",
+    {
+     "code": "public void duplicates() {\n    Node node = head;\n    while (node.next != null) {\n        if (node.value == node.next.value) {\n            node.next = node.next.next;\n            size--;\n        } else {\n            node = node.next;\n        }\n    }\n    tail = node;\n    tail.next = null;\n}"
+    }
+   ],
+   [
+    "ll2-013",
+    "Run output",
+    "`1 1 2 3 3 3` becomes `1 -> 2 -> 3 -> END`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Remove duplicates",
+    "file": "t8-2/RemoveDuplicates.java",
+    "walk": [
+     [
+      "while (node != null && node.next != null)",
+      "The extra `node != null` handles an empty list."
+     ],
+     [
+      "node.next = node.next.next;",
+      "Unlink the copy and stay put."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Advancing after a deletion, which leaves a third copy behind."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if the list is not sorted?",
+    "Use a HashSet of seen values, `O(n)` extra space, or sort first."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace `1,1,1`."
+   ],
+   [
+    "Advanced",
+    "LeetCode 82: remove every value that is repeated."
+   ]
+  ],
+  "summary": [
+   "Equal neighbours: skip. Different: advance."
+  ],
+  "related": [
+   "t8-1",
+   "t8-3"
+  ]
+ },
+ {
+  "id": "t8-3",
+  "title": "LeetCode 21: merge two sorted lists",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 56)",
+  "simple": "Keep a finger on each list, always take the smaller value, and when one list runs out copy the rest of the other.",
+  "detailed": [
+   "Compare `f.value` and `s.value`; append the smaller to the answer and advance that pointer. It is the merge step of merge sort.",
+   "Two more `while` loops append whatever is left.",
+   "The course version builds a **new** list with `insertLast`. The interview version re-links the existing nodes (shown in the merge sort topic and in the added code)."
+  ],
+  "why": "Merging is the heart of merge sort on linked lists.",
+  "internals": "`O(n + m)` time. New list: `O(n + m)` space. Splicing: `O(1)` space.",
+  "concepts": [
+   "Two pointers",
+   "Append the smaller",
+   "Copy the leftovers",
+   "Dummy head"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-014",
+    "LeetCode 21 statement",
+    "Merge `list1` and `list2` into one sorted list."
+   ],
+   [
+    "ll2-015",
+    "The two lists",
+    "`1,3,5` and `1,2,9,14` should give `1,1,2,3,5,9,14`."
+   ],
+   [
+    "ll2-016",
+    "Walking both heads",
+    "Used nodes are crossed out; the leftover `9 -> 14` is copied whole."
+   ],
+   [
+    "ll2-017",
+    "First loop",
+    "Runs while both lists have nodes."
+   ],
+   [
+    "ll2-018",
+    "Leftover loops",
+    "Append the rest of `f` or `s`, then return `ans`."
+   ],
+   [
+    "ll2-019",
+    "Main and output",
+    "Prints `1 -> 1 -> 2 -> 3 -> 5 -> 9 -> 14 -> END`."
+   ],
+   [
+    "ll2-020",
+    "merge method, top",
+    "`public static LL merge(LL first, LL second)`.",
+    {
+     "code": "public static LL merge(LL first, LL second) {\n    Node f = first.head;\n    Node s = second.head;\n    LL ans = new LL();\n    while (f != null && s != null) {\n        if (f.value < s.value) {\n            ans.insertLast(f.value);\n            f = f.next;\n        } else {\n            ans.insertLast(s.value);\n            s = s.next;\n        }\n    }\n    while (f != null) {\n        ans.insertLast(f.value);\n        f = f.next;\n    }\n    while (s != null) {\n        ans.insertLast(s.value);\n        s = s.next;\n    }\n    return ans;\n}"
+    }
+   ],
+   [
+    "ll2-021",
+    "merge method, rest",
+    "The same method scrolled down to the leftover loops."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Merge by re-linking",
+    "file": "t8-3/MergeSorted.java",
+    "walk": [
+     [
+      "Node dummy = new Node(0), tail = dummy;",
+      "A fake first node removes the special case for the head."
+     ],
+     [
+      "tail.next = (a != null) ? a : b;",
+      "Attach the whole remainder in one step."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting the leftover nodes."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why a dummy node?",
+    "The first append looks like every other one."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write the recursive merge."
+   ],
+   [
+    "Advanced",
+    "Merge k sorted lists with a priority queue."
+   ]
+  ],
+  "summary": [
+   "Take the smaller, advance, then attach the rest."
+  ],
+  "related": [
+   "t8-2",
+   "t8-4"
+  ]
+ },
+ {
+  "id": "t8-4",
+  "title": "Cycle detection, cycle length and cycle start (LeetCode 141, 142)",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 56)",
+  "simple": "Send two runners down the list, one moving 1 step and one 2 steps. If the track loops, the fast one must catch the slow one.",
+  "detailed": [
+   "**Detect:** `fast = fast.next.next; slow = slow.next;` and return true when they are the same node. If `fast` reaches `null` there is no cycle.",
+   "**Why they must meet:** inside the loop the gap closes by exactly 1 every move. From 1 behind they meet in one move; from 2 behind they first become 1 behind.",
+   "**Length:** after meeting, keep `slow` still and walk `temp` around until it returns, counting.",
+   "**Start:** move `s` ahead by the cycle length, then move `f` and `s` one step at a time. They meet at the first node of the cycle.",
+   "Why the start method works: `s` is always exactly one loop ahead of `f`, so when `f` enters the cycle, `s` is on the same node."
+  ],
+  "why": "This fast and slow pointer method uses no extra memory and reappears in Happy Number, middle node and palindrome.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "Floyd fast and slow pointers",
+   "Meeting point is inside the cycle",
+   "Length by one lap",
+   "Start: give one pointer a head start"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-022",
+    "LeetCode 141 statement",
+    "Return true if some node can be reached again by following `next`."
+   ],
+   [
+    "ll2-023",
+    "Why fast and slow meet",
+    "Cycle `4-5-6-7-8` after `1-2-3`. The lower drawing is a list with no cycle, where fast falls off the end."
+   ],
+   [
+    "ll2-024",
+    "The two possibilities",
+    "If fast is 1 behind or 2 behind slow, it meets it in one or two moves."
+   ],
+   [
+    "ll2-025",
+    "hasCycle solution",
+    "The LeetCode answer.",
+    {
+     "code": "public boolean hasCycle(ListNode head) {\n    ListNode fast = head;\n    ListNode slow = head;\n    while (fast != null && fast.next != null) {\n        fast = fast.next.next;\n        slow = slow.next;\n        if (fast == slow) {\n            return true;\n        }\n    }\n    return false;\n}"
+    }
+   ],
+   [
+    "ll2-026",
+    "lengthCycle",
+    "After meeting, `do { temp = temp.next; length++; } while (temp != slow);`."
+   ],
+   [
+    "ll2-027",
+    "LeetCode 142 statement",
+    "Return the node where the cycle begins, or null. Do not modify the list."
+   ],
+   [
+    "ll2-028",
+    "The node to find",
+    "Node `4` is the start of the cycle."
+   ],
+   [
+    "ll2-029",
+    "Lecture 57 header",
+    "Part 3."
+   ],
+   [
+    "ll2-030",
+    "Distances on the board",
+    "`K` steps lie before the cycle. `x` marks how far slow travels."
+   ],
+   [
+    "ll2-031",
+    "The algebra",
+    "With loop length `l`, the drawing reduces to `l - (l - K) = K`.",
+    {
+     "unclear": "Heavy overlapping red strokes; the labels are read from context."
+    }
+   ],
+   [
+    "ll2-032",
+    "The three steps",
+    "1) Find the cycle length. 2) Move `s` ahead by that many nodes. 3) Move `s` and `f` one by one; they meet at the start."
+   ],
+   [
+    "ll2-033",
+    "Same drawing again",
+    "Repeated frame of the algebra.",
+    {
+     "unclear": "Same overlapping strokes as ll2-031."
+    }
+   ],
+   [
+    "ll2-034",
+    "detectCycle, part 1",
+    "Find a meeting point and compute the length; return null if it is 0."
+   ],
+   [
+    "ll2-035",
+    "detectCycle, part 2",
+    "The head start and the walk to the cycle start.",
+    {
+     "code": "ListNode f = head;\nListNode s = head;\nwhile (length > 0) {\n    s = s.next;\n    length--;\n}\nwhile (f != s) {\n    f = f.next;\n    s = s.next;\n}\nreturn s;"
+    }
+   ],
+   [
+    "ll2-036",
+    "lengthCycle, top",
+    "The full helper."
+   ],
+   [
+    "ll2-037",
+    "lengthCycle, bottom",
+    "Returns 0 when there is no cycle."
+   ]
+  ],
+  "code": [
+   {
+    "title": "All three cycle questions",
+    "file": "t8-4/CycleQuestions.java",
+    "walk": [
+     [
+      "fast = fast.next.next; slow = slow.next;",
+      "Gap shrinks by one per move inside a loop."
+     ],
+     [
+      "do { t = t.next; len++; } while (t != meet);",
+      "One full lap counts the cycle."
+     ],
+     [
+      "while (len-- > 0) s = s.next;",
+      "Head start of one lap."
+     ]
+    ],
+    "flow": "List `1..8` with 8 linked back to 4: length 5, start 4.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Checking only `fast != null` and then reading `fast.next.next`.",
+   "Comparing values instead of node references."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Can fast jump over slow forever?",
+    "No. The gap changes by 1 each move, so it must hit 0."
+   ],
+   [
+    "Extra space?",
+    "None; a HashSet solution would need `O(n)`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "LeetCode 287: find the duplicate number with the same idea."
+   ]
+  ],
+  "summary": [
+   "Meet means cycle; one lap gives length; a one-lap head start finds the start."
+  ],
+  "related": [
+   "t8-3",
+   "t8-5"
+  ]
+ },
+ {
+  "id": "t8-5",
+  "title": "LeetCode 202: happy number",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 57)",
+  "simple": "Keep replacing a number with the sum of the squares of its digits. It either reaches 1 or goes round in circles, so it is a cycle problem without a list.",
+  "detailed": [
+   "`findSquare(n)` adds the square of each digit.",
+   "`slow` takes one step and `fast` takes two (`findSquare(findSquare(fast))`). They always meet; the number is happy only if they meet at 1."
+  ],
+  "why": "Shows that fast and slow pointers work on any sequence where each value decides the next.",
+  "internals": "Very few steps in practice; `O(1)` extra space.",
+  "concepts": [
+   "Implicit linked list",
+   "Sum of digit squares",
+   "Meet at 1 means happy"
+  ],
+  "corrections": [
+   "In the handwritten working, `2² + 9²` is written as 89. It is **85**. The real chain is 29 → 85 → 89 → 145 (the program output shows this). The conclusion (12 is not happy) is unchanged."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "ll2-038",
+    "LeetCode 202 statement",
+    "A happy number ends at 1; others loop forever."
+   ],
+   [
+    "ll2-039",
+    "Example 19",
+    "19 → 82 → 68 → 100 → 1."
+   ],
+   [
+    "ll2-040",
+    "Working 12 by hand",
+    "12 → 5 → 25 → 29 → …"
+   ],
+   [
+    "ll2-041",
+    "The loop appears",
+    "The chain returns to 89, so 12 is not happy."
+   ],
+   [
+    "ll2-042",
+    "Drawn as a linked list",
+    "The numbers form a list with a cycle, so fast and slow pointers apply."
+   ],
+   [
+    "ll2-043",
+    "findSquare",
+    "Digit loop with `% 10` and `/ 10`.",
+    {
+     "code": "private int findSquare(int number) {\n    int ans = 0;\n    while (number > 0) {\n        int rem = number % 10;\n        ans += rem * rem;\n        number /= 10;\n    }\n    return ans;\n}"
+    }
+   ],
+   [
+    "ll2-044",
+    "isHappy",
+    "do-while with slow and fast.",
+    {
+     "code": "public boolean isHappy(int n) {\n    int slow = n;\n    int fast = n;\n    do {\n        slow = findSquare(slow);\n        fast = findSquare(findSquare(fast));\n    } while (slow != fast);\n    if (slow == 1) {\n        return true;\n    }\n    return false;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Happy number",
+    "file": "t8-5/HappyNumber.java",
+    "walk": [
+     [
+      "do { ... } while (slow != fast);",
+      "Both start equal, so the test must come after the first step."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `while` instead of `do-while`: the loop never runs."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is there always a cycle or 1?",
+    "Large numbers shrink quickly, so only finitely many values can appear."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Is 7 happy?"
+   ]
+  ],
+  "summary": [
+   "Digit-square chain plus Floyd."
+  ],
+  "related": [
+   "t8-4",
+   "t8-6"
+  ]
+ },
+ {
+  "id": "t8-6",
+  "title": "LeetCode 876 and 148: middle node and merge sort on a list",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 57)",
+  "simple": "Fast moves twice as far as slow, so when fast reaches the end, slow is in the middle. Split there, sort both halves, merge.",
+  "detailed": [
+   "**Middle:** for `1..5` slow stops at 3. With two middles it returns the second.",
+   "**Sort:** `sortList` finds `mid`, sorts `head` and `mid`, then merges.",
+   "`getMid` keeps `midPrev` so the list can be **cut** (`midPrev.next = null`). Without the cut the recursion never shrinks.",
+   "The merge here re-links existing nodes behind a dummy head."
+  ],
+  "why": "Merge sort is the natural sort for linked lists because it needs no random access.",
+  "internals": "`O(n log n)` time, `O(log n)` stack.",
+  "concepts": [
+   "Fast and slow for the middle",
+   "Cut the list",
+   "Merge with a dummy head"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-045",
+    "LeetCode 876 statement",
+    "Return the middle node; the second one if there are two."
+   ],
+   [
+    "ll2-046",
+    "Where fast and slow pointers help",
+    "Cycle detection and finding a particular node."
+   ],
+   [
+    "ll2-047",
+    "Middle by hand",
+    "On `1..5`, fast ends at 5 and slow at 3."
+   ],
+   [
+    "ll2-048",
+    "sortList",
+    "Base case, split, recurse, merge.",
+    {
+     "code": "public ListNode sortList(ListNode head) {\n    if (head == null || head.next == null) {\n        return head;\n    }\n    ListNode mid = getMid(head);\n    ListNode left = sortList(head);\n    ListNode right = sortList(mid);\n    return merge(left, right);\n}"
+    }
+   ],
+   [
+    "ll2-049",
+    "getMid",
+    "Finds the node before the middle and cuts there.",
+    {
+     "code": "ListNode getMid(ListNode head) {\n    ListNode midPrev = null;\n    while (head != null && head.next != null) {\n        midPrev = (midPrev == null) ? head : midPrev.next;\n        head = head.next.next;\n    }\n    ListNode mid = midPrev.next;\n    midPrev.next = null;\n    return mid;\n}"
+    }
+   ],
+   [
+    "ll2-050",
+    "merge with dummy head",
+    "Re-links nodes; no new values are created.",
+    {
+     "code": "ListNode merge(ListNode list1, ListNode list2) {\n    ListNode dummyHead = new ListNode();\n    ListNode tail = dummyHead;\n    while (list1 != null && list2 != null) {\n        if (list1.val < list2.val) {\n            tail.next = list1;\n            list1 = list1.next;\n            tail = tail.next;\n        } else {\n            tail.next = list2;\n            list2 = list2.next;\n            tail = tail.next;\n        }\n    }\n    tail.next = (list1 != null) ? list1 : list2;\n    return dummyHead.next;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Middle and merge sort",
+    "file": "t8-6/MiddleAndMergeSort.java",
+    "walk": [
+     [
+      "midPrev.next = null;",
+      "Cut, so each half is a real shorter list."
+     ],
+     [
+      "return merge(sortList(head), sortList(mid));",
+      "Sort both halves, then merge."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Not cutting the list: infinite recursion."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why not quicksort?",
+    "Merge sort only walks forward, which suits linked lists."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the first middle instead."
+   ]
+  ],
+  "summary": [
+   "Slow finds the middle; cut, sort, merge."
+  ],
+  "related": [
+   "t8-5",
+   "t8-7"
+  ]
+ },
+ {
+  "id": "t8-7",
+  "title": "Bubble sort on a linked list (recursion)",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 58)",
+  "simple": "Compare neighbours and swap the **nodes** (not the values) when they are in the wrong order. Repeat with a shorter range each pass.",
+  "detailed": [
+   "`bubbleSort(row, col)`: `row` is the unsorted end, `col` walks up to it.",
+   "Swapping nodes has three cases: the first is `head`; the second is `tail`; both are in the middle (needs `prev`).",
+   "For a middle swap: `prev.next = second; first.next = second.next; second.next = first;`."
+  ],
+  "why": "Practises rewiring several links without losing part of the list.",
+  "internals": "Because `get(col)` walks from head each time, this is `O(n³)`; a pointer-walking version would be `O(n²)`.",
+  "concepts": [
+   "Swap nodes, not values",
+   "Three swap cases",
+   "Recursive passes"
+  ],
+  "corrections": [
+   "In the course code the head case and tail case are exclusive. For a **two-node** list both apply: `head` is updated but `tail` still points at the node that is now first. The added example updates them separately.",
+   "The public `bubbleSort()` wrapper is not in the screenshots; it is presumably `bubbleSort(size - 1, 0)`."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "ll2-051",
+    "Case 1: swap at the head",
+    "`head = s; f.next = s.next; s.next = f`."
+   ],
+   [
+    "ll2-052",
+    "Cases 2 and 3",
+    "Tail swap (red) and middle swap with `p` (blue)."
+   ],
+   [
+    "ll2-053",
+    "Test in main",
+    "Builds `7..1`, sorts, displays."
+   ],
+   [
+    "ll2-054",
+    "Main with two lists",
+    "The merge setup reused before the sort test."
+   ],
+   [
+    "ll2-055",
+    "bubbleSort, top",
+    "Head case and start of the tail case.",
+    {
+     "code": "private void bubbleSort(int row, int col) {\n    if (row == 0) {\n        return;\n    }\n    if (col < row) {\n        Node first = get(col);\n        Node second = get(col + 1);\n        if (first.value > second.value) {\n            // swap\n            if (first == head) {\n                head = second;\n                first.next = second.next;\n                second.next = first;\n            } else if (second == tail) {\n                Node prev = get(col - 1);\n                prev.next = second;\n                tail = first;\n                first.next = null;\n                second.next = tail;\n            } else {\n                Node prev = get(col - 1);\n                prev.next = second;\n                first.next = second.next;\n                second.next = first;\n            }\n        }\n        bubbleSort(row, col + 1);\n    } else {\n        bubbleSort(row - 1, 0);\n    }\n}"
+    }
+   ],
+   [
+    "ll2-056",
+    "bubbleSort, rest",
+    "Middle case and the two recursive calls."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Bubble sort by re-linking",
+    "file": "t8-7/BubbleSortList.java",
+    "walk": [
+     [
+      "if (first == head) head = second; else get(col - 1).next = second;",
+      "Point whatever was before at the new front node."
+     ],
+     [
+      "if (second == tail) tail = first;",
+      "A separate check, so a two-node list updates both ends."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Losing the rest of the list by overwriting `next` in the wrong order.",
+   "Not updating head or tail."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why swap nodes?",
+    "Interview versions often forbid changing values, and nodes may carry large data."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Rewrite with `prev` and `current` pointers so it is `O(n²)`."
+   ]
+  ],
+  "summary": [
+   "Three cases: head, tail, middle."
+  ],
+  "related": [
+   "t8-6",
+   "t8-8"
+  ]
+ },
+ {
+  "id": "t8-8",
+  "title": "LeetCode 206: reverse a linked list",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 58)",
+  "simple": "Turn every arrow around. Either do it while returning from recursion, or walk once carrying three pointers.",
+  "detailed": [
+   "**Recursive:** recurse to the tail, make it the head, then on the way back append each node: `tail.next = node; tail = node; tail.next = null;`.",
+   "**In place:** `prev = null`, `present = head`, `next = present.next`. Each step: `present.next = prev`, then shift all three. At the end `head = prev`.",
+   "Save `next` **before** overwriting `present.next`, or the rest of the list is lost."
+  ],
+  "why": "Used as a building block for palindrome, reorder and k-group questions.",
+  "internals": "Both `O(n)` time. Recursive uses `O(n)` stack, in place `O(1)`.",
+  "concepts": [
+   "prev, present, next",
+   "Save next first",
+   "New head is prev"
+  ],
+  "corrections": [
+   "The LeetCode screenshot reads `present.next` before the loop, which fails for an empty list. A later version (ll2-074) adds `if (head == null) return head;`.",
+   "`reverse()` for the course list sets `head = prev` but never updates `tail`; it should become the old head."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "ll2-057",
+    "Recursive reverse drawn",
+    "Arrows turn around starting at the tail."
+   ],
+   [
+    "ll2-058",
+    "Every frame shown",
+    "Each returning call moves `tail` one node left until `main`."
+   ],
+   [
+    "ll2-059",
+    "Recursive code",
+    "Works on a list with `head` and `tail` fields.",
+    {
+     "code": "private void reverse(Node node) {\n    if (node == tail) {\n        head = tail;\n        return;\n    }\n    reverse(node.next);\n    tail.next = node;\n    tail = node;\n    tail.next = null;\n}"
+    }
+   ],
+   [
+    "ll2-060",
+    "LeetCode 206 statement",
+    "Reverse the list and return it."
+   ],
+   [
+    "ll2-061",
+    "Three pointers set up",
+    "`prev = null`, `pres = 5`, `next = 4`."
+   ],
+   [
+    "ll2-062",
+    "The loop written out",
+    "`pres.next = prev; prev = pres; pres = next; next = next.next` (when not null), then `head = prev`."
+   ],
+   [
+    "ll2-063",
+    "LeetCode solution, accepted",
+    "`[1,2,3,4,5]` gives `[5,4,3,2,1]`."
+   ],
+   [
+    "ll2-064",
+    "reverse() for the course list",
+    "Same loop, guarded by `size < 2`.",
+    {
+     "code": "public void reverse() {\n    if (size < 2) {\n        return;\n    }\n    Node prev = null;\n    Node present = head;\n    Node next = present.next;\n    while (present != null) {\n        present.next = prev;\n        prev = present;\n        present = next;\n        if (next != null) {\n            next = next.next;\n        }\n    }\n    head = prev;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Both ways",
+    "file": "t8-8/ReverseList.java",
+    "walk": [
+     [
+      "Node next = present.next;",
+      "Read inside the loop, so an empty list needs no special case."
+     ],
+     [
+      "node.next.next = node;",
+      "The node after me now points back to me."
+     ],
+     [
+      "node.next = null;",
+      "I am the end for now."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning `head` instead of `prev`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which is better?",
+    "In place: no stack growth on long lists."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Reverse a doubly linked list."
+   ]
+  ],
+  "summary": [
+   "Three pointers; return prev."
+  ],
+  "related": [
+   "t8-7",
+   "t8-9"
+  ]
+ },
+ {
+  "id": "t8-9",
+  "title": "Reverse part of a list (LeetCode 92) and palindrome list (LeetCode 234)",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 58)",
+  "simple": "Reuse reversal on just a slice of the list. For a palindrome, reverse the second half and compare it with the first.",
+  "detailed": [
+   "**Reverse II:** skip `left - 1` nodes, remember `last` (before the slice) and `newEnd` (first node of the slice), reverse `right - left + 1` nodes, then reconnect both sides.",
+   "If `last` is null the slice started at the head, so `head = prev`.",
+   "**Palindrome:** find the middle, reverse from there, compare the two halves, then reverse back to restore the list."
+  ],
+  "why": "Both are frequent interview questions built from the earlier pieces.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "last and newEnd",
+   "Reconnect both ends",
+   "Middle + reverse + compare",
+   "Restore the input"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-065",
+    "LeetCode 92 statement",
+    "Reverse positions `left..right`."
+   ],
+   [
+    "ll2-066",
+    "Plan on the board",
+    "`l = 2, r = 4`: `1 | 2 3 4 | 5` becomes `1 4 3 2 5`; `last.next = prev`, or `head = prev` if `last` is null."
+   ],
+   [
+    "ll2-067",
+    "reverseBetween, top",
+    "Skip nodes and record `last` and `newEnd`."
+   ],
+   [
+    "ll2-068",
+    "reverseBetween, bottom",
+    "Reverse, then reconnect.",
+    {
+     "code": "ListNode next = current.next;\nfor (int i = 0; current != null && i < right - left + 1; i++) {\n    current.next = prev;\n    prev = current;\n    current = next;\n    if (next != null) {\n        next = next.next;\n    }\n}\nif (last != null) {\n    last.next = prev;\n} else {\n    head = prev;\n}\nnewEnd.next = current;\nreturn head;"
+    }
+   ],
+   [
+    "ll2-069",
+    "LeetCode 234 statement",
+    "Is the list a palindrome?"
+   ],
+   [
+    "ll2-070",
+    "Find the middle, reverse",
+    "`1 2 3 2 1` becomes `1 2 | 1 2 3` from the second half’s head."
+   ],
+   [
+    "ll2-071",
+    "Comparing halves",
+    "The second half is read backwards."
+   ],
+   [
+    "ll2-072",
+    "Restore the list",
+    "“Re-reverse the second half.”"
+   ],
+   [
+    "ll2-073",
+    "isPalindrome",
+    "Middle, reverse, compare, re-reverse.",
+    {
+     "code": "public boolean isPalindrome(ListNode head) {\n    ListNode mid = middleNode(head);\n    ListNode headSecond = reverseList(mid);\n    ListNode rereverseHead = headSecond;\n    while (head != null && headSecond != null) {\n        if (head.val != headSecond.val) {\n            break;\n        }\n        head = head.next;\n        headSecond = headSecond.next;\n    }\n    reverseList(rereverseHead);\n    return head == null || headSecond == null;\n}"
+    }
+   ],
+   [
+    "ll2-074",
+    "reverseList helper",
+    "The in-place reversal with a null guard."
+   ],
+   [
+    "ll2-075",
+    "middleNode helper",
+    "Fast and slow pointers."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Slice reverse and palindrome",
+    "file": "t8-9/ReverseBetweenAndPalindrome.java",
+    "walk": [
+     [
+      "if (last != null) last.next = prev; else head = prev;",
+      "Connect the left side."
+     ],
+     [
+      "newEnd.next = current;",
+      "Connect the right side."
+     ],
+     [
+      "reverse(keep);",
+      "Leave the input as it was."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting to reconnect the node after the slice."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why compare only until one half ends?",
+    "For odd lengths the middle node does not need a partner."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Check a palindrome with recursion and compare the space used."
+   ]
+  ],
+  "summary": [
+   "Record both edges, reverse the slice, reconnect."
+  ],
+  "related": [
+   "t8-8",
+   "t8-10"
+  ]
+ },
+ {
+  "id": "t8-10",
+  "title": "LeetCode 143: reorder list",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 59)",
+  "simple": "Take one node from the front, then one from the back, and repeat.",
+  "detailed": [
+   "Wanted: `L0, Ln, L1, Ln-1, …`.",
+   "Find the middle, reverse the second half, then weave the two halves alternately.",
+   "Weave step: `temp = hf.next; hf.next = hs; hf = temp;` then `temp = hs.next; hs.next = hf; hs = temp;`.",
+   "Finally cut the tail with `hf.next = null`."
+  ],
+  "why": "Combines three techniques in one problem.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "Middle",
+   "Reverse second half",
+   "Weave with temp",
+   "Null-terminate"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-076",
+    "Lecture 59 header",
+    "Part 5."
+   ],
+   [
+    "ll2-077",
+    "LeetCode 143 statement",
+    "Reorder the nodes; values may not be changed."
+   ],
+   [
+    "ll2-078",
+    "Example",
+    "`1..7` becomes `1 7 2 6 3 5 4`."
+   ],
+   [
+    "ll2-079",
+    "Split and reverse",
+    "Keep `1..4`, reverse `5..7` to `7 6 5`."
+   ],
+   [
+    "ll2-080",
+    "Weaving with hf",
+    "`temp = hf.next; hf.next = hs; hf = temp`."
+   ],
+   [
+    "ll2-081",
+    "Weaving with hs",
+    "The same three lines for `hs`."
+   ],
+   [
+    "ll2-082",
+    "reorderList, top",
+    "Middle, reverse, first half of the loop.",
+    {
+     "code": "public void reorderList(ListNode head) {\n    if (head == null || head.next == null) {\n        return;\n    }\n    ListNode mid = middleNode(head);\n    ListNode hs = reverseList(mid);\n    ListNode hf = head;\n    while (hf != null && hs != null) {\n        ListNode temp = hf.next;\n        hf.next = hs;\n        hf = temp;\n        temp = hs.next;\n        hs.next = hf;\n        hs = temp;\n    }\n    if (hf != null) {\n        hf.next = null;\n    }\n}"
+    }
+   ],
+   [
+    "ll2-083",
+    "reorderList, bottom",
+    "Second half of the loop and the cut."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Reorder",
+    "file": "t8-10/ReorderList.java",
+    "walk": [
+     [
+      "Node temp = hf.next; hf.next = hs; hf = temp;",
+      "Front node points to a back node."
+     ],
+     [
+      "if (hf != null) hf.next = null;",
+      "Without this the last node loops on itself."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Leaving out the final null, which creates a cycle."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why reverse the second half?",
+    "A singly list cannot be walked backwards."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Trace `1..4` step by step."
+   ]
+  ],
+  "summary": [
+   "Middle, reverse, weave, cut."
+  ],
+  "related": [
+   "t8-9",
+   "t8-11"
+  ]
+ },
+ {
+  "id": "t8-11",
+  "title": "Reverse nodes in k-groups (LeetCode 25) and alternate k-groups",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 59)",
+  "simple": "Apply the slice reversal again and again, k nodes at a time.",
+  "detailed": [
+   "Loop: remember `last` and `newEnd`, reverse up to `k` nodes, reconnect, then set `prev = newEnd` and continue.",
+   "**Alternate version:** after reversing k nodes, walk past the next k without changing them."
+  ],
+  "why": "A hard interview question that is only slice reversal in a loop.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "Repeat the slice reversal",
+   "prev = newEnd",
+   "Skip k for alternate"
+  ],
+  "corrections": [
+   "The course `reverseKGroup` reverses a final group with fewer than `k` nodes (its own comment says so). LeetCode 25 requires leaving it. The added example has a `full` switch that does this."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "ll2-084",
+    "LeetCode 25 statement",
+    "Reverse k at a time; a shorter last group must stay as it is."
+   ],
+   [
+    "ll2-085",
+    "Plan for k = 3",
+    "`123 456 7` becomes `321 654 7`; run a for loop k times while `curr != null`."
+   ],
+   [
+    "ll2-086",
+    "reverseKGroup, setup",
+    "The code comment warns it also reverses the last short group."
+   ],
+   [
+    "ll2-087",
+    "Reverse one group",
+    "The for loop and the reconnection.",
+    {
+     "code": "// inside while (true)\nListNode last = prev;\nListNode newEnd = current;\nListNode next = current.next;\nfor (int i = 0; current != null && i < k; i++) {\n    current.next = prev;\n    prev = current;\n    current = next;\n    if (next != null) {\n        next = next.next;\n    }\n}\nif (last != null) {\n    last.next = prev;\n} else {\n    head = prev;\n}\nnewEnd.next = current;\nif (current == null) {\n    break;\n}\nprev = newEnd;"
+    }
+   ],
+   [
+    "ll2-088",
+    "Loop end",
+    "Break at the end of the list, else `prev = newEnd`."
+   ],
+   [
+    "ll2-089",
+    "Alternate groups (GeeksforGeeks)",
+    "`1..9, k=3` gives `3 2 1 4 5 6 9 8 7`."
+   ],
+   [
+    "ll2-090",
+    "reverseAlternateKGroup, setup",
+    "Same start, `while (current != null)`."
+   ],
+   [
+    "ll2-091",
+    "Reverse loop",
+    "The k-step reversal."
+   ],
+   [
+    "ll2-092",
+    "Skip k nodes",
+    "Move `prev` and `current` forward k times without relinking.",
+    {
+     "code": "newEnd.next = current;\n// skip the k nodes\nfor (int i = 0; current != null && i < k; i++) {\n    prev = current;\n    current = current.next;\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "k-groups, all variants",
+    "file": "t8-11/ReverseKGroups.java",
+    "walk": [
+     [
+      "if (full && !hasK(current, k)) break;",
+      "Leave a short last group alone."
+     ],
+     [
+      "prev = newEnd;",
+      "The old first node is now the group end."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Not checking the group size for LeetCode 25."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Time complexity with the hasK check?",
+    "Still `O(n)`: each node is looked at a constant number of times."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Do it recursively."
+   ]
+  ],
+  "summary": [
+   "Reverse, reconnect, move on."
+  ],
+  "related": [
+   "t8-10",
+   "t8-12"
+  ]
+ },
+ {
+  "id": "t8-12",
+  "title": "LeetCode 61: rotate list",
+  "source": "10-LINKEDLIST_INTERVIEWQUESTIONS.docx (Lecture 59)",
+  "simple": "Join the tail to the head to make a ring, then cut the ring in a different place.",
+  "detailed": [
+   "Find the last node and the length. Link `last.next = head`.",
+   "`rotations = k % length`, `skip = length - rotations`.",
+   "Walk `skip - 1` steps to `newLast`; then `head = newLast.next; newLast.next = null;`."
+  ],
+  "why": "Shows how `%` removes useless full turns.",
+  "internals": "`O(n)` time, `O(1)` space.",
+  "concepts": [
+   "Ring then cut",
+   "k % length",
+   "new tail at length - k"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "ll2-093",
+    "LeetCode 61 statement",
+    "Rotate right by k places."
+   ],
+   [
+    "ll2-094",
+    "What changes",
+    "Old tail points to old head; the new head is the start of the last k nodes."
+   ],
+   [
+    "ll2-095",
+    "skip = l - k",
+    "For `l = 6, k = 2`, cut after node 4."
+   ],
+   [
+    "ll2-096",
+    "rotateRight, top",
+    "Length, ring, rotations.",
+    {
+     "code": "public ListNode rotateRight(ListNode head, int k) {\n    if (k <= 0 || head == null || head.next == null) {\n        return head;\n    }\n    ListNode last = head;\n    int length = 1;\n    while (last.next != null) {\n        last = last.next;\n        length++;\n    }\n    last.next = head;\n    int rotations = k % length;\n    int skip = length - rotations;\n    ListNode newLast = head;\n    for (int i = 0; i < skip - 1; i++) {\n        newLast = newLast.next;\n    }\n    head = newLast.next;\n    newLast.next = null;\n    return head;\n}"
+    }
+   ],
+   [
+    "ll2-097",
+    "rotateRight, bottom",
+    "Find the new tail and cut."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Rotate",
+    "file": "t8-12/RotateList.java",
+    "walk": [
+     [
+      "last.next = head;",
+      "Make a ring."
+     ],
+     [
+      "int skip = length - (k % length);",
+      "Where the new tail is."
+     ],
+     [
+      "newLast.next = null;",
+      "Open the ring."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Rotating one step at a time `k` times: too slow for large k."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if k is a multiple of length?",
+    "The list is unchanged."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Rotate left by k."
+   ]
+  ],
+  "summary": [
+   "Ring, skip, cut."
+  ],
+  "related": [
+   "t8-11"
+  ]
+ }
+]

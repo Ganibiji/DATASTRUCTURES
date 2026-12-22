@@ -1,0 +1,1218 @@
+[
+ {
+  "id": "t6-1",
+  "title": "Maze: count the paths",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 46)",
+  "simple": "You stand at the top-left of a grid and want to reach the bottom-right, moving only Right or Down. How many different ways are there? Every path starts with either a step down or a step right, so ways(now) = ways(after going down) + ways(after going right).",
+  "detailed": [
+   "Section 8 is *Backtracking Introduction + Maze Problems* (5 lectures, 2 hr 2 min). The screenshots cover lectures 46 to 49, then lecture 50 (Google and Amazon questions). The first note on the page says **USE RECURSION**, then **PROCESSED AND UNPROCESSED**, then the question: **go from A to B, how many ways can we go?**",
+   "On a 3 x 3 grid of cells you start at `(0,0)` and finish at `(2,2)`. The allowed moves are written on the right: `R` (right) and `D` (down). Listing the answers by hand gives `RRDD`, `DDRR`, `RDDR`, ... six in all.",
+   "**Tracking what is left.** The tree is written with `(r, c)` = number of rows and columns still left, starting at `(3, 3)`. Going down gives `(2, 3)`, going right gives `(3, 2)`. When only one row **or** one column is left, the rest of the way is a straight line, so there is exactly **1** way. That is the base case `r == 1 || c == 1`.",
+   "**Code.** `count(r, c)`: if `r == 1 || c == 1` return `1`; `int left = count(r - 1, c)`; `int right = count(r, c - 1)`; `return left + right`. `main` prints `count(3, 3)`.",
+   "**DP hint.** The tree is circled and the note says *DP, future videos*: the same sub-problem such as `(2, 2)` appears in several branches, so a dynamic-programming table can store it once. The recursion repeats work, but it is the right start."
+  ],
+  "why": "Maze questions teach how a recursion tree models a grid, and the same counting idea becomes dynamic programming later.",
+  "internals": "The call tree has depth `(r - 1) + (c - 1)` and recomputes shared cells, so time is exponential, about `O(2^(r+c))`. The result equals the binomial coefficient `C(r+c-2, r-1)`, so `count(3,3) = C(4,2) = 6`. Stack depth is only `r + c`.",
+  "concepts": [
+   "Recursion tree on a grid",
+   "(r, c) = cells still left",
+   "Base case: one row or one column",
+   "Overlapping sub-problems (DP later)"
+  ],
+  "review": [
+   "The handwritten answer list in bt-003 and bt-004 is cut at the bottom of the frame.",
+   "Several frames carry the video overlay that covers a corner."
+  ],
+  "shots": [
+   [
+    "bt-001",
+    "Section 8 header",
+    "Sidebar: *Section 8: Backtracking Introduction + Maze Problems - Theory + Code + Tips*, 3/5, 2hr 2min. Lectures 46, 47 and 48 are visible (21 min each); 48 is ticked.",
+    {}
+   ],
+   [
+    "bt-002",
+    "Lecture 46 header",
+    "Sidebar crop: 46. Backtracking Introduction + Maze Problems - Theory + Code + Tips Part 1, 21 min.",
+    {}
+   ],
+   [
+    "bt-003",
+    "A to B on a grid",
+    "A 3 x 3 grid with a stick figure at the top-left, a blue path going down and right, and the destination boxed in red at the bottom-right. Right: the figure with `-> R` and `down D`; `Ans: RRDD, DDRR, RDDR ...`.",
+    {
+     "unclear": "The answer list is cut at the bottom of the frame."
+    }
+   ],
+   [
+    "bt-004",
+    "Coordinates (0,0) -> (2,2)",
+    "The same grid with row and column numbers 0 to 2 and `(0,0) -> (2,2)` written below. Answers: `RRDD`, `DDRR`, `RDDR`, `RDRD` ...",
+    {
+     "unclear": "The list of answers is cut at the bottom edge."
+    }
+   ],
+   [
+    "bt-005",
+    "Path till that point",
+    "Grid with the start circled; right side `RD + (` and `DR + (` with the note *path till that point*, and an oval `P & up` (processed and unprocessed).",
+    {
+     "unclear": "The right side of the line `RD + ( ... )` is cut off."
+    }
+   ],
+   [
+    "bt-006",
+    "Tree start: (3,3)",
+    "`r c` over `(3,3)` with two arrows to `(2,3)` and `(3,2)`. A small grid on the right with columns 3 2 1 and rows 3 2 1 shows the person moving.",
+    {}
+   ],
+   [
+    "bt-007",
+    "Second level",
+    "`(3,3)` -> `(2,3)` and `(3,2)`; `(2,3)` -> `(1,3)` and `(2,2)`. The mini-grid shows blue and red boxes for the part of the grid still left.",
+    {}
+   ],
+   [
+    "bt-008",
+    "Third level with counts",
+    "`(1,3)` gets a circled `1` (one way: straight line). `(2,2)` has a circled `2`. Below it `(1,2)` and `(2,1)` each have a circled `1`.",
+    {}
+   ],
+   [
+    "bt-009",
+    "Counts coming back",
+    "`(2,3)` shows a circled `3` (1 + 2). The mini-grids on the right show a path in blue and red.",
+    {
+     "unclear": "The bottom of the tree is under the overlay."
+    }
+   ],
+   [
+    "bt-010",
+    "Repeated sub-problems: DP",
+    "Full tree: `(3,3)` with a circled `6`; `(2,3)` = 3; the right branch `(3,2)` also expands to `(2,2)` again (circled in red). A big red arrow leads to a circled **DP** and the note *future videos*.",
+    {}
+   ],
+   [
+    "bt-011",
+    "count code",
+    "`package com.kunal.backtracking; public class Maze { main prints count(r: 3, c: 3); static int count(int r, int c) { if (r == 1 || c == 1) return 1; int left = count(r-1, c); int right = count(r, c-1); return left + right; } }`",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Count the maze paths (right and down)",
+    "file": "t6-1/MazeCount.java",
+    "walk": [
+     [
+      "if (r == 1 || c == 1) return 1;",
+      "One row or one column left: a single straight path."
+     ],
+     [
+      "count(r - 1, c)",
+      "Take one step down: one row less."
+     ],
+     [
+      "count(r, c - 1)",
+      "Take one step right: one column less."
+     ],
+     [
+      "return left + right;",
+      "Every path goes down first or right first, so add the two counts."
+     ]
+    ],
+    "flow": "count(3,3) = count(2,3) + count(3,2) = 3 + 3 = 6. count(2,3) = count(1,3) + count(2,2) = 1 + 2.",
+    "edge": [
+     "`count(1, n)` and `count(n, 1)` are 1.",
+     "Zero or negative sizes are not handled (they never stop)."
+    ]
+   }
+  ],
+  "uses": [
+   "Counting routes in grids, robot-in-a-grid questions.",
+   "The first step toward dynamic programming (unique paths)."
+  ],
+  "mistakes": [
+   "Using `r == 0` as the base case when the code counts remaining cells starting from 1.",
+   "Adding the wrong values, or returning 0 when one side is used up."
+  ],
+  "practices": [
+   "State clearly what (r, c) means before writing the code.",
+   "Draw the tree for a 2 x 2 or 3 x 3 grid first."
+  ],
+  "qa": [
+   [
+    "Why is the base case 1 and not 0?",
+    "With one row or column left there is exactly one way to reach the end."
+   ],
+   [
+    "What is the time complexity?",
+    "Exponential without memoization; DP makes it O(r * c)."
+   ],
+   [
+    "Can you compute it without recursion?",
+    "Yes: it is the binomial coefficient C(r+c-2, r-1)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Compute count(2,2) and count(2,3) by hand."
+   ],
+   [
+    "Intermediate",
+    "Add memoization with a 2D array."
+   ],
+   [
+    "Advanced",
+    "Count paths for an n x n grid with a formula."
+   ]
+  ],
+  "summary": [
+   "Each move shrinks the grid by one row or one column.",
+   "One row or one column left: 1 way.",
+   "Total = ways going down + ways going right.",
+   "The tree repeats sub-problems, which is why DP follows."
+  ],
+  "related": [
+   "t2-3",
+   "t6-2"
+  ]
+ },
+ {
+  "id": "t6-2",
+  "title": "Maze: print, return and diagonal paths",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 47)",
+  "simple": "Instead of counting, list the paths themselves: carry the path walked so far as a string (`D` = down, `R` = right) and print it when you reach the end. A second version returns the paths in a list, and a third adds a diagonal move.",
+  "detailed": [
+   "**Processed / unprocessed again.** The tree is now `(path, r, c)`: from `(\"\", 3, 3)` you get `(D, 2, 3)` and `(R, 3, 2)`, then `(DD, 1, 3)` and `(DR, 2, 2)`, then `(DDR, 1, 2)` and finally `(DDRR, 1, 1)` marked **Ans** because `r` and `c` are both 1. The red note reads *Exactly same theory as p, up subset question. Pls watch that video for complement* (the Section 7 subsets lecture).",
+   "**Printing.** `path(p, r, c)`: if `r == 1 && c == 1` print `p` and return; `if (r > 1) path(p + 'D', r - 1, c)`; `if (c > 1) path(p + 'R', r, c - 1)`. The `if` guards keep the position inside the grid. In the screenshots only the commented call `path(\"\", 3, 3)` is visible.",
+   "**Returning a list.** `pathRet(p, r, c)` returns `ArrayList<String>`: the base case creates a list containing `p`; otherwise create `list`, `list.addAll(pathRet(p + 'D', r - 1, c))` when `r > 1`, and `list.addAll(pathRet(p + 'R', r, c - 1))` when `c > 1`; `return list`.",
+   "**Diagonal.** A third move is added: from `(3,3)` the tree now has three children, `(2,3)`, `(2,2)` (circled twice, the diagonal) and `(3,2)`. The code names the moves **V** (vertical), **H** (horizontal) and **D** (diagonal). The diagonal branch is `if (r > 1 && c > 1)` -> `pathRetDiagonal(p + 'D', r - 1, c - 1)`; vertical is `if (r > 1)` with `'V'`; horizontal is `if (c > 1)` with `'H'`.",
+   "For a 3 x 3 grid there are 6 right/down paths and **13** paths when diagonals are allowed (a Delannoy number)."
+  ],
+  "why": "Returning or printing the actual paths is the pattern used by every later backtracking problem.",
+  "internals": "Each path is a string built by `p + 'D'`, creating a new String per call. The tree has about C(r+c-2, r-1) leaves for two moves (more with the diagonal). The list version stores all answers, so memory grows with their number.",
+  "concepts": [
+   "Path as a processed string",
+   "Guarding moves with r > 1 and c > 1",
+   "Void (print) vs returned list",
+   "Diagonal move needs both a row and a column"
+  ],
+  "review": [
+   "The `path` (void) method is not on screen in this document, only its commented call in main; the added example rebuilds it from the same pattern.",
+   "The main in bt-016 prints `pathRet`, while the lecture-46 `count` method is still visible above it."
+  ],
+  "shots": [
+   [
+    "bt-012",
+    "Lecture 47 header",
+    "Sidebar crop: 47. Backtracking Introduction + Maze Problems - Theory + Code + Tips Part 2, 21 min.",
+    {}
+   ],
+   [
+    "bt-013",
+    "Tree with the path in the node",
+    "Grid with columns 3 2 1 and rows 3 2 1. Tree nodes are `(path, r, c)`: top `(\"\", 3, 3)` with the note *Path till the point r,c*; then `(D, 2, 3)` and `(R, 3, 2)`; `(DD, 1, 3)` and `(DR, 2, 2)`; `(DDR, 1, 2)`.",
+    {
+     "unclear": "The bottom of the tree is under the video overlay."
+    }
+   ],
+   [
+    "bt-014",
+    "Reaching the answer",
+    "`(DD, 1, 3)` and `(DR, 2, 2)` at the top; below, `(DDR, 1, 2)` with an arrow to `(DDRR, 2, 1)` circled and **Ans** with an arrow pointing at it.",
+    {
+     "unclear": "The last node is written `(DDRR, 1, 1)` in the lecture logic; the handwriting reads `2, 1` in this frame."
+    }
+   ],
+   [
+    "bt-015",
+    "Same theory as p / up",
+    "The same tree with a red note on the left: *Exactly same theory as p, up subset question. Pls watch that video for complement.*",
+    {}
+   ],
+   [
+    "bt-016",
+    "main and count",
+    "`main` has `System.out.println(count(3, 3));` and `path(\"\", 3, 3);` commented, and `System.out.println(pathRet(p: \"\", r: 3, c: 3));` active. `count(int r, int c)` is the code from lecture 46.",
+    {}
+   ],
+   [
+    "bt-017",
+    "pathRet",
+    "`ArrayList<String> pathRet(String p, int r, int c)`: base case `r == 1 && c == 1` makes a list, adds `p`, returns it. Then `list = new ArrayList<>()`; `if (r > 1) list.addAll(pathRet(p + 'D', r-1, c))`; `if (c > 1) list.addAll(pathRet(p + 'R', r, c-1))`; `return list`.",
+    {
+     "unclear": "The overlay covers the bottom-right corner."
+    }
+   ],
+   [
+    "bt-018",
+    "Diagonal move: tree",
+    "A grid with arrows right, down and diagonal from the start. Tree: `(3,3)` with three children `(2,3)`, `(2,2)` (circled twice) and `(3,2)`.",
+    {}
+   ],
+   [
+    "bt-019",
+    "pathRetDiagonal (1)",
+    "`pathRetDiagonal(String p, int r, int c)`: base case returns a list with `p`; `list = new ArrayList<>()`; `if (r > 1 && c > 1) list.addAll(pathRetDiagonal(p + 'D', r-1, c-1));`.",
+    {}
+   ],
+   [
+    "bt-020",
+    "pathRetDiagonal (2)",
+    "`if (r > 1) list.addAll(pathRetDiagonal(p + 'V', r-1, c));` and `if (c > 1) list.addAll(pathRetDiagonal(p + 'H', r, c-1));` then `return list;`.",
+    {}
+   ],
+   [
+    "bt-021",
+    "main for the diagonal version",
+    "Earlier calls (`count`, `path`, `pathRet`) are commented out; the active line is `System.out.println(pathRetDiagonal(p: \"\", r: 3, c: 3));`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Print, return and diagonal paths",
+    "file": "t6-2/MazePaths.java",
+    "walk": [
+     [
+      "path(p + 'D', r - 1, c)",
+      "Move down: one row used, add D to the path."
+     ],
+     [
+      "if (r > 1) / if (c > 1)",
+      "Do not step outside the grid."
+     ],
+     [
+      "list.addAll(pathRet(...))",
+      "Collect the finished paths coming back from each move."
+     ],
+     [
+      "if (r > 1 && c > 1) ... 'D'",
+      "Diagonal: one row and one column at the same time."
+     ],
+     [
+      "'V' and 'H'",
+      "Vertical and horizontal moves in the diagonal version."
+     ]
+    ],
+    "flow": "From (3,3) the printed paths are DDRR, DRDR, DRRD, RDDR, RDRD, RRDD. With diagonals there are 13, such as DD (two diagonal steps).",
+    "edge": [
+     "A 1 x 1 grid returns one empty path.",
+     "A diagonal step is only valid when both r and c are greater than 1."
+    ]
+   }
+  ],
+  "uses": [
+   "Listing all routes in a grid.",
+   "Game boards, robots, path generation."
+  ],
+  "mistakes": [
+   "Writing `r >= 1` instead of `r > 1` and walking off the grid.",
+   "Creating one list outside and sharing it between calls without meaning to.",
+   "Forgetting `r > 1 && c > 1` for the diagonal."
+  ],
+  "practices": [
+   "Use the same `p` (processed) and (r, c) (unprocessed) pattern as the subset lecture.",
+   "Name moves with letters you can read in the output."
+  ],
+  "qa": [
+   [
+    "How many paths are there with right/down only on 3 x 3?",
+    "6."
+   ],
+   [
+    "With diagonals?",
+    "13."
+   ],
+   [
+    "Where does the path string get its letters?",
+    "Each recursive call appends the move it made to `p`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Print the paths of a 2 x 3 grid."
+   ],
+   [
+    "Intermediate",
+    "Return the paths of a 4 x 4 grid and count them."
+   ],
+   [
+    "Advanced",
+    "Add a fourth move and check the count."
+   ]
+  ],
+  "summary": [
+   "`p` is the path so far; (r, c) is what is left.",
+   "Print at the destination, or return a list.",
+   "Guard every move with a boundary check.",
+   "Diagonal = both r and c shrink."
+  ],
+  "related": [
+   "t6-1",
+   "t6-3",
+   "t5-2"
+  ]
+ },
+ {
+  "id": "t6-3",
+  "title": "Maze with obstacles",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 47-48)",
+  "simple": "Some cells of the maze are rivers you cannot enter. Store the maze as a `boolean[][]` where `true` means open and `false` means river, and make every call check whether the cell it landed on is a river before moving on.",
+  "detailed": [
+   "**Question:** *Maze with obstacles*. The note: **Boolean matrix**, `false -> River`. Allowed moves `R` and `D`. Red note: **When you land on a new cell, check whether that is river or not.**",
+   "The drawing uses a 3 x 3 matrix with rows and columns `0, 1, 2` and the river in the middle cell `(1, 1)` (blue waves). The paths around it are `DDRR` and `RRDD`; a path that enters `(1,1)` is cut.",
+   "**Tree.** Coordinates now count **up** from `(0,0)`: `(path, 0, 0)` -> `(1,0)` and `(0,1)` -> `(2,0)`, `(1,1)` (circled blue and crossed: river), `(1,1)` and `(0,2)`. The call that lands on the river does nothing: it returns.",
+   "**Code `pathRestrictions(p, maze, r, c)`:** (1) `if (r == maze.length - 1 && c == maze[0].length - 1)` print `p` and return; (2) `if (!maze[r][c]) return;` (river: stop); (3) `if (r < maze.length - 1)` recurse with `'D'` and `r + 1`; (4) `if (c < maze[0].length - 1)` recurse with `'R'` and `c + 1`. In `main`: `boolean[][] board = { {true,true,true}, {true,false,true}, {true,true,true} }; pathRestrictions(\"\", board, 0, 0);`.",
+   "Notice the changes from the earlier version: indices run **0 to length-1**, the end test uses `maze.length - 1` instead of `r == 1`, the guards are `<` instead of `>`, and the river check comes **after** the destination check."
+  ],
+  "why": "Real mazes have walls. Adding a validity check at the top of the function is the pattern used in sudoku, N-Queens and every constraint problem.",
+  "internals": "The check `!maze[r][c]` prunes whole sub-trees: every path through the river is never explored. The work is still exponential in the worst case. The maze array is only read here, so nothing needs undoing.",
+  "concepts": [
+   "Boolean matrix as the maze",
+   "Pruning: stop early at a blocked cell",
+   "0-based indices with length - 1",
+   "Check order: destination first, then river"
+  ],
+  "review": [
+   "bt-025 shows the method but not `main`; bt-027 shows `main` with earlier calls commented out and the `board`.",
+   "Lecture 48 starts at bt-026 (header)."
+  ],
+  "corrections": [
+   "bt-025 is a first draft of `pathRestrictions` that still uses `r > 1` and `r - 1` from the earlier lecture. The final code in bt-028 uses `r < maze.length - 1` with `r + 1`; the portal uses the final one."
+  ],
+  "shots": [
+   [
+    "bt-022",
+    "Question: maze with obstacles",
+    "*Q: Maze with obstacles*, *Boolean matrix*, `false -> River`, with `R` and `D` arrows. A 3 x 3 grid (rows and columns 0-2) with blue river in the cell `(1,1)`. Red note: **When you land on a new cell, check whether that is river or not.**",
+    {}
+   ],
+   [
+    "bt-023",
+    "The grid with arrows",
+    "The same maze in large form: circles in each cell, arrows right and down, the middle cell filled with blue waves and the word *river/area*. A curved arrow shows the move into the river.",
+    {
+     "unclear": "The handwritten word next to the river is hard to read."
+    }
+   ],
+   [
+    "bt-024",
+    "Tree from (0,0)",
+    "`(Path, 0, 0)` -> `(1,0)` and `(0,1)`; `(1,0)` -> `(2,0)` and `(1,1)` (circled in blue with a cross: blocked); `(0,1)` -> `(1,1)` and `(0,2)`; deeper `(2,1)`, `(2,2)`, `(1,2)`.",
+    {
+     "unclear": "The lower right part of the tree is hidden by the overlay."
+    }
+   ],
+   [
+    "bt-025",
+    "pathRestrictions: first draft",
+    "`static void pathRestrictions(String p, boolean[][] maze, int r, int c)`: `if (r == maze.length - 1 && c == maze[0].length - 1) { println(p); return; }`; `if (r > 1) pathRestrictions(p + 'D', maze, r-1, c)`; `if (c > 1) pathRestrictions(p + 'R', maze, r, c-1)`.",
+    {}
+   ],
+   [
+    "bt-026",
+    "Lecture 48 header",
+    "Sidebar crop: 48. Backtracking Introduction + Maze Problems - Theory + Code + Tips Part 3, 21 min (ticked).",
+    {}
+   ],
+   [
+    "bt-027",
+    "main with the board",
+    "`main` with `count`, `path`, `pathRet` and `pathRetDiagonal` calls commented out, then `boolean[][] board = { {true,true,true}, {true,false,true}, {true,true,true} };` and `pathRestrictions(p: \"\", board, r: 0, c: 0);`.",
+    {}
+   ],
+   [
+    "bt-028",
+    "Final pathRestrictions",
+    "The base condition `if (r == maze.length - 1 && c == maze[0].length - 1)` is highlighted. Then `if (!maze[r][c]) return;`, `if (r < maze.length - 1)` -> `'D'` with `r+1`, `if (c < maze[0].length - 1)` -> `'R'` with `c+1`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Paths around obstacles (Down and Right)",
+    "file": "t6-3/MazeObstacles.java",
+    "walk": [
+     [
+      "r == maze.length - 1 && c == maze[0].length - 1",
+      "0-based index of the last cell: the destination."
+     ],
+     [
+      "if (!maze[r][c]) return;",
+      "River: this branch dies here."
+     ],
+     [
+      "r < maze.length - 1",
+      "Is there still a row below?"
+     ],
+     [
+      "c < maze[0].length - 1",
+      "Is there still a column to the right?"
+     ]
+    ],
+    "flow": "With the river in the centre only DDRR and RRDD survive; with no river all 6 paths print.",
+    "edge": [
+     "A river on the end cell: check the destination first, or the answer is hidden.",
+     "A river on the start cell: no path at all."
+    ]
+   }
+  ],
+  "uses": [
+   "Maze solving, flood-fill style problems.",
+   "Any search where some states are invalid."
+  ],
+  "mistakes": [
+   "Checking the river before the destination and dropping valid paths.",
+   "Leaving the old `r > 1` / `r - 1` code when switching to 0-based indices.",
+   "Reading `maze[r][c]` before checking the index is in range."
+  ],
+  "practices": [
+   "Put the destination test first, then the validity test, then the moves.",
+   "Use `maze.length - 1` instead of a literal 2."
+  ],
+  "qa": [
+   [
+    "Why do we return on a river cell?",
+    "It is not a valid place to stand, so no path can continue from it."
+   ],
+   [
+    "Why does the index logic change?",
+    "The new code counts positions from 0 up to length-1 instead of counting what is left."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Move the river to (0,1)."
+   ],
+   [
+    "Intermediate",
+    "Count the paths instead of printing them."
+   ],
+   [
+    "Advanced",
+    "Return the paths as a list."
+   ]
+  ],
+  "summary": [
+   "true = open, false = river.",
+   "Destination check, then river check, then moves.",
+   "Indices run 0 to length-1.",
+   "Blocked cells prune the recursion tree."
+  ],
+  "related": [
+   "t6-2",
+   "t6-4"
+  ]
+ },
+ {
+  "id": "t6-4",
+  "title": "All four directions and backtracking",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 48-49)",
+  "simple": "If you may also go Up and Left, a path can circle back to a cell it already used and recurse forever. The fix is backtracking: mark a cell as used when you enter it, and **un-mark it when you leave** so other paths can use it.",
+  "detailed": [
+   "**Question:** the same 3 x 3 maze with the start at the top-left, the end at the bottom-right and arrows **U, D, L, R**. New moves: `if (r > 0) 'U'` and `if (c > 0) 'L'`. The code in bt-030 to bt-033 is `allPath(p, maze, r, c)` with four `if` blocks (D, R, U, L), the same base case and the same river check.",
+   "**The trouble.** The tree `(\"\", 0, 0)` -> `(D, 1, 0)` and `(R, 0, 1)`; then `(DD, 2, 0)`, `(DR, 1, 1)` and `(DU, 0, 0)` (circled red and crossed): `DU` returns to the start. The blue note says **cannot be an answer: do not move back the same path**. The program would go `DU DU DU ...` forever, ending in a stack overflow.",
+   "**How to solve?** *All cells that are visited, mark them as false so that it does not go there again.* The grid is redrawn with an `F` in every visited cell. When a call reaches an `F` cell it stops, so the repeated `DU` dies at once. Each branch of the tree then ends either at the destination (**Ans**, such as `DDRR`) or at a visited cell.",
+   "**One problem remains.** The *common sense* page: marking `false` means *I have that cell in my current path*. When that path is over (you are in another recursive call) those cells should **not** be false. *While you are moving back, you restore the maze as it was.*",
+   "**When do we go back?** *When the function is returned.* When you come out of the recursive function you are now in the **previous** recursive call, so **remake the cell as true**. Circled: **This is known as backtracking.** The page calls it a *very easy recursion question*.",
+   "**Code.** After the river check: `// i am considering this block in my path` then `maze[r][c] = false;`. After all four direction blocks: `// this line is where the function will be over, so before the function gets removed, also remove the changes that were made by that function` then `maze[r][c] = true;`."
+  ],
+  "why": "Backtracking (change, recurse, undo) is the core of N-Queens, sudoku, word search, array permutations and many other search problems.",
+  "internals": "`maze[r][c] = false` is a shared change. The recursion stack holds the current path, and the undo step makes the array look the same after each call returns, so sibling calls see a clean maze. Without the undo, the first complete path would block every later path. A 3 x 3 open grid has 12 such paths.",
+  "concepts": [
+   "Visited marking",
+   "Undo on return = backtracking",
+   "Shared state changed and restored",
+   "Infinite recursion and stack overflow"
+  ],
+  "review": [
+   "bt-040 contains small red notes (`DRD`, *no you can't...*) that are partly cut.",
+   "bt-035 and bt-036 are overlapping frames of the same drawing."
+  ],
+  "shots": [
+   [
+    "bt-029",
+    "Question: start and end",
+    "*Q:* a 3 x 3 grid (0-2) with a circle in the top-left and one in the bottom-right and arrows U, D, L, R.",
+    {}
+   ],
+   [
+    "bt-030",
+    "main with an all-true board",
+    "`boolean[][] board = { {true,true,true}, {true,true,true}, {true,true,true} };` and the call `allPath(p: \"\", board, r: 0, c: 0);`.",
+    {}
+   ],
+   [
+    "bt-031",
+    "Moves up and left",
+    "The grid with a circle in the middle cell and arrows pointing up and left. Right: the four directions U, D, L, R.",
+    {}
+   ],
+   [
+    "bt-032",
+    "allPath: D and R",
+    "`static void allPath(String p, boolean[][] maze, int r, int c)`: destination check, `if (!maze[r][c]) return;`, then the highlighted `if (r < maze.length - 1) allPath(p + 'D', maze, r+1, c);` and `if (c < maze[0].length - 1) allPath(p + 'R', maze, r, c+1);`.",
+    {}
+   ],
+   [
+    "bt-033",
+    "allPath: U and L",
+    "`if (r > 0) allPath(p + 'U', maze, r-1, c);` and `if (c > 0) allPath(p + 'L', maze, r, c-1);`.",
+    {}
+   ],
+   [
+    "bt-034",
+    "Tree and the loop",
+    "`(\"\", 0, 0)` -> `(D, 1, 0)` and `(R, 0, 1)`; `(D,1,0)` -> `(DD, 2, 0)`, `(DR, 1, 1)`, `(DU, 0, 0)` (circled red, crossed): it is back at the start.",
+    {}
+   ],
+   [
+    "bt-035",
+    "Same tree, more of the grid",
+    "The grid is drawn on the left with the red start and end, a black circle for the current cell, blue lines for the path; the same tree on the right.",
+    {}
+   ],
+   [
+    "bt-036",
+    "Cannot be an answer / how to solve",
+    "Blue note: *Cannot be an answer: Do not move back the same path.* Under `(DU, 0, 0)`: **How to solve?** *All cells that are visited, mark them as false so that it does not go there again.*",
+    {}
+   ],
+   [
+    "bt-037",
+    "Visited cells marked F",
+    "The grid now has `F` in the visited cells. The tree continues: `(DD, 2, 0)` -> `(DDR, 2, 1)` and `(DDU, 1, 0)` (circled).",
+    {}
+   ],
+   [
+    "bt-038",
+    "F cells and deeper branches",
+    "Grid with F in the left column and along the bottom row; tree: `(DDR, 2, 1)` -> `(DDRR, 2, 2)`, `(DDRU, 1, 1)`, `(DDRL, ...)`.",
+    {
+     "unclear": "The bottom of the tree is under the overlay."
+    }
+   ],
+   [
+    "bt-039",
+    "Ans: DDRR",
+    "`(DDRR, 2, 2)` circled with **Ans**. Other branches `(DDRU, 1, 1)` and `(DDRL, 2, 0)` continue or stop at an F cell.",
+    {
+     "unclear": "The bottom right is covered by the overlay."
+    }
+   ],
+   [
+    "bt-040",
+    "Problem: F stays set",
+    "The grid with a blue path and red arrows; red notes `DRD` and *no you can't...* are written near `(DR, 1, 1)`. The point being made: cells marked F while exploring one path stay F for the next branch.",
+    {
+     "unclear": "The small red notes are partly cut off."
+    }
+   ],
+   [
+    "bt-041",
+    "Lecture 49 header",
+    "Sidebar crop: 49. Backtracking Introduction + Maze Problems - Theory + Code + Tips Part 4, 22 min.",
+    {}
+   ],
+   [
+    "bt-042",
+    "Common sense",
+    "*Common sense:* marking false == *I have that cell in my current path*. So when that path is over, ex: you are in another recursion call, those cells should not be false. Red star: **While you are moving back, you restore the maze as it was.**",
+    {}
+   ],
+   [
+    "bt-043",
+    "Very easy recursion question",
+    "A small grid with F in `(0,0)`, `(1,0)`, `(2,0)`; right: *Very easy recursion ques!* *When do we go back? When the function is returned.*",
+    {}
+   ],
+   [
+    "bt-044",
+    "Function returned",
+    "The same page with an extra line: *When you come out of the recursive function -> you are now in the above recursion call.*",
+    {}
+   ],
+   [
+    "bt-045",
+    "This is known as backtracking",
+    "Adds: *Hence, re-make the cell as T.* and a large oval: **This is known as backtracking.**",
+    {}
+   ],
+   [
+    "bt-046",
+    "Code: mark the cell",
+    "After the river check: `// i am considering this block in my path` and `maze[r][c] = false;`, followed by the `D` and `R` blocks.",
+    {}
+   ],
+   [
+    "bt-047",
+    "Code: restore the cell",
+    "After the `L` block: `// this line is where the function will be over` and `// so before the function gets removed, also remove the changes that were made by that function` then `maze[r][c] = true;`.",
+    {
+     "unclear": "The video overlay covers the right end of the second comment."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "All paths with backtracking (D, R, U, L)",
+    "file": "t6-4/AllPaths.java",
+    "walk": [
+     [
+      "maze[r][c] = false;",
+      "Mark this cell as part of the current path."
+     ],
+     [
+      "allPath(p + 'D', ...) ... 'L'",
+      "Try all four directions."
+     ],
+     [
+      "maze[r][c] = true;",
+      "Undo: when the call is over, the cell is free again for other paths."
+     ],
+     [
+      "if (!maze[r][c]) return;",
+      "Stop on a river or on a cell already on the current path."
+     ]
+    ],
+    "flow": "The first path found is DDRR; later ones include DDRURD and RRDLLDRR. A 3 x 3 open grid has 12 paths in all.",
+    "edge": [
+     "Without the undo line only the first path is printed.",
+     "Without the mark line the recursion never ends (StackOverflowError).",
+     "The maze array is changed during the run, so do not share it between threads."
+    ]
+   }
+  ],
+  "uses": [
+   "Maze solving where other branches may reuse a cell.",
+   "Word search, N-Queens, sudoku, any search that changes state and undoes it."
+  ],
+  "mistakes": [
+   "Marking the cell but never restoring it.",
+   "Restoring the cell before the recursive calls instead of after.",
+   "Forgetting that the destination branch returns early, before the undo line."
+  ],
+  "practices": [
+   "Think change, recurse, undo as one unit.",
+   "Test with a tiny grid before a big one."
+  ],
+  "qa": [
+   [
+    "What is backtracking?",
+    "Making a choice, exploring, and then undoing the choice when the call returns."
+   ],
+   [
+    "When do we restore the cell?",
+    "When the function is returned, just before it is removed from the stack."
+   ],
+   [
+    "Why does the maze loop without marking?",
+    "U and L let a path return to a cell it already used."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Run the code without the undo line and look at the output."
+   ],
+   [
+    "Intermediate",
+    "Count the paths instead of printing."
+   ],
+   [
+    "Advanced",
+    "Return the shortest path only."
+   ]
+  ],
+  "summary": [
+   "Four directions can create loops.",
+   "Mark a cell when you enter it.",
+   "Un-mark it when the call returns: that is backtracking.",
+   "The same pattern solves many search problems."
+  ],
+  "related": [
+   "t6-3",
+   "t6-5"
+  ]
+ },
+ {
+  "id": "t6-5",
+  "title": "Print the path with step numbers",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 49)",
+  "simple": "Besides the string of moves (`DDRR`), print the maze as a matrix where each cell on the path shows its step number. Keep a `path` matrix and a `step` counter, write the step in each cell, print the matrix at the destination, and wipe the cell again when backtracking.",
+  "detailed": [
+   "**Question:** a 3 x 3 grid with `1, 2, 3` down the first column and `4, 5` in the bottom row (path `DDRR`), and a second grid for the path `DDRURD` with `1` to `7` on the cells.",
+   "**Steps (from the handwritten list):** (1) **take a step variable**, (2) **update the path array**, (3) **print it in the base condition**, (4) **backtrack**.",
+   "**Code.** `main`: `boolean[][] board` of all true, `int[][] path = new int[board.length][board[0].length];` and `allPathPrint(\"\", board, 0, 0, path, 1)` (the last argument is `step`). Base case: `path[r][c] = step;` then `for (int[] arr : path) System.out.println(Arrays.toString(arr));` then print `p` and an empty line, `return`. After the river check: `maze[r][c] = false; path[r][c] = step;`. The four direction calls pass `step + 1`. At the end `maze[r][c] = true;` and, as the document's hint says (*while you go back make zeros*), `path[r][c] = 0;`.",
+   "**Output in the video:** `[1, 0, 0] [2, 0, 0] [3, 4, 5]` with `DDRR`, then `[1, 0, 0] [2, 5, 6] ...` for the next path. Zeros mean the cell is not on that path."
+  ],
+  "why": "Showing the path inside the matrix makes it easy to check the algorithm, and it is a common way maze answers are printed in coding tests.",
+  "internals": "`step` is a plain `int` passed by value, so every call has its own copy and nothing needs undoing for it. `path` and `maze` are arrays shared by all calls, which is why both are restored on return. Printing costs O(R * C) per path.",
+  "concepts": [
+   "Passing state down: step + 1",
+   "Shared arrays need undoing",
+   "Reset the path cell to 0",
+   "Print in the base case"
+  ],
+  "review": [
+   "bt-053 (run output) is cropped at the right and bottom; the first printed matrices are readable.",
+   "The restore line `path[r][c] = 0;` is not visible in any frame; it is added from the document's hint and is needed for correct output."
+  ],
+  "shots": [
+   [
+    "bt-048",
+    "Question: number the path",
+    "`Q:` two grids. Left: cells `1, 2, 3` in the first column, `4, 5` in the bottom row; below it `DDRR` circled. Right: the path `DDRURD` with `1` (top), `2 5 6`, `3 4 7`.",
+    {}
+   ],
+   [
+    "bt-049",
+    "Checklist",
+    "Handwritten: **Take a step variable**, **Update the path array**, **Print it in base condition**, **Backtrack**.",
+    {
+     "unclear": "The last item is cut at the bottom of the frame."
+    }
+   ],
+   [
+    "bt-050",
+    "main",
+    "`boolean[][] board = {{true,true,true},{true,true,true},{true,true,true}}; int[][] path = new int[board.length][board[0].length]; allPathPrint(p: \"\", board, r: 0, c: 0, path, step: 1);` Imports `java.util.Arrays`.",
+    {}
+   ],
+   [
+    "bt-051",
+    "allPathPrint: base case",
+    "`static void allPathPrint(String p, boolean[][] maze, int r, int c, int[][] path, int step)`: at the destination `path[r][c] = step;` loop `for (int[] arr : path) System.out.println(Arrays.toString(arr));` then `println(p)`, `println()`, `return;`. Then `if (!maze[r][c]) return;`, the comment *i am considering this block in my path*, `maze[r][c] = false; path[r][c] = step;`.",
+    {
+     "unclear": "The video overlay covers the bottom right."
+    }
+   ],
+   [
+    "bt-052",
+    "Four moves and the undo",
+    "The four calls with `step + 1` (`D`, `R`, `U`, `L`), then the two comment lines and `maze[r][c] = true;`.",
+    {
+     "unclear": "The restore line `path[r][c] = 0;` is not visible in this frame."
+    }
+   ],
+   [
+    "bt-053",
+    "Run output",
+    "Console of `AllPaths`: `[1, 0, 0]`, `[2, 0, 0]`, `[3, 4, 5]`, `DDRR`, then a blank line and `[1, 0, 0]`, `[2, 5, 6]` ...",
+    {
+     "unclear": "The console is cropped."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Print every path with step numbers",
+    "file": "t6-5/AllPathsPrint.java",
+    "walk": [
+     [
+      "path[r][c] = step;",
+      "Write the step number into the cell."
+     ],
+     [
+      "step + 1",
+      "One more step for the next call; an int is copied, so no undo is needed."
+     ],
+     [
+      "Arrays.toString(arr)",
+      "Prints one row of the path matrix."
+     ],
+     [
+      "maze[r][c] = true; path[r][c] = 0;",
+      "Backtrack: free the cell and remove its number."
+     ]
+    ],
+    "flow": "First answer: DDRR with matrix [1,0,0] / [2,0,0] / [3,4,5]. Second: DDRURD with [1,0,0] / [2,5,6] / [3,4,7].",
+    "edge": [
+     "Forgetting `path[r][c] = 0` leaves old numbers in later matrices.",
+     "The destination cell must also get its step number before printing."
+    ]
+   }
+  ],
+  "uses": [
+   "Showing a solved maze, game-path replay.",
+   "Debugging any backtracking program by printing state."
+  ],
+  "mistakes": [
+   "Updating `path` but not resetting it.",
+   "Printing before writing the last step.",
+   "Using a global step counter without decrementing it."
+  ],
+  "practices": [
+   "Pass `step` as an argument instead of a global.",
+   "Print a blank line between answers to keep the output readable."
+  ],
+  "qa": [
+   [
+    "Why is step passed as a parameter?",
+    "Each call then has its own value, so it needs no undo."
+   ],
+   [
+    "Which things need undoing?",
+    "The shared arrays: `maze` and `path`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Print only the first path."
+   ],
+   [
+    "Intermediate",
+    "Count the paths and print the total."
+   ],
+   [
+    "Advanced",
+    "Print only the shortest path."
+   ]
+  ],
+  "summary": [
+   "Add a step counter and a path matrix.",
+   "Write the step on entry, print at the destination.",
+   "Undo both arrays on return.",
+   "Zeros in the matrix mean the cell is not used."
+  ],
+  "related": [
+   "t6-4"
+  ]
+ },
+ {
+  "id": "t6-6",
+  "title": "Letter combinations of a phone number",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 50)",
+  "simple": "Each digit on a phone keypad stands for some letters. Given a string of digits, list every word the digits could spell: take the first digit, try each of its letters, and recurse on the remaining digits.",
+  "detailed": [
+   "The sidebar shows **50. Recursion Google, Amazon Questions: Dice Throw, Letter Combinations of a Phone** (37 min). The question is LeetCode **17. Letter Combinations of a Phone Number** (Medium): given a string of digits `2-9`, return all possible letter combinations in any order; `1` maps to no letters. Examples: `\"23\"` gives `ad, ae, af, bd, be, bf, cd, ce, cf`; `\"\"` gives `[]`.",
+   "**The course's mapping (hand drawn).** `1 = abc`, `2 = def`, `3 = ghi`, `4 = jkl`, `5 = mno`, `6 = pqr`, `7 = stu`, `8 = vwx`, `9 = yz`. Each digit has 3 letters, so the letters for digit `d` start at index `(d - 1) * 3` counted from `a`. The note `a + 1 = b` shows that adding to a char moves to the next letter, and `range = [(digit - 1) * 3, digit * 3)`.",
+   "**Tree with processed / unprocessed.** From `(\"\" / \"12\")`: digit `1` gives `a / 2`, `b / 2`, `c / 2`; digit `2` then gives `ad, ae, af` (circled leaves) and so on. The red note: `d = 'a' + 3`, `e = 'a' + 4`, and **char to add = 'a' + (index)**.",
+   "**Code `pad(p, up)`:** base case prints `p`; `int digit = up.charAt(0) - '0';` (*this will convert '2' into 2*); `for (int i = (digit - 1) * 3; i < digit * 3; i++) { char ch = (char) ('a' + i); pad(p + ch, up.substring(1)); }`. `main` calls `pad(\"\", \"12\")`. The list version `padRet` creates `list`, loops the same way and does `list.addAll(padRet(p + ch, up.substring(1)))`, returning `list`.",
+   "**Correction for the real keypad.** The course mapping differs from LeetCode's (`2 = abc`, `3 = def`, `4 = ghi`, `5 = jkl`, `6 = mno`, `7 = pqrs`, `8 = tuv`, `9 = wxyz`). The formula `(digit - 1) * 3` cannot give 4 letters for 7 and 9, so for the real problem use a lookup table. The added example has `letterCombinations` with a table that returns `[]` for empty input."
+  ],
+  "why": "Choosing one option from each position (digits, letters, bits) is a very common interview pattern.",
+  "internals": "With n digits and 3 to 4 letters each, there are up to 4^n results of length n, so time is O(n * 4^n). Recursion depth is n. `charAt(0) - '0'` works because digit characters are consecutive in ASCII.",
+  "concepts": [
+   "Digit char to int: ch - '0'",
+   "Int to letter: (char)('a' + i)",
+   "Loop inside recursion",
+   "Table lookup for the real keypad"
+  ],
+  "review": [
+   "The mapping in bt-058 is a simplified one (1 = abc), not the real phone pad.",
+   "The red note in bt-061 is partly covered by the overlay.",
+   "The keypad picture is a LeetCode screenshot and is shown unmodified."
+  ],
+  "corrections": [
+   "The course's hand-drawn mapping `1=abc, 2=def, ... 9=yz` is not the real phone keypad. LeetCode 17 uses `2=abc, 3=def, 4=ghi, 5=jkl, 6=mno, 7=pqrs, 8=tuv, 9=wxyz` (see `letterCombinations` in the added example)."
+  ],
+  "shots": [
+   [
+    "bt-054",
+    "Lecture 50 header",
+    "Sidebar crop: 50. Recursion Google, Amazon Questions_ Dice Throw _ Letter Combinations of a Phon[e], 37 min.",
+    {}
+   ],
+   [
+    "bt-055",
+    "Keypad drawing and the index formula",
+    "Hand-drawn keypad: `abc`, `def`, `ghi`, then `jkl`, `mno`, `pqr`, then `stu`, `vwx`, `yz`, with small indexes in blue. On the right `ad, ae, bf ...`, `a + 1 = b`, and `digit`, `range = [(digit-1)*3, digit*3)`.",
+    {
+     "unclear": "The right-hand column is cropped and partly covered."
+    }
+   ],
+   [
+    "bt-056",
+    "LeetCode 17: statement",
+    "LeetCode page *17. Letter Combinations of a Phone Number* (Medium): *Given a string containing digits from 2-9 inclusive, return all possible letter combinations that the number could represent. Return the answer in any order.* A phone keypad image (1, 2 abc, 3 def, 4 ghi, 5 jkl, 6 mno, 7 pqrs, 8 tuv, 9 wxyz) below.",
+    {}
+   ],
+   [
+    "bt-057",
+    "LeetCode examples",
+    "*Example 1:* `digits = \"23\"` -> `[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]`. *Example 2:* `digits = \"\"` -> `[]`. *Example 3* is cut off.",
+    {}
+   ],
+   [
+    "bt-058",
+    "Course mapping",
+    "`1 abc`, `2 def`, `3 ghi`, `4 jkl`, `5 mno`, `6 pqr`, `7 stu`, `8 vwx`, `9 yz`, with `ad, ae, bf` partly visible at the top right.",
+    {
+     "unclear": "The top right is cropped."
+    }
+   ],
+   [
+    "bt-059",
+    "Tree for \"12\"",
+    "`(\"\" / \"12\")` with digit 1 circled in red; children `a / 2`, `b / 2`, `c / 2`; `a / 2` expands to `ad`, `ae`, `af` (circled).",
+    {}
+   ],
+   [
+    "bt-060",
+    "Same tree, closer",
+    "The same tree with the leaves `ad`, `ae`, `af` circled and the lower parts of the `b` and `c` branches drawn as small fans.",
+    {}
+   ],
+   [
+    "bt-061",
+    "Index to letter",
+    "Red notes: `d = 'a' + 3`, `e = 'a' + 4`, **char to add = 'a' + (index)**, with a range `0, 3` and an oval `0,1,2`; for the second digit the range is `3, 4, 5`.",
+    {
+     "unclear": "Part of the red writing is under the overlay."
+    }
+   ],
+   [
+    "bt-062",
+    "pad code",
+    "`main`: `pad(p: \"\", up: \"12\");` `static void pad(String p, String up)`: empty `up` prints `p` and returns; `int digit = up.charAt(0) - '0'; // this will convert '2' into 2`; `for (int i = (digit - 1) * 3; i < digit * 3; i++) { char ch = (char) ('a' + i); pad(p + ch, up.substring(1)); }`.",
+    {}
+   ],
+   [
+    "bt-063",
+    "padRet code",
+    "`ArrayList<String> padRet(String p, String up)`: base case returns a list with `p`; same `digit` line; `list = new ArrayList<>()`; the same `for` loop with `list.addAll(padRet(p + ch, up.substring(1)))`; `return list;`.",
+    {
+     "unclear": "The overlay covers the bottom right."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Phone keypad: course mapping and the real keypad",
+    "file": "t6-6/PhonePad.java",
+    "walk": [
+     [
+      "up.charAt(0) - '0'",
+      "Turns the character '2' into the number 2."
+     ],
+     [
+      "(digit - 1) * 3 .. digit * 3",
+      "The three letters of this digit in the course mapping."
+     ],
+     [
+      "(char) ('a' + i)",
+      "Convert an index back to a letter."
+     ],
+     [
+      "list.addAll(padRet(...))",
+      "Merge the results of all letters of this digit."
+     ],
+     [
+      "KEYS[...]",
+      "Lookup table for the real keypad, where 7 and 9 have four letters."
+     ]
+    ],
+    "flow": "pad(\"\", \"12\"): digit 1 -> a, b, c; each then takes d, e, f -> ad, ae, af, bd, be, bf, cd, ce, cf.",
+    "edge": [
+     "Empty input returns an empty list (not a list with an empty string).",
+     "Digits 0 and 1 have no letters on the real keypad."
+    ]
+   }
+  ],
+  "uses": [
+   "T9-style word suggestions.",
+   "Generating combinations from several groups."
+  ],
+  "mistakes": [
+   "Using the `(digit - 1) * 3` formula on the real keypad.",
+   "Returning `[\"\"]` for an empty input.",
+   "Forgetting `- '0'` and using the character code."
+  ],
+  "practices": [
+   "Use a lookup table when the groups have different sizes.",
+   "Convert the digit once at the top of each call."
+  ],
+  "qa": [
+   [
+    "Why `- '0'`?",
+    "Digit characters are consecutive in ASCII, so subtracting '0' gives the number."
+   ],
+   [
+    "How many results for \"23\"?",
+    "9 (3 x 3)."
+   ],
+   [
+    "What is the time complexity?",
+    "O(n * 4^n)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "List the combinations of \"2\"."
+   ],
+   [
+    "Intermediate",
+    "Solve LeetCode 17 with the table."
+   ],
+   [
+    "Advanced",
+    "Return only the combinations that are valid words."
+   ]
+  ],
+  "summary": [
+   "Pick a letter for the first digit, recurse on the rest.",
+   "`ch - '0'` gives the digit; `'a' + i` gives a letter.",
+   "The course mapping is simplified; the real keypad needs a table.",
+   "Empty input gives an empty list."
+  ],
+  "related": [
+   "t5-3",
+   "t6-7"
+  ]
+ },
+ {
+  "id": "t6-7",
+  "title": "Dice throw combinations",
+  "source": "8-BACKTRACKING&MAGEPROBLEMS.docx (Lecture 50)",
+  "simple": "You throw a die (faces 1 to 6) one or more times and want the total to be exactly the target. List every sequence of throws: for target 4 they are `1111, 112, 121, 13, 211, 22, 31, 4`.",
+  "detailed": [
+   "**Amazon question:** `4 -> [1, 2, 3, 4, 5, 6]` (die faces). The answer is a list of **combinations**: `[4, 22, 112, 31, ...]`. The note: *taking something, ignoring something*.",
+   "**Tree.** Start with `(\"\", 4)` (processed string and the remaining target). Throwing a 1 gives `1 / 3`, a 2 gives `2 / 2`, a 3 gives `3 / 1`, a 4 gives `4 / 0`. `4 / 0` is an answer; `1 / 3` splits again into `1 / 2`, `12 / 1`, `13 / 0` and so on. Red annotations: **list.addAll** and **sum** (gather the answers from below).",
+   "**Code `dice(p, target)`:** `if (target == 0) { System.out.println(p); return; }`; `for (int i = 1; i <= 6 && i <= target; i++) dice(p + i, target - i);`. The `i <= target` part stops you from throwing more than what is left. `main` calls `dice(\"\", 4)`. The run prints `1111`, `112`, `121`, `13`, `211`, `22`, `31`, `4`.",
+   "**Returning a list:** `diceRet(p, target)` creates a list for the base case, otherwise `list = new ArrayList<>()`, loop `list.addAll(diceRet(p + i, target - i))`, `return list`.",
+   "**Variable faces:** `diceFace(p, target, face)` uses `i <= face && i <= target` so the die can have any number of faces; the returning form is `diceFaceRet`."
+  ],
+  "why": "This is a **compositions of a number** problem. The pick-one-of-n choice inside a loop is the model for coin change, climbing stairs and many dynamic-programming problems.",
+  "internals": "The recursion tree branches up to `face` ways per level and its depth is at most `target` (all throws equal 1). When faces >= target there are 2^(target-1) results. Strings are rebuilt on every call.",
+  "concepts": [
+   "Compositions of a number",
+   "Loop inside recursion",
+   "Target shrinks to 0",
+   "Limit by face and by what is left"
+  ],
+  "review": [
+   "bt-064 and bt-065 are consecutive frames of the same page.",
+   "bt-066 is an IntelliJ screenshot with line numbers; its package name is `com.kunal.strings`.",
+   "The node labels in bt-065 are small and partly under the overlay."
+  ],
+  "shots": [
+   [
+    "bt-064",
+    "Amazon question",
+    "*Amazon:* `4 -> [1,2,3,4,5,6]` (die faces). `Ans: [4, 22, 112, 31, ...]` with *Combinations* circled and *taking something, ignoring something*.",
+    {}
+   ],
+   [
+    "bt-065",
+    "Tree for target 4",
+    "Top node `4 / 4`... children `1 / 3`, `2 / 2`, `3 / 1`, `4 / 0`; `1 / 3` -> `1 / 2`, `12 / 1`, `13 / 0`. Red notes: *list.addAll*, *sum*.",
+    {
+     "unclear": "The handwriting and the video overlay make the node labels hard to read exactly."
+    }
+   ],
+   [
+    "bt-066",
+    "dice code",
+    "`class Dice` with `main` calling `dice(p: \"\", target: 4)`. `static void dice(String p, int target)`: `if (target == 0) { println(p); return; }`; `for (int i = 1; i <= 6 && i <= target; i++) dice(p + i, target - i);`.",
+    {}
+   ],
+   [
+    "bt-067",
+    "Run output",
+    "Console of `Dice`: `1111`, `112`, `121`, `13`, `211`, `22`, `31`, `4`.",
+    {}
+   ],
+   [
+    "bt-068",
+    "diceRet",
+    "`ArrayList<String> diceRet(String p, int target)`: base case returns a list with `p`; `list = new ArrayList<>(); for (int i = 1; i <= 6 && i <= target; i++) list.addAll(diceRet(p + i, target - i)); return list;`.",
+    {}
+   ],
+   [
+    "bt-069",
+    "diceFace",
+    "`static void diceFace(String p, int target, int face)`: the loop condition is `i <= face && i <= target`; the call `diceFace(p + i, target - i, face)`.",
+    {}
+   ],
+   [
+    "bt-070",
+    "diceFaceRet",
+    "`ArrayList<String> diceFaceRet(String p, int target, int face)`: base case returns a list with `p`; loop with `i <= face && i <= target`; `list.addAll(diceFaceRet(p + i, target - i, face))`; `return list`.",
+    {}
+   ]
+  ],
+  "code": [
+   {
+    "title": "Dice throw: print, return, any number of faces",
+    "file": "t6-7/Dice.java",
+    "walk": [
+     [
+      "target == 0",
+      "Exactly reached the sum: this sequence is an answer."
+     ],
+     [
+      "i <= 6 && i <= target",
+      "Faces are 1 to 6, but never throw more than what is left."
+     ],
+     [
+      "dice(p + i, target - i)",
+      "Record the throw and reduce the target."
+     ],
+     [
+      "diceFace(..., face)",
+      "The same code with the number of faces as a parameter."
+     ]
+    ],
+    "flow": "dice(\"\", 4): 1 -> target 3 -> 1 -> 2 -> 1 -> 1 = 1111; ... ends with 4 -> target 0 = 4. Eight sequences in all.",
+    "edge": [
+     "`target = 0` returns one empty sequence.",
+     "With 3 faces, target 4 has 7 sequences (the `4` is gone)."
+    ]
+   }
+  ],
+  "uses": [
+   "Coin change and stairs-climbing counts (the same shape).",
+   "Counting ways to reach a sum."
+  ],
+  "mistakes": [
+   "Looping to 6 without `i <= target` (the target goes negative and never reaches 0).",
+   "Using `target < 0` as a base case instead of limiting the loop."
+  ],
+  "practices": [
+   "Let the loop condition prevent bad calls instead of checking after the call.",
+   "Generalise a constant like 6 into a parameter."
+  ],
+  "qa": [
+   [
+    "How many sequences for target 4 with a six-sided die?",
+    "8."
+   ],
+   [
+    "Why `i <= target`?",
+    "A throw larger than the remaining target can never add up to exactly the target."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "List the sequences for target 3."
+   ],
+   [
+    "Intermediate",
+    "Count the sequences instead of printing them."
+   ],
+   [
+    "Advanced",
+    "Memoise the count for a large target."
+   ]
+  ],
+  "summary": [
+   "Each level throws the die once.",
+   "Stop when the target is exactly 0.",
+   "Limit each throw by the faces and the remaining target.",
+   "Print or collect the sequences."
+  ],
+  "related": [
+   "t6-6",
+   "t5-3"
+  ]
+ }
+]

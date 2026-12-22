@@ -1,0 +1,1018 @@
+[
+ {
+  "id": "t16-1",
+  "title": "Searching a matrix sorted by rows and columns",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 90, Part 1)",
+  "simple": "If every row and every column is sorted, start at the **top-right corner**: each comparison removes a whole row or a whole column.",
+  "detailed": [
+   "First the unsorted case: loop over all rows and columns and compare. `N x N` items means `O(N^2)` checks, written on the board as \"don't worry\" because that is the baseline.",
+   "Now the matrix is sorted row-wise and column-wise. Stand at the top-right item. Case 1: equal to the target, answer found. Case 2: smaller than the target, so everything left of it in the row is smaller too: go down (`r++`). Case 3: bigger than the target, so everything below it in the column is bigger too: go left (`c--`).",
+   "Each step eliminates one row or one column, so at most `N + N` steps: `O(N)`."
+  ],
+  "why": "A very common interview question (LeetCode 240 is the same idea). It shows that \"sorted\" does not always mean \"binary search\"; a clever starting point can beat it.",
+  "internals": "At most `rows + cols` iterations, `O(R + C)` time, `O(1)` space.",
+  "concepts": [
+   "row and column sorted",
+   "top-right corner",
+   "eliminate a row or a column"
+  ],
+  "corrections": [
+   "The course writes `c = matrix.length - 1`, which is right only for a square matrix. Use `matrix[0].length - 1`."
+  ],
+  "review": [
+   "b2d-002: the matrix values are small handwriting; read visually."
+  ],
+  "shots": [
+   [
+    "b2d-001",
+    "Section 18 lecture list",
+    "Section 18: Binary Search in 2D Arrays, 5 lectures, 2 hr 31 min: lectures 90 and 91 (2D binary search), 92 Bubble Sort, 93 Selection Sort, 94 Insertion Sort. Lecture 90 is highlighted."
+   ],
+   [
+    "b2d-002",
+    "Searching in a matrix (brute force)",
+    "A 3 x 3 matrix with `target = 91`. Two nested loops over rows and columns, `if (arr[r][c] == target)`, answer `[1,2]`, otherwise `return -1`. The cost is `N * N = N^2 = O(N^2)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-003",
+    "Row-wise and column-wise sorted",
+    "The question: a matrix sorted row-wise and column-wise, `target = 37`. Case 1: `element == target` means answer found. Case 2: `element < target` ...",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-004",
+    "The three cases",
+    "Case 2: `element < target` moves `r++`. Case 3: `element > target` moves the other way. Total steps `N + N = 2N`, so `O(N)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-005",
+    "Code: main",
+    "`RowColMatrix` with a 4 x 4 matrix and `search(arr, target: 49)`."
+   ],
+   [
+    "b2d-006",
+    "Code: search",
+    "`r = 0`, `c = matrix.length - 1`, `while (r < matrix.length && c >= 0)`: return `{r, c}` on a match, `r++` if the item is smaller than the target, else `c--`. Finally `return {-1, -1}`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Row and column sorted matrix",
+    "file": "t16-1/RowColMatrix.java",
+    "walk": [
+     [
+      "int r = 0, c = matrix.length - 1;",
+      "Top-right corner. For a non-square matrix use `matrix[0].length - 1`."
+     ],
+     [
+      "if (matrix[r][c] < target) r++;",
+      "Too small, and the whole row to its left is smaller: drop the row."
+     ],
+     [
+      "else c--;",
+      "Too big, and the whole column below is bigger: drop the column."
+     ]
+    ],
+    "flow": "49 is found at `[2, 3]`, 37 at `[2, 2]`, 99 gives `[-1, -1]`.",
+    "edge": [
+     "Empty matrix: guard it before indexing."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Starting at the top-left: both neighbours are bigger, so you cannot decide where to go.",
+   "Confusing this with binary search: it is `O(R + C)`, not `O(log)`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why the top-right (or bottom-left) corner?",
+    "Only those corners have one direction that gets bigger and the other that gets smaller."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Do the same from the bottom-left corner."
+   ],
+   [
+    "Intermediate",
+    "Count the cells visited for target 33 in the 4 x 4 example."
+   ]
+  ],
+  "summary": [
+   "Start top-right.",
+   "Smaller: go down. Bigger: go left.",
+   "`O(R + C)`."
+  ],
+  "related": [
+   "t16-2",
+   "t14-1"
+  ]
+ },
+ {
+  "id": "t16-2",
+  "title": "Binary search in a strictly sorted matrix",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 91, Part 2)",
+  "simple": "When each row starts after the previous row ends (a fully sorted matrix), binary search the middle **column** to remove rows, then binary search the last two rows.",
+  "detailed": [
+   "Take the middle column and run binary search on it. With `mid` the middle row: if the item equals the target, done. If it is bigger than the target, ignore the rows **below**. If it is smaller, ignore the rows **above**.",
+   "Keep going while more than two rows remain. At the end exactly two rows are left.",
+   "Check the middle column of those two rows (1). Then the target must be in one of four parts: left half of row 1, right half of row 1, left half of row 2, right half of row 2. Run a normal binary search on that part.",
+   "Time `O(log R + log C)`, written on the board as `log(N) + log(M)`."
+  ],
+  "why": "It reaches a result faster than the corner walk (`O(R + C)`) when the whole matrix is in order.",
+  "internals": "The row loop halves the number of rows, then one binary search on one row part: `O(log R + log C)`, `O(1)` space.",
+  "concepts": [
+   "strictly sorted matrix",
+   "middle column",
+   "two rows left",
+   "four parts"
+  ],
+  "corrections": [
+   "The course checks `rStart` and `rStart + 1` only after the loop. If the matrix has just one column, `matrix[rStart][cMid - 1]` is out of bounds (`cMid` is 0). Treat one column as a plain array search."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "b2d-007",
+    "Lecture 91",
+    "Binary Search in 2D Arrays Part 2 (35 min)."
+   ],
+   [
+    "b2d-008",
+    "The problem",
+    "Search in a sorted matrix with `1 ... 16` in order, `target = 2`. Take the middle column and perform BS on it: `mid = 6`, and `6 > 2`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-009",
+    "6 is bigger than 2",
+    "Everything below the row of 6 is bigger than 2 as well, so those rows are crossed out.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-010",
+    "The three cases",
+    "1) `element == target`: answer. 2) `element > target`: ignore the rows below. `rStart` and `rEnd` mark the row range.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-011",
+    "Element smaller than target",
+    "3) `element < target`: ignore the rows above. In the end 2 rows are remaining. First check whether the middle column you are at contains the answer, here `[2, 6]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-012",
+    "Four parts, target 3",
+    "With `target = 3` and rows `[1,2,3,4]` and `[5,6,7,8]` left: the middle column is excluded and the left parts are crossed out, leaving the right-hand part of row 1.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-013",
+    "Consider the four parts",
+    "Step 2 is to consider the four parts. Total time `log(N) + log(M)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-014",
+    "Code: main and binarySearch signature",
+    "`SortedMatrix.main` with a 3 x 3 matrix and `search(arr, target: 9)`, and the comment \"search in the row provided between the cols provided\" above `binarySearch(matrix, row, cStart, cEnd, target)`."
+   ],
+   [
+    "b2d-015",
+    "Code: binarySearch",
+    "A normal binary search on one row, `cStart`..`cEnd`, returning `{row, mid}`."
+   ],
+   [
+    "b2d-016",
+    "Code: binarySearch (close up)",
+    "The same method, zoomed: the `else` branch sets `cEnd = mid - 1`, ending with `return {-1, -1}`."
+   ],
+   [
+    "b2d-017",
+    "Code: search, set-up",
+    "`rows`, `cols = matrix[0].length` (be cautious, the matrix may be empty). If `rows == 1` return `binarySearch(matrix, 0, 0, cols - 1, target)`. Then `rStart = 0`, `rEnd = rows - 1`, `cMid = cols / 2`."
+   ],
+   [
+    "b2d-018",
+    "Code: shrink the rows",
+    "`while (rStart < (rEnd - 1))` runs until 2 rows remain. Equal returns `{mid, cMid}`; smaller sets `rStart = mid`; bigger sets `rEnd = mid`."
+   ],
+   [
+    "b2d-019",
+    "Code: the two rows",
+    "Check whether `cMid` of either row equals the target."
+   ],
+   [
+    "b2d-020",
+    "Code: the four halves",
+    "`target <= matrix[rStart][cMid-1]`: first half, `binarySearch(matrix, rStart, 0, cMid-1, ...)`. `target >= matrix[rStart][cMid+1]` and `<= matrix[rStart][cols-1]`: second half. Third half: `rStart + 1`, `0 .. cMid-1`. Else the fourth half: `rStart + 1`, `cMid + 1 .. cols-1`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Binary search in a sorted matrix",
+    "file": "t16-2/SortedMatrix.java",
+    "walk": [
+     [
+      "if (rows == 1) return binarySearch(...)",
+      "One row is a plain array."
+     ],
+     [
+      "while (rStart < (rEnd - 1))",
+      "Stop when two rows remain."
+     ],
+     [
+      "if (matrix[mid][cMid] < target) rStart = mid;",
+      "Not `mid + 1`: this row might still hold the target in its left or right part."
+     ],
+     [
+      "if (matrix[rStart][cMid] == target)",
+      "Check the middle column of both remaining rows before splitting into parts."
+     ],
+     [
+      "return binarySearch(matrix, rStart + 1, cMid + 1, cols - 1, target);",
+      "The fourth part is the only one left."
+     ]
+    ],
+    "flow": "Looks up 2, 6, 11, 16, 1 and 14 (all found) and 17 (-1).",
+    "edge": [
+     "The four-part step reads `cMid - 1`, so it needs at least 2 columns. A one-column matrix needs its own check."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `rStart = mid + 1` and losing a row that can still contain the target.",
+   "Forgetting to test the middle column of the last two rows."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How is this different from the previous topic?",
+    "The previous matrix is sorted by rows and by columns only. Here the whole matrix is one long sorted sequence, so a stronger `O(log)` search is possible."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Treat the matrix as one sorted array of `R * C` items and binary search with `mid / cols` and `mid % cols`. Compare."
+   ]
+  ],
+  "summary": [
+   "Binary search the middle column to drop rows.",
+   "Two rows remain: test the middle, then four parts.",
+   "`O(log R + log C)`."
+  ],
+  "related": [
+   "t16-1"
+  ]
+ },
+ {
+  "id": "t16-3",
+  "title": "Bubble sort: the idea",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 92)",
+  "simple": "Compare neighbours and swap them if they are in the wrong order. After each pass the largest remaining item has \"bubbled\" to the end.",
+  "detailed": [
+   "Take `[3,1,5,4,2]`: compare `3,1` (swap), `3,5` (ok), `5,4` (swap), `5,2` (swap). After pass 1 the array is `[1,3,4,2,5]` and 5, the largest, is at the end.",
+   "After pass 2 the second largest is at the second last index: `[1,3,2,4,5]`.",
+   "`i` is the pass counter and `j` is the inner loop. In pass `i` the inner loop only has to look at the first `length - i` items (`j < length - i`), because the last `i` items are already in place.",
+   "The inner loop therefore shrinks each pass: 4, 3, 2, 1 comparisons."
+  ],
+  "why": "It is the simplest sort to explain and the base for understanding the other `O(N^2)` sorts.",
+  "internals": "`N - 1` passes. Pass `i` makes `N - i - 1` comparisons. In place, so `O(1)` extra space.",
+  "concepts": [
+   "pass",
+   "adjacent swap",
+   "largest to the end",
+   "sorted suffix"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "b2d-021",
+    "Lecture 92",
+    "Bubble Sort Algorithm - Theory + Code (46 min)."
+   ],
+   [
+    "b2d-022",
+    "One pass",
+    "`3,1,5,4,2` becomes `1,3,5,4,2`, then `1,3,4,5,2`, then `1,3,4,2,5`: each red curve is one swap of two neighbours. The side note asks \"Why?\".",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-023",
+    "Second pass",
+    "`1,3,4,2,5`: with pass no. 2 the 2nd largest element is at the 2nd index from the last. The result is `1,3,2,4,5`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-024",
+    "What the first pass guarantees",
+    "With the first pass through the array, the largest element came to the end."
+   ],
+   [
+    "b2d-025",
+    "i and j",
+    "`i` is the counter of passes, `j` is the internal loop. `i = 0` is the first pass; `j` walks along the array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-026",
+    "Second pass limit",
+    "For `i = 1` (second pass) `j` goes up to `length - i` (that is `5 - 1 = 4`), or `<= len - i - 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-027",
+    "Third pass",
+    "For `i = 2`: only the first three items `[1,3,2]` are checked; `4, 5` are already sorted. The `j` loop will only check the unsorted part.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [],
+  "uses": [],
+  "mistakes": [
+   "Running the inner loop to `length` every pass: it wastes work and, with `arr[j + 1]`, can go out of bounds.",
+   "Stopping after `N - 2` passes and missing the last swap."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "After pass `k`, which items are in their final place?",
+    "The `k` largest ones, at the end of the array."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Write out every pass for `[5,1,4,2,8]`."
+   ]
+  ],
+  "summary": [
+   "Each pass fixes one item at the end.",
+   "Inner loop shrinks: `j < length - i`."
+  ],
+  "related": [
+   "t16-4",
+   "t16-5"
+  ]
+ },
+ {
+  "id": "t16-4",
+  "title": "Bubble sort: complexity and stability",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 92)",
+  "simple": "Space `O(1)`. Time `O(N)` at best (already sorted, with an early exit) and `O(N^2)` at worst (reverse order). Bubble sort is stable.",
+  "detailed": [
+   "**Space:** no extra array is needed, so `O(1)` constant. Algorithms that sort inside the same array are called **in-place**.",
+   "**Best case `O(N)`:** the array is sorted. In the first pass `j` never swaps, which proves the array is sorted, so stop. That one pass makes `N - 1` comparisons.",
+   "**Worst case `O(N^2)`:** the array is sorted in the opposite order. Total comparisons `(N-1) + (N-2) + ... + 1 = N(N-1)/2`, and the constant and the lower term are dropped.",
+   "**Growth:** if the size doubles, the comparisons grow about four times (the board compares 50 and 100 items).",
+   "**Stable:** equal items keep their original relative order, because bubble sort only swaps when the left item is strictly bigger."
+  ],
+  "why": "Complexity and stability are the usual follow-up questions about any sort.",
+  "internals": "Worst-case swaps in pass 1 are `N - 1` (the board traces `[5,4,3,2,1]`). Total comparisons are `N(N-1)/2`.",
+  "concepts": [
+   "in-place",
+   "best O(N)",
+   "worst O(N^2)",
+   "stable sort"
+  ],
+  "corrections": [
+   "Screenshots 35-36 mix a specific `N = 5` (four passes) with a general `N` in one line of algebra. The clean version: the sum `1 + 2 + ... + (N-1)` equals `N(N-1)/2`, which is `O(N^2)`."
+  ],
+  "review": [
+   "b2d-029: the numbers in the comparison table (10,000 / 2,500, 100 / 50) are small handwriting; read visually."
+  ],
+  "shots": [
+   [
+    "b2d-028",
+    "Space and time complexity",
+    "Space complexity is `O(1)`, constant: no extra space required, so there is no copying of the array. This is also called an in-place sorting algorithm. Time complexity: best case `O(N)` when sorted; worst case `O(N^2)`...",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-029",
+    "Number of comparisons",
+    "Worst case `O(N^2)` when the array is sorted in the opposite order. Comparing sizes: 100 items need 10,000 comparisons and 50 items need 2,500. As the size of the array grows, the number of comparisons also grows.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-030",
+    "Best case",
+    "`[1,2,3,4,5]`, `i = 0`, one pass. NOTE: when `j` never swaps for a value of `i`, it means the array is sorted, hence you can stop the program. Best case comparisons = N.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-031",
+    "Worst case set-up",
+    "`[5,4,3,2,1]` with `i = 0` and `j` at the start; the first comparison swaps 5 and 4.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-032",
+    "Swaps in pass 1",
+    "`[4,3,2,1,5]` after the first pass: `N - 1` swaps.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-033",
+    "Second pass",
+    "The 5 is already sorted, so the `j` loop only runs for the first four items.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-034",
+    "Third and fourth pass",
+    "Pass 3 has `N - 3` comparisons and pass 4 has `N - 4`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-035",
+    "Adding the comparisons",
+    "Total comparisons `= (N-1) + (N-2) + (N-3) + (N-4) = 4N - (1+2+3+4)`; for `N = 5` the bracket is 10.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-036",
+    "The algebra",
+    "Rewrites the sum with `N(N+1)/2` and simplifies towards `N^2`.",
+    {
+     "unclear": "The algebra mixes `N = 5` with a general `N`; the correct result is `N(N-1)/2`."
+    }
+   ],
+   [
+    "b2d-037",
+    "Stability: the example",
+    "`[10, 20, 20, 30, 10]` is sorted into `[10, 10, 20, 20, 30]`. The two 10s are drawn as a black ball and a red ball.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-038",
+    "Stability: the rule",
+    "In the original array the black ball of 10 was before the red ball of 10, and in the sorted array this order is maintained. That is what **stable** means.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [],
+  "uses": [],
+  "mistakes": [
+   "Claiming the best case is `O(N)` without the `swapped` early exit: without it bubble sort is always `O(N^2)`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What does stable mean?",
+    "Two equal items stay in the same relative order after sorting."
+   ],
+   [
+    "Is bubble sort adaptive?",
+    "Yes with the `swapped` flag: almost sorted input costs close to `O(N)`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Show that `[2, 2', 1]` stays in order `2, 2'` after bubble sort."
+   ]
+  ],
+  "summary": [
+   "`O(1)` space, in place.",
+   "Best `O(N)`, worst `O(N^2)`.",
+   "Stable."
+  ],
+  "related": [
+   "t16-3",
+   "t16-5"
+  ]
+ },
+ {
+  "id": "t16-5",
+  "title": "Bubble sort in Java",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 92)",
+  "simple": "Two loops and an optimisation: if a whole pass swaps nothing, stop.",
+  "detailed": [
+   "The outer loop runs the passes. The inner loop starts at `j = 1` and goes up to `j < arr.length - i`.",
+   "`if (arr[j] < arr[j - 1])` swap with a temporary variable.",
+   "A boolean `swapped` is reset to `false` at the start of every pass and set to `true` at every swap. If it is still `false` after a pass the array is sorted: `break`."
+  ],
+  "why": "This is the version you would write in an interview, together with the early exit.",
+  "internals": "`O(N^2)` worst case, `O(N)` best case, `O(1)` space.",
+  "concepts": [
+   "`swapped` flag",
+   "swap with temp"
+  ],
+  "corrections": [
+   "The outer loop runs `arr.length` times, but `arr.length - 1` passes are enough. The extra pass is harmless because the `swapped` flag stops it."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "b2d-039",
+    "The method",
+    "`bubble(int[] arr)` with a comment: run the steps `n-1` times; for each step the max item will come at the last respective index; swap if the item is smaller than the previous item."
+   ],
+   [
+    "b2d-040",
+    "The `swapped` flag",
+    "`swapped = false` at the top of each pass, `swapped = true` after a swap, and `if (!swapped) break;` with the comment: if you did not swap for a particular value of `i`, it means the array is sorted."
+   ],
+   [
+    "b2d-041",
+    "Testing the best case",
+    "`main` calls `bubble(arr)` on `{1,2,3,4,5}` and prints it, to see that the loop stops after one pass."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Bubble sort",
+    "file": "t16-5/BubbleSort.java",
+    "walk": [
+     [
+      "for (int j = 1; j < arr.length - i; j++)",
+      "Skips the last `i` items, which are already placed."
+     ],
+     [
+      "if (arr[j] < arr[j - 1])",
+      "Strict `<`, so equal items are never swapped (this keeps it stable)."
+     ],
+     [
+      "if (!swapped) break;",
+      "No swap in a full pass: sorted."
+     ]
+    ],
+    "flow": "All three arrays print `[1, 2, 3, 4, 5]`; the sorted one stops after one pass.",
+    "edge": [
+     "Empty or one item: the loops do no work."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `<=` in the comparison: it swaps equal items and makes the sort unstable."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why start `j` at 1?",
+    "The code compares `arr[j]` with `arr[j - 1]`, so `j - 1` must be a valid index."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Sort descending by changing one operator, then check it is still stable."
+   ]
+  ],
+  "summary": [
+   "Compare neighbours, swap, stop early if no swap."
+  ],
+  "related": [
+   "t16-4",
+   "t16-6"
+  ]
+ },
+ {
+  "id": "t16-6",
+  "title": "Selection sort",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 93)",
+  "simple": "Find the largest item in the unsorted part and swap it with the last position of that part. Repeat on a part that is one shorter.",
+  "detailed": [
+   "`[4,5,1,2,3]`: the max is 5; swap it with the last item: `[4,3,1,2,5]`. Now the unsorted part is the first four: max 4, swap with the last of those: `[2,3,1,4,5]`. And so on.",
+   "In step `i` (from 0) the unsorted part is `0 .. length - i - 1`. `last = arr.length - i - 1`, `maxIndex = getMaxIndex(arr, 0, last)`, then `swap(arr, maxIndex, last)`.",
+   "Total comparisons: `0 + 1 + 2 + ... + (n - 1) = n(n - 1) / 2`, so `O(N^2)`. It makes at most `N - 1` swaps.",
+   "Best and worst case are both `O(N^2)` (it always scans the whole unsorted part). It is **not stable**. It performs well on small lists."
+  ],
+  "why": "It is easy to write and does the fewest swaps of the simple sorts, which matters when writing is costly.",
+  "internals": "`O(1)` extra space, `O(N^2)` comparisons whatever the input.",
+  "concepts": [
+   "select the max",
+   "swap into place",
+   "not stable",
+   "always O(N^2)"
+  ],
+  "corrections": [
+   "Screenshot 51: `main` calls `bubble(arr)` although the lecture is about selection sort. Replace it with `selection(arr)` when you run it."
+  ],
+  "review": [
+   "b2d-047: the stability box is blank at first; screenshot 48 completes it."
+  ],
+  "shots": [
+   [
+    "b2d-042",
+    "Lecture 93",
+    "Selection Sort Algorithm - Theory + Code (18 min)."
+   ],
+   [
+    "b2d-043",
+    "Selection sort",
+    "`[4,5,1,2,3]`: the circled max 5 is swapped with the correct index. Then `[4,3,1,2,5]`, `[2,3,1,4,5]`, ...",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-044",
+    "The steps by length",
+    "Step 1 works on `n - 1`, step 2 on `n - 2`, `n - 3`, `n - 4`. On the right the same run is written as the array after each swap.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-045",
+    "Total comparisons",
+    "`0 + 1 + 2 + ... + (n - 1)`, which is `(n - 1) * (n - 1 + 1) / 2`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-046",
+    "The result",
+    "`n(n - 1) / 2 = O(n^2)`. The margin asks why constants are removed and why the lesser terms do not dominate.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-047",
+    "The summary box (part 1)",
+    "Worst case `O(N^2)`, best case `O(N^2)`, stable = (blank).",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-048",
+    "The summary box (done)",
+    "Stable = No. \"It performs well on small lists / arrays.\"",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-049",
+    "All the steps on one page",
+    "`i = 0` to `i = 3`: `n - 1`, `n - 2`, `n - 3` and the last two items. Each step sends the max of the unsorted part to its right end.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-050",
+    "Code: the loop",
+    "`selection`: `for (int i = 0; ...)`, comment \"find the max item in the remaining array and swap with the correct index\", `last = arr.length - i - 1`, `maxIndex = getMaxIndex(arr, 0, last)`."
+   ],
+   [
+    "b2d-051",
+    "Code: the helpers",
+    "The whole class: `main` with `{3,1,5,4,2}`, `selection`, and `swap(arr, first, second)` using a temporary variable.",
+    {
+     "unclear": "`main` still calls `bubble(arr)` here, left over from the previous lecture."
+    }
+   ],
+   [
+    "b2d-052",
+    "Debugger: swap",
+    "Debugging `arr = [2, -32, 0, 78, 1]`, `i = 0`, `last = 4`. The highlighted line calls `getMaxIndex(arr, start: 0, last)` and the next one `swap(arr, maxIndex, last)`."
+   ],
+   [
+    "b2d-053",
+    "Debugger: getMaxIndex",
+    "`max = start`, then `for (i = start; i <= end; i++)` with `if (arr[max] < arr[i]) max = i;`. At `i = 4`, `max` is 3, the index of 78."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Selection sort",
+    "file": "t16-6/SelectionSort.java",
+    "walk": [
+     [
+      "int last = arr.length - i - 1;",
+      "Last index of the unsorted part."
+     ],
+     [
+      "int maxIndex = getMaxIndex(arr, 0, last);",
+      "Scan the unsorted part for the biggest item."
+     ],
+     [
+      "swap(arr, maxIndex, last);",
+      "Put it at the end of the unsorted part."
+     ],
+     [
+      "if (arr[max] < arr[i]) max = i;",
+      "Strict `<`: the first of equal maxima wins."
+     ]
+    ],
+    "flow": "Prints `[1, 2, 3, 4, 5]` and `[-32, 0, 1, 2, 78]`.",
+    "edge": [
+     "Already sorted input still does all the scans."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Believing selection sort is stable. Example: `[5a, 5b, 1]`. The first max is `5a` (index 0), which is swapped with the last item `1`, giving `[1, 5b, 5a]`: the two 5s changed order."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How many swaps does selection sort make?",
+    "At most `N - 1`, one per pass."
+   ],
+   [
+    "Why is the best case also `O(N^2)`?",
+    "It scans the whole unsorted part to find the max, even if the array is already sorted."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Change the code to select the **min** and put it at the front."
+   ],
+   [
+    "Advanced",
+    "Make it stable by shifting items instead of swapping."
+   ]
+  ],
+  "summary": [
+   "Max of unsorted part goes to the end.",
+   "`O(N^2)` always, `O(1)` space, not stable."
+  ],
+  "related": [
+   "t16-5",
+   "t16-7"
+  ]
+ },
+ {
+  "id": "t16-7",
+  "title": "Insertion sort",
+  "source": "18-BINARY SEARCH IN 2D ARRAY.docx (lecture 94)",
+  "simple": "Keep the left part sorted. Take the next item and slide it left until it sits in the right place.",
+  "detailed": [
+   "For every index put that index's element at the correct place in the left-hand side (LHS). After pass 1 the first two items are sorted, after pass 2 the first three, and so on.",
+   "Loops: `for i = 0 .. n - 2`, `for j = i + 1; j > 0; j--`. If `arr[j] < arr[j - 1]` swap; **else break**, because the LHS was already sorted, so the item has reached its place.",
+   "Why `i <= n - 2`: at `i = n - 1` we would need `j = n`, which is out of bounds.",
+   "Worst case `O(N^2)` for a descending array, with `(N-1) * N / 2` comparisons. Best case `O(N)` for an already sorted array: `N - 1` comparisons.",
+   "Properties: **adaptive** (fewer steps if the array is nearly sorted), fewer swaps than bubble sort, **stable**, good for small `N` and partially sorted data, and used inside hybrid sorting algorithms."
+  ],
+  "why": "It is the sort used for small ranges inside real library sorts, and a very common interview topic.",
+  "internals": "`O(1)` extra space. Comparisons up to `N(N-1)/2`; swaps equal the number of inversions in the array.",
+  "concepts": [
+   "sorted left part",
+   "break when in place",
+   "adaptive",
+   "stable",
+   "hybrid sorts"
+  ],
+  "corrections": [],
+  "review": [
+   "b2d-059: the right-hand example is partly hidden by the video window."
+  ],
+  "shots": [
+   [
+    "b2d-054",
+    "Lecture 94",
+    "Insertion Sort Algorithm - Theory + Code (30 min)."
+   ],
+   [
+    "b2d-055",
+    "Insertion sort",
+    "`[5,3,4,1,2]`. For every index: put that index's element at the correct index of the LHS. After the 1st pass (`i = 0`) the first two items are sorted: `[3,5,4,1,2]`. After the 2nd pass (`i = 1`): `[3,4,5,1,2]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-056",
+    "Passes and the sorted prefix",
+    "Pass 1 sorts the array till index 1, pass 2 till index 2, pass 3 till index 3, pass 4 till the end. The `i` and `j` columns show what each loop does.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-057",
+    "What the outer loop is doing",
+    "To understand what every `i` is doing: the outer loop picks the end of the sorted part.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-058",
+    "The break",
+    "`i <= N - 2` and `j > 0`. When element `j - 1` is smaller than element `j`, break. Reason: this LHS array is already sorted.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-059",
+    "Why break is safe",
+    "The reason is that the left-hand side is already sorted; the example on the right shows an array that is already sorted.",
+    {
+     "unclear": "Right-hand example is partly hidden; read visually."
+    }
+   ],
+   [
+    "b2d-060",
+    "Tracing `[3,4,5,1,2]`",
+    "`j` carries the 1 to the left: `[3,4,1,5,2]`, `[3,1,4,5,2]`, `[1,3,4,5,2]`. For `i = 2` the array is sorted up to index 3. Then `i = 3`, `j = 4`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-061",
+    "Why `i <= N - 2`",
+    "`N = 5`, so `N - 2 = 3`. For `i = 4` we would have `j = 5`, out of bounds. Hence `i <= N - 2`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-062",
+    "Worst case",
+    "Descending array `[5,4,3,2,1]` is the worst case, `O(N^2)`, where `N` is the number of elements.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-063",
+    "Counting the comparisons",
+    "`(N-1)(N-1+1) / 2 = N(N-1)/2`, so total comparisons are `O((N^2 - N) / 2) = O(N^2)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-064",
+    "Best case",
+    "Array is already sorted: `N - 1` comparisons, which is linear, `O(N)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-065",
+    "The sum formula",
+    "Sum of N numbers `N(N+1)/2` is applied to get the same `N(N-1)/2`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-066",
+    "Why use it?",
+    "Adaptive: steps get reduced if the array is sorted. Number of swaps is reduced compared to bubble sort."
+   ],
+   [
+    "b2d-067",
+    "Properties",
+    "Stable. Used for smaller values of N: it works well when the array is partially sorted. It takes part in hybrid sorting algorithms.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-068",
+    "The break case once more",
+    "A second drawing of `[5,3,4,1,2]` showing `i <= N - 2`, `j > 0` and why a smaller `j - 1` element means break.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "b2d-069",
+    "Code in the debugger",
+    "`insertion`: `for (i = 0; i < arr.length - 1; i++)`, `for (j = i + 1; j > 0; j--)`, `if (arr[j] < arr[j-1]) swap(arr, j, j-1); else break;`. Debug values: `arr = [3, 4, 5, 1, 2]`, `i = 2`."
+   ],
+   [
+    "b2d-070",
+    "main",
+    "`main` with `{5,3,4,1,2}`, `insertion(arr)` and a print. The method `insertion` is still being written below."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Insertion sort",
+    "file": "t16-7/InsertionSort.java",
+    "walk": [
+     [
+      "for (int i = 0; i < arr.length - 1; i++)",
+      "`i <= N - 2`."
+     ],
+     [
+      "for (int j = i + 1; j > 0; j--)",
+      "`j` starts at the new item and moves left."
+     ],
+     [
+      "if (arr[j] < arr[j - 1]) swap(arr, j, j - 1);",
+      "Strict `<` keeps the sort stable."
+     ],
+     [
+      "else break;",
+      "In place: the left part is sorted, nothing more to do."
+     ]
+    ],
+    "flow": "Both arrays print `[1, 2, 3, 4, 5]`.",
+    "edge": [
+     "Sorted input: the inner loop breaks at once, `N - 1` comparisons."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Looping `i` to `arr.length`, which makes `j = length` and throws.",
+   "Forgetting the `else break` and always scanning to index 0: that makes the best case `O(N^2)`."
+  ],
+  "practices": [
+   "Prefer insertion sort for arrays of fewer than about 20 items."
+  ],
+  "qa": [
+   [
+    "Bubble, selection or insertion on nearly sorted data?",
+    "Insertion: it is `O(N + inversions)`."
+   ],
+   [
+    "Is it stable?",
+    "Yes: it never swaps equal items."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace `[4,3,2,1]` and count the swaps (6)."
+   ],
+   [
+    "Intermediate",
+    "Write the version that shifts items instead of swapping."
+   ]
+  ],
+  "summary": [
+   "Grow a sorted left part.",
+   "`break` when in place.",
+   "Best `O(N)`, worst `O(N^2)`, stable, adaptive."
+  ],
+  "related": [
+   "t16-6"
+  ]
+ }
+]

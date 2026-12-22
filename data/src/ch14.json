@@ -1,0 +1,369 @@
+[
+ {
+  "id": "t14-1",
+  "title": "Binary search: the idea",
+  "source": "16-BINARY SEARCH.docx (Lecture 79)",
+  "simple": "In a sorted array, look at the middle and throw away the half that cannot hold the target.",
+  "detailed": [
+   "It works only on sorted data, ascending or descending.",
+   "Keep `start` and `end`; compute the middle index.",
+   "If the middle value equals the target, stop. If the target is larger (ascending array), search right: `start = mid + 1`; otherwise `end = mid - 1`."
+  ],
+  "why": "Checking elements one by one may take `N` comparisons.",
+  "internals": "The range halves on every step.",
+  "concepts": [
+   "sorted array",
+   "start, mid, end"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsrch-001",
+    "Section 16 outline",
+    "Lectures 79 and 80."
+   ],
+   [
+    "bsrch-002",
+    "Ascending and descending",
+    "Linear search needs at most `N` comparisons.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-003",
+    "The three steps",
+    "Find the middle, choose a side, stop on a match.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-004",
+    "Searching for 36",
+    "After 11, search indices 5 to 9; the middle is `(5+9)/2 = 7`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-005",
+    "Searching for 12",
+    "The range narrows to index 5. The answer is 5.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Trace of the board examples",
+    "file": "t14-1/TraceSearch.java",
+    "walk": [
+     [
+      "while (s <= e)",
+      "Stop when the range is empty."
+     ],
+     [
+      "s + (e - s) / 2",
+      "The middle index."
+     ]
+    ],
+    "flow": "Prints every step for 36, 12 and a missing value.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using binary search on unsorted data."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How do you know the value is absent?",
+    "`start` has passed `end`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Trace a search for 2 by hand."
+   ]
+  ],
+  "summary": [
+   "Sorted data: halve the range each step."
+  ],
+  "related": [
+   "t14-2"
+  ]
+ },
+ {
+  "id": "t14-2",
+  "title": "Time complexity of binary search",
+  "source": "16-BINARY SEARCH.docx (Lecture 79)",
+  "simple": "Halving `N` again and again reaches 1 after about `log2 N` steps.",
+  "detailed": [
+   "Best case: the middle element is the target, `O(1)`.",
+   "After `k` steps the range has `N / 2^k` elements. Setting that to 1 gives `2^k = N`, so `k = log N`.",
+   "For a million elements: up to a million steps with linear search, about 20 with binary search."
+  ],
+  "why": "The gap grows with the size of the input.",
+  "internals": "Best `O(1)`, worst `O(log N)`, space `O(1)`.",
+  "concepts": [
+   "log N"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsrch-006",
+    "Not found and best case",
+    "`s > e` means not found; the best case is `O(1)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-007",
+    "Why binary search?",
+    "The question: how many steps in the worst case?",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-008",
+    "Halving the array",
+    "`N`, `N/2`, `N/4`, `N/8`, …",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-009",
+    "The k-th level",
+    "The level number equals the power of 2.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-010",
+    "The same derivation",
+    "Worst case, with the steps circled.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-011",
+    "A million elements",
+    "About 20 comparisons.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Counting the steps",
+    "file": "t14-2/CountSteps.java",
+    "walk": [
+     [
+      "n /= 2;",
+      "One step discards half."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `O(N/2)` for binary search."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is the base of the log dropped?",
+    "Changing the base only multiplies by a constant."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "How many steps for 1024 elements?"
+   ]
+  ],
+  "summary": [
+   "`2^k = N`, so `k = log N`."
+  ],
+  "related": [
+   "t14-1",
+   "t14-3"
+  ]
+ },
+ {
+  "id": "t14-3",
+  "title": "Binary search in Java",
+  "source": "16-BINARY SEARCH.docx (Lecture 79, BinarySearch.java)",
+  "simple": "A loop that moves `start` or `end` until the target is found or the range is empty.",
+  "detailed": [
+   "Return the index, or `-1` when the value is absent.",
+   "Compute the middle as `start + (end - start) / 2`: `(start + end) / 2` can exceed the `int` range."
+  ],
+  "why": "The template for most binary search questions.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "overflow-safe middle",
+   "return -1"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsrch-012",
+    "BinarySearch.java",
+    "Setup, loop and middle index."
+   ],
+   [
+    "bsrch-013",
+    "The three branches",
+    "Left, right, or found."
+   ]
+  ],
+  "code": [
+   {
+    "title": "BinarySearch",
+    "file": "t14-3/BinarySearch.java",
+    "walk": [
+     [
+      "while (start <= end)",
+      "`<=` so a one-element range is still checked."
+     ],
+     [
+      "start + (end - start) / 2",
+      "Safe for very large indexes."
+     ]
+    ],
+    "flow": "The last two lines show the overflow with large values.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `start < end` and missing the last element.",
+   "Writing `start = mid`, which can loop forever."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why `mid - 1` and not `mid`?",
+    "`mid` has already been checked."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write it recursively."
+   ]
+  ],
+  "summary": [
+   "Loop while the range is not empty."
+  ],
+  "related": [
+   "t14-2",
+   "t14-4"
+  ]
+ },
+ {
+  "id": "t14-4",
+  "title": "Order-agnostic binary search",
+  "source": "16-BINARY SEARCH.docx (Lecture 80, OrderAgnosticBS.java)",
+  "simple": "Search a sorted array without knowing whether it goes up or down.",
+  "detailed": [
+   "Compare the first and last elements: if the first is smaller it is ascending, otherwise descending.",
+   "Comparing two neighbours is not enough, because they may be equal.",
+   "In a descending array the moves swap: a larger target is to the left."
+  ],
+  "why": "One method serves both kinds of input.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "isAsc"
+  ],
+  "corrections": [],
+  "review": [
+   "The captured code reads `arr[0]` before the loop, so it throws on an empty array. A length check was added in the example."
+  ],
+  "shots": [
+   [
+    "bsrch-014",
+    "A descending array",
+    "Target 75: larger than the middle, so go left.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-015",
+    "Finding the order",
+    "Compare the two ends.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsrch-016",
+    "orderAgnosticBS: start",
+    "`isAsc` and the match check."
+   ],
+   [
+    "bsrch-017",
+    "orderAgnosticBS: branches",
+    "Mirrored moves for the two orders."
+   ]
+  ],
+  "code": [
+   {
+    "title": "OrderAgnosticBS",
+    "file": "t14-4/OrderAgnosticBS.java",
+    "walk": [
+     [
+      "boolean isAsc = arr[start] < arr[end];",
+      "Decide the direction once."
+     ],
+     [
+      "if (arr[mid] == target) return mid;",
+      "Same for both orders."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Deciding the order from the first two elements."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if first equals last?",
+    "In a sorted array all elements are then equal, and either branch gives the right answer."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Find the first occurrence of a repeated value."
+   ]
+  ],
+  "summary": [
+   "Check the ends, then mirror the moves."
+  ],
+  "related": [
+   "t14-3"
+  ]
+ }
+]

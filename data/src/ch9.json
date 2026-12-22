@@ -1,0 +1,646 @@
+[
+ {
+  "id": "t9-1",
+  "title": "Stack, queue and deque: ideas and built-in classes",
+  "source": "11-STACKS & QUEUES.docx (Lecture 60)",
+  "simple": "A **stack** is a pile of plates: the last one put on is the first taken off. A **queue** is a line at a counter: the first to arrive is served first.",
+  "detailed": [
+   "**Stack:** `push` adds to the top, `pop` removes from the top. LIFO (also called FILO). Function calls work this way.",
+   "**Queue:** insert at the back, remove from the front. FIFO (also called LILO).",
+   "**Deque:** a double-ended queue. You can insert and delete at both ends.",
+   "Java gives you `Stack`, the `Queue` interface (using `LinkedList`) and the `Deque` interface (using `ArrayDeque`)."
+  ],
+  "why": "Stacks and queues drive recursion, undo, scheduling, tree and graph traversal.",
+  "internals": "`push`, `pop`, `add`, `remove` are all `O(1)` in the built-in classes.",
+  "concepts": [
+   "LIFO stack",
+   "FIFO queue",
+   "Deque both ends",
+   "Interface vs class"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "sq-001",
+    "Section 11 outline",
+    "Lectures 60 and 61: stacks and queues."
+   ],
+   [
+    "sq-002",
+    "Stack on the board",
+    "Four `fun()` calls pushed 1-2-3-4 and popped in the reverse order, like a pile of plates. LIFO / FILO."
+   ],
+   [
+    "sq-003",
+    "Queue on the board",
+    "People at a counter: inserted at the back, removed from the front. FIFO / LILO."
+   ],
+   [
+    "sq-004",
+    "Built-in Stack",
+    "Pushes `34, 45, 2, 9, 18` and prints `pop()`.",
+    {
+     "code": "Stack<Integer> stack = new Stack<>();\nstack.push(34);\nstack.push(45);\nstack.push(2);\nstack.push(9);\nstack.push(18);\nSystem.out.println(stack.pop());"
+    }
+   ],
+   [
+    "sq-005",
+    "What the stack holds",
+    "`18` is on top and comes out first. On the right, the same values in an array, indexes 0 to 4."
+   ],
+   [
+    "sq-006",
+    "Built-in Queue",
+    "`Queue<Integer> queue = new LinkedList<>()`; `add` then `remove`.",
+    {
+     "code": "Queue<Integer> queue = new LinkedList<>();\nqueue.add(3);\nqueue.add(6);\nqueue.add(5);\nqueue.add(19);\nqueue.add(1);\nSystem.out.println(queue.remove());"
+    }
+   ],
+   [
+    "sq-007",
+    "Both together",
+    "Several `stack.pop()` calls followed by two `queue.remove()` calls."
+   ],
+   [
+    "sq-008",
+    "Deque drawing",
+    "Insert first and insert last, delete at both ends."
+   ],
+   [
+    "sq-009",
+    "ArrayDeque",
+    "`add`, `addLast`, `removeFirst`.",
+    {
+     "code": "Deque<Integer> deque = new ArrayDeque<>();\ndeque.add(89);\ndeque.addLast(78);\ndeque.removeFirst();\n// etc etc"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Built-in stack, queue and deque",
+    "file": "t9-1/BuiltInStackQueue.java",
+    "walk": [
+     [
+      "stack.pop()",
+      "Returns the newest item."
+     ],
+     [
+      "queue.remove()",
+      "Returns the oldest item."
+     ],
+     [
+      "deque.addFirst / removeLast",
+      "Work at either end."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Calling `pop` or `remove` on an empty structure (throws an exception)."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Stack or ArrayDeque?",
+    "`ArrayDeque` is preferred for new code; `Stack` is a legacy synchronized class."
+   ],
+   [
+    "add vs offer?",
+    "On a full bounded queue `add` throws, `offer` returns false."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Push 1,2,3 and pop all. Then do the same with a queue."
+   ]
+  ],
+  "summary": [
+   "Stack: last in, first out. Queue: first in, first out."
+  ],
+  "related": [
+   "t9-2"
+  ]
+ },
+ {
+  "id": "t9-2",
+  "title": "Build your own stack with an array",
+  "source": "11-STACKS & QUEUES.docx (Lecture 60)",
+  "simple": "Keep an array and one number, `ptr`, saying where the top is. Push moves it up, pop moves it down.",
+  "detailed": [
+   "`ptr` starts at `-1`, meaning empty.",
+   "`push`: if full (`ptr == data.length - 1`) return false, else `ptr++; data[ptr] = item;`.",
+   "`pop`: if empty throw, else `return data[ptr--];` (read, then move down).",
+   "`peek` reads the top without removing it.",
+   "The lecture then adds a custom `StackException extends Exception`."
+  ],
+  "why": "Writing it yourself shows that a stack is only an array with rules.",
+  "internals": "All operations `O(1)`. Popped values stay in the array until overwritten.",
+  "concepts": [
+   "ptr = -1 means empty",
+   "data[ptr--]",
+   "Custom exception"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "sq-010",
+    "Moving ptr on the board",
+    "`ptr` goes -1, 0, 1, then back to 0 after a pop.",
+    {
+     "unclear": "Values are overwritten on top of zeros and are hard to read."
+    }
+   ],
+   [
+    "sq-011",
+    "Fields and constructors",
+    "Default size 10, `ptr = -1`.",
+    {
+     "code": "public class CustomStack {\n    protected int[] data;\n    private static final int DEFAULT_SIZE = 10;\n    int ptr = -1;\n\n    public CustomStack() {\n        this(DEFAULT_SIZE);\n    }\n\n    public CustomStack(int size) {\n        this.data = new int[size];\n    }\n}"
+    }
+   ],
+   [
+    "sq-012",
+    "push, isFull, isEmpty",
+    "Push refuses when the array is full.",
+    {
+     "code": "public boolean push(int item) {\n    if (isFull()) {\n        System.out.println(\"Stack is full!!\");\n        return false;\n    }\n    ptr++;\n    data[ptr] = item;\n    return true;\n}\nprivate boolean isFull() {\n    return ptr == data.length - 1;\n}\nprivate boolean isEmpty() {\n    return ptr == -1;\n}"
+    }
+   ],
+   [
+    "sq-013",
+    "pop and peek",
+    "Both throw when empty."
+   ],
+   [
+    "sq-014",
+    "pop with StackException",
+    "The same method with the custom exception.",
+    {
+     "code": "public int pop() throws StackException {\n    if (isEmpty()) {\n        throw new StackException(\"Cannot pop from an empty stack!!\");\n    }\n    return data[ptr--];\n}"
+    }
+   ],
+   [
+    "sq-015",
+    "StackException class",
+    "Passes the message to `Exception`.",
+    {
+     "code": "public class StackException extends Exception {\n    public StackException(String message) {\n        super(message);\n    }\n}"
+    }
+   ],
+   [
+    "sq-016",
+    "StackMain",
+    "Size 5, five pushes, six pops: the sixth pop throws."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Array stack",
+    "file": "t9-2/CustomStackDemo.java",
+    "walk": [
+     [
+      "data[++ptr] = item;",
+      "Move up, then write."
+     ],
+     [
+      "return data[ptr--];",
+      "Read, then move down."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `data[--ptr]` in pop: it returns the item below the top.",
+   "Forgetting the empty check."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why -1?",
+    "So that the first push lands on index 0."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Implement a stack with a linked list."
+   ]
+  ],
+  "summary": [
+   "Array + top index."
+  ],
+  "related": [
+   "t9-1",
+   "t9-3"
+  ]
+ },
+ {
+  "id": "t9-3",
+  "title": "Dynamic stack that grows",
+  "source": "11-STACKS & QUEUES.docx (Lecture 60)",
+  "simple": "When the array is full, make one twice as big, copy everything, and carry on.",
+  "detailed": [
+   "`DynamicStack extends CustomStack` and reuses its constructors with `super`.",
+   "It overrides `push`: if full, create `temp` of double length, copy, `data = temp`, then `super.push(item)`.",
+   "`data` is `protected` so the subclass can replace it."
+  ],
+  "why": "This is how `ArrayList` grows.",
+  "internals": "One push that resizes costs `O(n)`, but doubling makes the average cost `O(1)` (amortized).",
+  "concepts": [
+   "Inheritance and super",
+   "Double and copy",
+   "Amortized O(1)"
+  ],
+  "corrections": [
+   "In `CustomStack` (sq-012), `isFull` is `private`. A subclass cannot call it as `this.isFull()`; it has to be `protected` or package visible for `DynamicStack` to compile."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "sq-017",
+    "CustomStack again",
+    "Red underline on `DEFAULT_SIZE` and `this(DEFAULT_SIZE)`."
+   ],
+   [
+    "sq-018",
+    "Pushing past the size",
+    "A `DynamicStack(5)` receives six pushes."
+   ],
+   [
+    "sq-019",
+    "Constructors",
+    "`super()` and `super(size)` call the parent constructors.",
+    {
+     "code": "public class DynamicStack extends CustomStack {\n    public DynamicStack() {\n        super(); // it will call CustomStack()\n    }\n    public DynamicStack(int size) {\n        super(size); // it will call CustomStack(int size)\n    }\n}"
+    }
+   ],
+   [
+    "sq-020",
+    "Overridden push",
+    "Double, copy, insert.",
+    {
+     "code": "@Override\npublic boolean push(int item) {\n    // this takes care of it being full\n    if (this.isFull()) {\n        // double the array size\n        int[] temp = new int[data.length * 2];\n        // copy all previous items in new data\n        for (int i = 0; i < data.length; i++) {\n            temp[i] = data[i];\n        }\n        data = temp;\n    }\n    // at this point we know that array is not full\n    return super.push(item);\n}"
+    }
+   ],
+   [
+    "sq-021",
+    "Copying on the board",
+    "`[2,9,1,8,7]` is copied into a `temp` of length 10."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Growing stack",
+    "file": "t9-3/DynamicStackDemo.java",
+    "walk": [
+     [
+      "data = Arrays.copyOf(data, data.length * 2);",
+      "Same as the loop in the course."
+     ],
+     [
+      "return super.push(item);",
+      "Reuse the normal push."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Growing by 1 each time: `O(n²)` for n pushes."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why double?",
+    "Total copying stays proportional to n."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Also shrink when only a quarter is used."
+   ]
+  ],
+  "summary": [
+   "Full? double, copy, push."
+  ],
+  "related": [
+   "t9-2",
+   "t9-4"
+  ]
+ },
+ {
+  "id": "t9-4",
+  "title": "Build your own queue with an array",
+  "source": "11-STACKS & QUEUES.docx (Lecture 61)",
+  "simple": "Add at the back. To remove, take the first item and slide everyone else forward one place.",
+  "detailed": [
+   "`end` counts the items and points at the next free slot.",
+   "`insert`: `data[end++] = item`.",
+   "`remove`: save `data[0]`, shift indexes `1..end-1` left, `end--`.",
+   "`front` reads `data[0]`; `display` prints up to `end`."
+  ],
+  "why": "Shows why a plain array is a poor queue, which motivates the circular queue.",
+  "internals": "`insert` `O(1)`, `remove` `O(n)` because of the shifting.",
+  "concepts": [
+   "end = next free slot",
+   "Shift on remove",
+   "O(n) removal"
+  ],
+  "corrections": [
+   "sq-023 shows `int end = -1;`, but `isEmpty()` tests `end == 0` and `insert` does `data[end++]`, so the first insert would write to index -1 and crash. `end` must start at **0**, as the added example does."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "sq-022",
+    "Shifting on the board",
+    "Removing `3` from `[3,9,4,18,77]` slides the rest left."
+   ],
+   [
+    "sq-023",
+    "Fields and constructors",
+    "The screenshot declares `int end = -1`.",
+    {
+     "code": "public class CustomQueue {\n    private int[] data;\n    private static final int DEFAULT_SIZE = 10;\n    int end = -1;\n\n    public CustomQueue() {\n        this(DEFAULT_SIZE);\n    }\n\n    public CustomQueue(int size) {\n        this.data = new int[size];\n    }\n}"
+    }
+   ],
+   [
+    "sq-024",
+    "remove",
+    "Shift left and decrement `end`.",
+    {
+     "code": "public int remove() throws Exception {\n    if (isEmpty()) {\n        throw new Exception(\"Queue is empty\");\n    }\n    int removed = data[0];\n    // shift the elements to left\n    for (int i = 1; i < end; i++) {\n        data[i - 1] = data[i];\n    }\n    end--;\n    return removed;\n}"
+    }
+   ],
+   [
+    "sq-025",
+    "front and display",
+    "`data[0]` and a loop up to `end`."
+   ],
+   [
+    "sq-026",
+    "isFull and isEmpty",
+    "`end == data.length` and `end == 0`."
+   ],
+   [
+    "sq-027",
+    "insert",
+    "`data[end++] = item;`."
+   ],
+   [
+    "sq-028",
+    "QueueMain",
+    "Inserts `3, 6, 5, 19, 1`, displays, removes, displays."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Array queue",
+    "file": "t9-4/CustomQueueDemo.java",
+    "walk": [
+     [
+      "private int end = 0;",
+      "Starts at 0, which matches isEmpty and insert."
+     ],
+     [
+      "for (int i = 1; i < end; i++) data[i - 1] = data[i];",
+      "Close the gap at the front."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Starting `end` at -1 while using `data[end++]`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is remove slow?",
+    "Every remaining element moves."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace two removals on `[3,9,4]`."
+   ]
+  ],
+  "summary": [
+   "Simple but remove is O(n)."
+  ],
+  "related": [
+   "t9-3",
+   "t9-5"
+  ]
+ },
+ {
+  "id": "t9-5",
+  "title": "Circular queue",
+  "source": "11-STACKS & QUEUES.docx (Lecture 61)",
+  "simple": "Treat the array as a ring. After the last slot comes slot 0 again, so nothing ever needs to be shifted.",
+  "detailed": [
+   "Keep `front`, `end` and `size`.",
+   "`insert`: write at `end`, then `end = end % data.length` after the increment.",
+   "`remove`: read `data[front]`, move `front` forward with `%`.",
+   "Use `size` to tell full from empty, because `front == end` happens in both cases.",
+   "`display` must use `do ... while (i != end)` so it works after wrapping."
+  ],
+  "why": "Used in buffers: keyboard input, streaming, producer and consumer.",
+  "internals": "All operations `O(1)`.",
+  "concepts": [
+   "index % length",
+   "front, end, size",
+   "Wrap-around display"
+  ],
+  "corrections": [
+   "The first `display` (sq-034) prints nothing when `front >= end`, for example on a full or wrapped queue. sq-035 replaces it."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "sq-029",
+    "The ring on the board",
+    "Slots 0-4 drawn as a circle. `e % size`: `5 % 5 = 0`, `6 % 5 = 1`."
+   ],
+   [
+    "sq-030",
+    "Fields",
+    "`end`, `front`, `size`, all start at 0.",
+    {
+     "code": "public class CircularQueue {\n    protected int[] data;\n    private static final int DEFAULT_SIZE = 10;\n    protected int end = 0;\n    protected int front = 0;\n    private int size = 0;\n}"
+    }
+   ],
+   [
+    "sq-031",
+    "isFull, isEmpty, insert",
+    "Wrap `end` with `%`.",
+    {
+     "code": "public boolean insert(int item) {\n    if (isFull()) {\n        return false;\n    }\n    data[end++] = item;\n    end = end % data.length;\n    size++;\n    return true;\n}"
+    }
+   ],
+   [
+    "sq-032",
+    "remove",
+    "Wrap `front` with `%`.",
+    {
+     "code": "int removed = data[front++];\nfront = front % data.length;\nsize--;\nreturn removed;"
+    }
+   ],
+   [
+    "sq-033",
+    "front",
+    "Returns `data[front]`."
+   ],
+   [
+    "sq-034",
+    "First display attempt",
+    "`for (int i = front; i < end; i++)`: fails once the queue wraps."
+   ],
+   [
+    "sq-035",
+    "Correct display",
+    "`do { ... i %= data.length; } while (i != end);`.",
+    {
+     "code": "public void display() {\n    if (isEmpty()) {\n        System.out.println(\"Empty\");\n        return;\n    }\n    int i = front;\n    do {\n        System.out.print(data[i] + \" -> \");\n        i++;\n        i %= data.length;\n    } while (i != end);\n    System.out.println(\"END\");\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Circular queue",
+    "file": "t9-5/CircularQueueDemo.java",
+    "walk": [
+     [
+      "end = (end + 1) % data.length;",
+      "Jump back to 0 after the last slot."
+     ],
+     [
+      "for (int k = 0; k < size; k++) ...",
+      "Another safe way to display: count items."
+     ]
+    ],
+    "flow": "After one remove and one insert the queue is full with front=1 and end=1.",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `front == end` to mean empty.",
+   "Looping `front < end` after wrapping."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How to tell full from empty?",
+    "Keep a `size` counter (or leave one slot unused)."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Implement a circular deque (LeetCode 641)."
+   ]
+  ],
+  "summary": [
+   "Modulo turns an array into a ring."
+  ],
+  "related": [
+   "t9-4",
+   "t9-6"
+  ]
+ },
+ {
+  "id": "t9-6",
+  "title": "Dynamic circular queue",
+  "source": "11-STACKS & QUEUES.docx (Lecture 61)",
+  "simple": "When the ring is full, copy it into a bigger array, putting the front item at index 0.",
+  "detailed": [
+   "`DynamicQueue extends CircularQueue` and overrides `insert`.",
+   "Copy with `temp[i] = data[(front + i) % data.length]` so the order is straightened out.",
+   "Then `front = 0`, `end = data.length` (the **old** length), `data = temp`, and call `super.insert`."
+  ],
+  "why": "A plain copy would break the order of a wrapped queue.",
+  "internals": "Amortized `O(1)` insert.",
+  "concepts": [
+   "Unroll while copying",
+   "Reset front and end",
+   "Order of assignments"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "sq-036",
+    "Constructors",
+    "Both call `super`.",
+    {
+     "code": "public class DynamicQueue extends CircularQueue {\n    public DynamicQueue() {\n        super();\n    }\n    public DynamicQueue(int size) {\n        super(size);\n    }\n}"
+    }
+   ],
+   [
+    "sq-037",
+    "Overridden insert",
+    "Double, unroll, reset, insert.",
+    {
+     "code": "@Override\npublic boolean insert(int item) {\n    if (this.isFull()) {\n        int[] temp = new int[data.length * 2];\n        for (int i = 0; i < data.length; i++) {\n            temp[i] = data[(front + i) % data.length];\n        }\n        front = 0;\n        end = data.length;\n        data = temp;\n    }\n    return super.insert(item);\n}"
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Growing circular queue",
+    "file": "t9-6/DynamicQueueDemo.java",
+    "walk": [
+     [
+      "temp[i] = data[(front + i) % data.length];",
+      "Read in queue order, starting at front."
+     ],
+     [
+      "end = data.length;",
+      "Must run before `data = temp`."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Copying index by index without using front."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why set end before data = temp?",
+    "`data.length` must still be the old length."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Trace a full wrapped queue of size 4 growing to 8."
+   ]
+  ],
+  "summary": [
+   "Unroll, reset front and end, insert."
+  ],
+  "related": [
+   "t9-5"
+  ]
+ }
+]

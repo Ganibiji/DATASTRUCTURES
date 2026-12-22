@@ -1,0 +1,437 @@
+[
+ {
+  "id": "t11-1",
+  "title": "N-Queens",
+  "source": "13- NQUEENS&N-KINGHTS-SUDOKU SOLVER.docx (Lecture 64)",
+  "simple": "Put N queens on an N×N board so that none attacks another. Place one queen per row; if a row has no safe square, go back and move an earlier queen.",
+  "detailed": [
+   "A queen attacks along its row, column and both diagonals.",
+   "Fill row by row. Rows below are still empty, so `isSafe` checks only **above**: the column, the upper-left diagonal (`min(row, col)` steps) and the upper-right diagonal (`min(row, N - col - 1)` steps).",
+   "`queens(board, row)`: if `row == N` one solution is complete, return 1. Otherwise try every column; place, recurse, remove.",
+   "Recurrence from the board: `T(N) = N·T(N-1) + O(N²)`, which is `O(N!)`."
+  ],
+  "why": "The standard backtracking problem.",
+  "internals": "`O(N!)` time; `O(N²)` for the board plus `O(N)` stack.",
+  "concepts": [
+   "One queen per row",
+   "Check only upwards",
+   "Place, recurse, undo",
+   "Count solutions"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "nq-001",
+    "Section 13 outline",
+    "Lectures 64-66."
+   ],
+   [
+    "nq-002",
+    "How a queen moves",
+    "Eight directions."
+   ],
+   [
+    "nq-003",
+    "N = 4",
+    "Place 4 queens; the board asks whether recursion and backtracking are clear."
+   ],
+   [
+    "nq-004",
+    "Row by row",
+    "`(board, r, c)`: try `(0,0)…(0,3)`, then row 1, and so on."
+   ],
+   [
+    "nq-005",
+    "What to check",
+    "Rows below have no queens, so only upward directions matter."
+   ],
+   [
+    "nq-006",
+    "Indexes on a 5×5 board",
+    "From `(r, c)`: straight up and the two upper diagonals."
+   ],
+   [
+    "nq-007",
+    "How far each diagonal goes",
+    "Left: `min(r, c)`. Right: `(r--, c++)`."
+   ],
+   [
+    "nq-008",
+    "queens()",
+    "Loop over columns with place and undo.",
+    {
+     "code": "static int queens(boolean[][] board, int row) {\n    if (row == board.length) {\n        display(board);\n        return 1;\n    }\n    int count = 0;\n    // placing the queen and checking for every row and col\n    for (int col = 0; col < board.length; col++) {\n        // place the queen if it is safe\n        if (isSafe(board, row, col)) {\n            board[row][col] = true;\n            count += queens(board, row + 1);\n            board[row][col] = false;\n        }\n    }\n    return count;\n}"
+    }
+   ],
+   [
+    "nq-009",
+    "main",
+    "`n = 5`, prints the number of solutions."
+   ],
+   [
+    "nq-010",
+    "Whole class",
+    "Top of `NQueens.java`."
+   ],
+   [
+    "nq-011",
+    "queens() again",
+    "With the backtracking line highlighted."
+   ],
+   [
+    "nq-012",
+    "isSafe, part 1",
+    "Column and left diagonal.",
+    {
+     "code": "private static boolean isSafe(boolean[][] board, int row, int col) {\n    // check vertical row\n    for (int i = 0; i < row; i++) {\n        if (board[i][col]) {\n            return false;\n        }\n    }\n    // diagonal left\n    int maxLeft = Math.min(row, col);\n    for (int i = 1; i <= maxLeft; i++) {\n        if (board[row - i][col - i]) {\n            return false;\n        }\n    }\n    // diagonal right\n    int maxRight = Math.min(row, board.length - col - 1);\n    for (int i = 1; i <= maxRight; i++) {\n        if (board[row - i][col + i]) {\n            return false;\n        }\n    }\n    return true;\n}"
+    }
+   ],
+   [
+    "nq-013",
+    "isSafe, part 2",
+    "Right diagonal and `return true`."
+   ],
+   [
+    "nq-014",
+    "display",
+    "Prints `Q` or `X`."
+   ],
+   [
+    "nq-015",
+    "Recurrence",
+    "`T(N) = N*T(N-1) + O(N²)`, giving `O(N!)`."
+   ],
+   [
+    "nq-016",
+    "4! choices and a tip",
+    "`4*3*2*1`. Loops can be replaced by conditions if you pass another variable such as `target`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "N-Queens",
+    "file": "t11-1/NQueens.java",
+    "walk": [
+     [
+      "if (row == board.length)",
+      "All rows filled: a solution."
+     ],
+     [
+      "board[row][col] = false;",
+      "Backtrack."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting to remove the queen after the recursive call.",
+   "Checking below the current row, which is wasted work."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How many solutions for 8 queens?",
+    "92."
+   ],
+   [
+    "How to make isSafe O(1)?",
+    "Keep boolean arrays for columns and both diagonals."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "LeetCode 52 with `O(1)` safety checks."
+   ]
+  ],
+  "summary": [
+   "One per row, check above, undo."
+  ],
+  "related": [
+   "t11-2"
+  ]
+ },
+ {
+  "id": "t11-2",
+  "title": "N-Knights",
+  "source": "13- NQUEENS&N-KINGHTS-SUDOKU SOLVER.docx (Lecture 65)",
+  "simple": "Place K knights so that no two can capture each other. Visit the squares one by one and, for each, either place a knight or skip it.",
+  "detailed": [
+   "State is `(row, col, knights left)`. When `col == N` move to the next row; when knights reaches 0 print the board.",
+   "Squares are filled left to right and top to bottom, so only the four knight moves that point **upwards** need checking.",
+   "`isValid` keeps those checks inside the board."
+  ],
+  "why": "Shows the \"take it or leave it\" form of backtracking.",
+  "internals": "Each of the `N²` squares has two choices: `O(2^(N²))` worst case.",
+  "concepts": [
+   "Place or skip",
+   "Four upward knight moves",
+   "isValid bounds check"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "nq-017",
+    "Knight moves and the first calls",
+    "`(0,0,4) → (0,1,3) → (0,2,2)`."
+   ],
+   [
+    "nq-018",
+    "A whole row",
+    "Four knights fill row 0: `(0,4,0)` is a solution."
+   ],
+   [
+    "nq-019",
+    "Trying row 1",
+    "After three knights the fourth goes to `(1,1)`; attack offsets such as `r-2, c-1` are listed."
+   ],
+   [
+    "nq-020",
+    "knight(), base cases",
+    "Print when `knights == 0`; stop at the end of the board.",
+    {
+     "code": "static void knight(boolean[][] board, int row, int col, int knights) {\n    if (knights == 0) {\n        display(board);\n        System.out.println();\n        return;\n    }\n    if (row == board.length - 1 && col == board.length) {\n        return;\n    }\n    if (col == board.length) {\n        knight(board, row + 1, 0, knights);\n        return;\n    }\n    if (isSafe(board, row, col)) {\n        board[row][col] = true;\n        knight(board, row, col + 1, knights - 1);\n        board[row][col] = false;\n    }\n    knight(board, row, col + 1, knights);\n}"
+    }
+   ],
+   [
+    "nq-021",
+    "knight(), recursive part",
+    "Place-and-undo, then the skip call."
+   ],
+   [
+    "nq-022",
+    "isSafe, first moves",
+    "Each check is wrapped in `isValid`."
+   ],
+   [
+    "nq-023",
+    "isSafe, remaining moves",
+    "`(row-1, col+2)` and `return true`."
+   ],
+   [
+    "nq-024",
+    "isValid",
+    "Inside the board on both axes."
+   ],
+   [
+    "nq-025",
+    "display",
+    "Prints `K` or `X`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "N-Knights",
+    "file": "t11-2/NKnights.java",
+    "walk": [
+     [
+      "knight(board, row, col + 1, knights);",
+      "The \"do not place here\" branch."
+     ],
+     [
+      "for (int[] d : ATTACKERS)",
+      "The four upward moves as data."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Dropping the skip call: then knights can only sit on consecutive safe squares."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why check only four moves?",
+    "Squares below have not been filled yet."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the count instead of using a static field."
+   ]
+  ],
+  "summary": [
+   "Place or skip; check upwards."
+  ],
+  "related": [
+   "t11-1",
+   "t11-3"
+  ]
+ },
+ {
+  "id": "t11-3",
+  "title": "Sudoku solver (LeetCode 37)",
+  "source": "13- NQUEENS&N-KINGHTS-SUDOKU SOLVER.docx (Lecture 66)",
+  "simple": "Find an empty cell, try 1 to 9, keep a digit only if it breaks no rule, and go back when stuck.",
+  "detailed": [
+   "Rules: each digit once per row, column and 3×3 box.",
+   "The box of `(row, col)` starts at `row - row % 3`, `col - col % 3`; for example `(3,6)` starts at `(3,6)`.",
+   "`solve` finds an empty cell; if none is left the board is solved. For each safe number: write it, recurse, and set the cell back to 0 if that fails.",
+   "Returning `boolean` stops the search at the first solution.",
+   "The note on the board: **when a choice can affect future answers, use backtracking**."
+  ],
+  "why": "A real constraint solving problem.",
+  "internals": "At most `O(9^(n²))` as written on the board (more precisely 9 to the number of empty cells); `O(n²)` space.",
+  "concepts": [
+   "Row, column, box",
+   "Box start formula",
+   "Return boolean",
+   "Reset to 0"
+  ],
+  "corrections": [
+   "The row check in the course compares `board[row][col]` (the empty cell) on every pass, so **rows are never checked**. It must be `board[row][i]`. The program output shows what the bug does.",
+   "`display(board)` inside `solve` (nq-038) runs at every level of the returning recursion, printing the grid many times. The later `main` displays it once, so remove the inner call."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "nq-026",
+    "LeetCode 37 statement",
+    "Fill the empty cells following the three rules."
+   ],
+   [
+    "nq-027",
+    "Example board",
+    "`.` marks empty cells."
+   ],
+   [
+    "nq-028",
+    "When to backtrack",
+    "\"When a choice can affect future answers, use bt.\""
+   ],
+   [
+    "nq-029",
+    "Filling cell by cell",
+    "Trial digits `1, 2, 7, 4` in row 0, starting at `(0,2)`."
+   ],
+   [
+    "nq-030",
+    "Box start",
+    "For `(3,6)`: `3 - 3%3 = 3`, `6 - 6%3 = 6`."
+   ],
+   [
+    "nq-031",
+    "More boxes",
+    "The remainder method marked in blue.",
+    {
+     "unclear": "Part of the arithmetic is covered by the video logo."
+    }
+   ],
+   [
+    "nq-032",
+    "Complexity note",
+    "9 numbers for every one of `n²` cells."
+   ],
+   [
+    "nq-033",
+    "Time and space",
+    "`O(9^(n²))` time, `O(n²)` space."
+   ],
+   [
+    "nq-034",
+    "isSafe: row",
+    "As shown, it reads `board[row][col]` inside the loop.",
+    {
+     "code": "// check the row\nfor (int i = 0; i < board.length; i++) {\n    // check if the number is in the row\n    if (board[row][col] == num) {\n        return false;\n    }\n}"
+    }
+   ],
+   [
+    "nq-035",
+    "isSafe: column",
+    "Loop over rows; then the box start."
+   ],
+   [
+    "nq-036",
+    "isSafe: box",
+    "Two loops over the 3×3 box.",
+    {
+     "code": "int sqrt = (int)(Math.sqrt(board.length));\nint rowStart = row - row % sqrt;\nint colStart = col - col % sqrt;\nfor (int r = rowStart; r < rowStart + sqrt; r++) {\n    for (int c = colStart; c < colStart + sqrt; c++) {\n        if (board[r][c] == num) {\n            return false;\n        }\n    }\n}\nreturn true;"
+    }
+   ],
+   [
+    "nq-037",
+    "solve: find an empty cell",
+    "Uses `emptyLeft`; `break` leaves only the inner loop."
+   ],
+   [
+    "nq-038",
+    "solve: backtrack",
+    "Try 1-9, recurse, reset.",
+    {
+     "code": "// backtrack\nfor (int number = 1; number <= 9; number++) {\n    if (isSafe(board, row, col, number)) {\n        board[row][col] = number;\n        if (solve(board)) {\n            // found the answer\n            display(board);\n            return true;\n        } else {\n            // backtrack\n            board[row][col] = 0;\n        }\n    }\n}\nreturn false;"
+    }
+   ],
+   [
+    "nq-039",
+    "Input board",
+    "0 means empty."
+   ],
+   [
+    "nq-040",
+    "First test call",
+    "`System.out.println(solve(board));`."
+   ],
+   [
+    "nq-041",
+    "Final main",
+    "Display if solved, else \"Cannot solve\"."
+   ],
+   [
+    "nq-042",
+    "display",
+    "Prints the grid."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Sudoku, with the row check bug switchable",
+    "file": "t11-3/SudokuSolver.java",
+    "walk": [
+     [
+      "board[row][courseRowCheck ? col : i]",
+      "`col` is the course bug; `i` is correct."
+     ],
+     [
+      "board[row][col] = 0;",
+      "Undo before trying the next digit."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Testing `board[row][col]` instead of `board[row][i]` in the row check.",
+   "Not resetting the cell after a failed branch."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why return boolean?",
+    "So recursion stops as soon as one solution is found."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Use bit masks for rows, columns and boxes to make isSafe O(1)."
+   ]
+  ],
+  "summary": [
+   "Empty cell, try, recurse, reset."
+  ],
+  "related": [
+   "t11-2"
+  ]
+ }
+]

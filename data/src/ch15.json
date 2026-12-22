@@ -1,0 +1,1797 @@
+[
+ {
+  "id": "t15-1",
+  "title": "Peak element and mountain array",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (LeetCode 162 and 852)",
+  "simple": "A peak is larger than its neighbours. Compare the middle with the next element to see which way the slope goes.",
+  "detailed": [
+   "If `arr[mid] > arr[mid+1]` you are on a falling part: the peak is at `mid` or to the left, so `end = mid`.",
+   "Otherwise you are on a rising part: `start = mid + 1`.",
+   "When `start == end` only the peak is left. The same method solves both problems."
+  ],
+  "why": "Binary search also works on unsorted data when one comparison tells which half holds an answer.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "rising part",
+   "falling part",
+   "start < end"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-001",
+    "LeetCode 162",
+    "Find any peak in `O(log n)`."
+   ],
+   [
+    "bsq-002",
+    "The solution",
+    "`end = mid` on the falling part."
+   ],
+   [
+    "bsq-003",
+    "LeetCode 852",
+    "The mountain array, with the explanation in comments."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 162 / 852",
+    "file": "t15-1/PeakElement.java",
+    "walk": [
+     [
+      "while (start < end)",
+      "Stop when one element is left."
+     ],
+     [
+      "end = mid;",
+      "`mid` itself may be the answer."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `end = mid - 1`, which can skip the peak.",
+   "Looping while `start <= end`, which reads past the range."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Can `mid + 1` go out of bounds?",
+    "No: `mid < end` whenever `start < end`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "LeetCode 1095: search in a mountain array."
+   ]
+  ],
+  "summary": [
+   "Follow the upward slope."
+  ],
+  "related": [
+   "t15-2"
+  ]
+ },
+ {
+  "id": "t15-2",
+  "title": "Ceiling of a number: the idea",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Section 17 whiteboard)",
+  "simple": "The ceiling is the smallest element that is greater than or equal to the target.",
+  "detailed": [
+   "Run an ordinary binary search.",
+   "If the target is found, it is its own ceiling.",
+   "If not, the loop ends with `start = end + 1`, and `start` sits on the first larger element."
+  ],
+  "why": "Many questions are this search with a different value returned at the end.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "start and end cross"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-004",
+    "Definition",
+    "Ceiling of 14 is 14, of 15 is 16, of 4 is 5.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-005",
+    "Target 15",
+    "Search indices 4 to 6; the middle is 16.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-006",
+    "Narrowing down",
+    "Only 14 is left.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-007",
+    "The loop breaks",
+    "`while (s <= e)` becomes false.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-008",
+    "Start and end",
+    "After the loop: `end`, then the target, then `start`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-009",
+    "The answer",
+    "`start` points at 16.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Trace for target 15",
+    "file": "t15-2/CeilingTrace.java",
+    "walk": [
+     [
+      "loop ended",
+      "Shows `e` and `s` after they cross."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning `mid` after the loop instead of `start`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Where would the target be inserted?",
+    "At index `start`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Trace target 4 by hand."
+   ]
+  ],
+  "summary": [
+   "Not found: `start` is the ceiling."
+  ],
+  "related": [
+   "t15-1",
+   "t15-3"
+  ]
+ },
+ {
+  "id": "t15-3",
+  "title": "Floor of a number: the idea",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Section 17 whiteboard)",
+  "simple": "The floor is the greatest element that is less than or equal to the target.",
+  "detailed": [
+   "Same search as the ceiling.",
+   "If the target is not found, return `end` instead of `start`.",
+   "When the loop stops, `start = end + 1`, with the target lying between them."
+  ],
+  "why": "The mirror image of the ceiling.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "return end"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-010",
+    "Definition",
+    "Floor of 15 is 14.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-011",
+    "The only change",
+    "Return `end`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-012",
+    "Why",
+    "When the condition fails, `s = e + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-013",
+    "The pointer drawing again",
+    "`end` is just below the target, `start` just above.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Check by scanning",
+    "file": "t15-3/FloorByScan.java",
+    "walk": [
+     [
+      "arr[i] <= target",
+      "Keep the last value that is not too large."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning `start` for the floor."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What if the target is below every element?",
+    "`end` becomes `-1`: there is no floor."
+   ]
+  ],
+  "exercises": [
+   [
+    "Basic",
+    "Find floor and ceiling of 17."
+   ]
+  ],
+  "summary": [
+   "`end` is the floor, `start` is the ceiling."
+  ],
+  "related": [
+   "t15-2",
+   "t15-4"
+  ]
+ },
+ {
+  "id": "t15-4",
+  "title": "Ceiling and floor in Java",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Ceiling.java, Floor.java)",
+  "simple": "Two copies of binary search that differ only in the last line.",
+  "detailed": [
+   "`ceiling` returns `start`, `floor` returns `end`.",
+   "Both return `mid` immediately on an exact match."
+  ],
+  "why": "Small change, new problem.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "boundary cases"
+  ],
+  "corrections": [
+   "Screenshot 15 comments \"return -1 if it does not exist\", but the method ends with `return start`. For a target larger than every element it returns `arr.length`, which is out of bounds. The example adds the check."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "bsq-014",
+    "Ceiling.java",
+    "Array and the method."
+   ],
+   [
+    "bsq-015",
+    "The full loop",
+    "Ends with `return start`."
+   ],
+   [
+    "bsq-016",
+    "Floor.java",
+    "The same setup."
+   ],
+   [
+    "bsq-017",
+    "Ending of floor",
+    "`return end`."
+   ],
+   [
+    "bsq-018",
+    "The definition again",
+    "The ceiling board repeated.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Ceiling and floor",
+    "file": "t15-4/CeilingFloor.java",
+    "walk": [
+     [
+      "return start == arr.length ? -1 : start;",
+      "No element is large enough."
+     ],
+     [
+      "return end;",
+      "Already `-1` when the target is below everything."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Indexing the array with a ceiling result without checking the range."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What does the method return?",
+    "An index, not the value."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write both for a descending array."
+   ]
+  ],
+  "summary": [
+   "Check the two ends."
+  ],
+  "related": [
+   "t15-3",
+   "t15-5"
+  ]
+ },
+ {
+  "id": "t15-5",
+  "title": "Smallest letter greater than target",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q3, LeetCode 744)",
+  "simple": "A ceiling search on letters, but equal does not count, and the answer wraps to the first letter.",
+  "detailed": [
+   "Ignore the equal case: when `target >= letters[mid]` move `start` right.",
+   "After the loop `start` is the first letter larger than the target.",
+   "If `start == N` there is none; `start % N` gives index 0."
+  ],
+  "why": "Shows the \"strictly greater\" variation.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "strictly greater",
+   "wrap around with %"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-019",
+    "Q3 on the board",
+    "Same approach as the ceiling; ignore equality.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-020",
+    "Start and end",
+    "The answer lies where the pointers cross.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-021",
+    "LeetCode 744",
+    "Letters wrap around."
+   ],
+   [
+    "bsq-022",
+    "The board again",
+    "`start = end + 1` can equal the array length.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-023",
+    "nextGreatestLetter",
+    "Returns `letters[start % letters.length]`."
+   ],
+   [
+    "bsq-024",
+    "Why the modulo works",
+    "`2 % 4 = 2`, `4 % 4 = 0`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 744",
+    "file": "t15-5/SmallestLetter.java",
+    "walk": [
+     [
+      "else start = mid + 1;",
+      "Covers both larger and equal targets."
+     ],
+     [
+      "start % letters.length",
+      "Wraps from `N` back to 0."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning on an exact match."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What is returned for the last letter?",
+    "The first letter of the array."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the greatest letter smaller than the target."
+   ]
+  ],
+  "summary": [
+   "Ceiling without equality, then modulo."
+  ],
+  "related": [
+   "t15-4",
+   "t15-6"
+  ]
+ },
+ {
+  "id": "t15-6",
+  "title": "First and last position of an element",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q4, lecture 83 area, LeetCode 34)",
+  "simple": "Run binary search twice: once leaning left for the first copy, once leaning right for the last.",
+  "detailed": [
+   "On a match, do not return: record `mid` as a possible answer.",
+   "For the first occurrence continue with `end = mid - 1`; for the last with `start = mid + 1`.",
+   "If the value is absent both searches give `-1`."
+  ],
+  "why": "The standard way to handle repeated values.",
+  "internals": "`O(log N)` time, `O(1)` space.",
+  "concepts": [
+   "possible answer",
+   "two searches"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-025",
+    "LeetCode 34",
+    "Return `[first, last]` or `[-1, -1]`."
+   ],
+   [
+    "bsq-026",
+    "Lecture list",
+    "Binary Search Interview Questions, Part 3."
+   ],
+   [
+    "bsq-027",
+    "The problem again",
+    "Before writing the code."
+   ],
+   [
+    "bsq-028",
+    "Example",
+    "For 7 the answer is `[1, 4]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-029",
+    "Leaning left or right",
+    "Keep searching after a match.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-030",
+    "searchRange",
+    "Two calls to `search`."
+   ],
+   [
+    "bsq-031",
+    "search",
+    "The loop and the match branch."
+   ],
+   [
+    "bsq-032",
+    "End of search",
+    "Return the last recorded answer."
+   ]
+  ],
+  "code": [
+   {
+    "title": "LeetCode 34",
+    "file": "t15-6/FirstAndLastPosition.java",
+    "walk": [
+     [
+      "ans = mid;",
+      "Remember it, then keep looking."
+     ],
+     [
+      "if (findStartIndex) end = mid - 1;",
+      "Look for an earlier copy."
+     ]
+    ],
+    "flow": "",
+    "edge": []
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Scanning outwards from one match, which is `O(N)` when many values repeat."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How do you count the copies?",
+    "`last - first + 1`, if `first` is not `-1`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Count the occurrences of a value."
+   ]
+  ],
+  "summary": [
+   "Do not stop at the first match."
+  ],
+  "related": [
+   "t15-5"
+  ]
+ },
+ {
+  "id": "t15-7",
+  "title": "Search in an infinite sorted array",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q5, lecture 84, GeeksforGeeks)",
+  "simple": "You cannot use `arr.length`, so first find a small window that must contain the target, then run ordinary binary search inside it.",
+  "detailed": [
+   "Start with a box of two items: `start = 0`, `end = 1`.",
+   "While `target > arr[end]` the target lies beyond the box. Move the box forward and **double** its size: `newStart = end + 1`, `end = end + (end - start + 1) * 2`.",
+   "When `target <= arr[end]` the target (if present) is inside `[start, end]`, so call the normal `binarySearch` on that range.",
+   "The box size is `end - start + 1` (screenshots 39 and 40 derive it from indices)."
+  ],
+  "why": "Interviewers like it because it combines two ideas: grow a bound, then binary search. It also shows how to search when the size is unknown (streams, files, APIs).",
+  "internals": "The box sizes go 2, 4, 8, 16 ... so finding the window takes `O(log P)` steps where `P` is the position of the target. The binary search inside the window is again `O(log P)` because the window is at most twice the distance to the target. Total `O(log P)`, `O(1)` space.",
+  "concepts": [
+   "infinite array",
+   "window doubling",
+   "bounds first"
+  ],
+  "corrections": [
+   "The course code reads `arr[end]` with no limit, which is right only for a truly infinite array (an API with unbounded `get`). In a Java `int[]`, `end` can pass `arr.length - 1` and throw `ArrayIndexOutOfBoundsException`. The added example adds the bounds check."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "bsq-033",
+    "The problem",
+    "GeeksforGeeks: a sorted array of infinite numbers, size not known, find a given element. Source: an Amazon interview. Binary search needs bounds, so find them first."
+   ],
+   [
+    "bsq-034",
+    "Lecture list",
+    "Lecture 84, Binary Search Interview Questions Part 4 (23 min)."
+   ],
+   [
+    "bsq-035",
+    "Idea: a first box",
+    "A box of two items at the left. The red `e` points past the box; if the target is bigger than the last item of the box, apply binary search on the next chunk instead.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-036",
+    "Moving the box",
+    "The box moves to start right after the old `end`. Apply binary search once the target fits in the current box.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-037",
+    "Why it is logarithmic",
+    "Target 15 in a sorted array. Searching by chunks: the chunk sizes double each time while the remaining search area shrinks, so the number of steps is `log N`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-038",
+    "Counting the new end",
+    "First box has 2 items (indexes 0-1). New `end` = old end + size of box x 2: `5 + 2 x 4 = 13` in the example. The size is `e - s + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-039",
+    "Box size formula",
+    "`4 = e - s + 1`: the size of the box from the indexes. Shows the algebra `s - 2 + 1` while checking it.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-040",
+    "Size of an array by its indices",
+    "Array `[4, 13, 15, 16, 123, 200]` with `s = 2`, `e = 4`: the number of elements is `e - (s - 1) = e - s + 1 = 3`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-041",
+    "The code: the range loop",
+    "`ans` starts with `start = 0`, `end = 1` and loops `while (target > arr[end])`. Inside: `temp = end + 1` (the new start), `end = end + (end - start + 1) * 2`, `start = temp`."
+   ],
+   [
+    "bsq-042",
+    "After the loop",
+    "Once the target is no longer larger than `arr[end]`, return `binarySearch(arr, target, start, end)`."
+   ],
+   [
+    "bsq-043",
+    "binarySearch with bounds",
+    "The usual binary search, with `start` and `end` passed in. The comment about `(start + end) / 2` overflowing explains why `start + (end - start) / 2` is used."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Infinite array search",
+    "file": "t15-7/InfiniteArray.java",
+    "walk": [
+     [
+      "int start = 0, end = 1;",
+      "A box of two items."
+     ],
+     [
+      "while (end < arr.length && target > arr[end])",
+      "Added `end < arr.length`: a real Java array is finite, so without it the loop could index past the end."
+     ],
+     [
+      "end = end + (end - start + 1) * 2;",
+      "Old end plus twice the old box size, so the box doubles."
+     ],
+     [
+      "return binarySearch(arr, target, start, Math.min(end, arr.length - 1));",
+      "Clamp `end` to the real last index, then search the window."
+     ]
+    ],
+    "flow": "Prints the index of 10 (4), of 170 (10) and -1 for a missing 4.",
+    "edge": [
+     "Target smaller than `arr[0]` ends the loop at once and the search returns -1.",
+     "On a real array, a target larger than every item stops at `arr.length`."
+    ]
+   }
+  ],
+  "uses": [
+   "Searching a log or stream whose length you do not know.",
+   "An API that only offers `get(i)`."
+  ],
+  "mistakes": [
+   "Doubling `end` but forgetting to move `start`, so the next box overlaps the old one.",
+   "Using `(start + end) / 2` and overflowing `int` for huge indexes."
+  ],
+  "practices": [
+   "Name the box size, `end - start + 1`, so the doubling line reads clearly."
+  ],
+  "qa": [
+   [
+    "Why double the box and not add a fixed amount?",
+    "A fixed step makes the search `O(N)`. Doubling reaches position `P` in `O(log P)` steps."
+   ],
+   [
+    "What is the time complexity?",
+    "`O(log P)` to find the window plus `O(log P)` for the binary search."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace `ans` by hand for `[3, 5, 7, 9, 10, 90, 100, 130, 140, 160, 170]` and target 10."
+   ],
+   [
+    "Intermediate",
+    "Triple the box instead of doubling. How does the complexity change?"
+   ]
+  ],
+  "summary": [
+   "Find bounds by doubling, then binary search the window.",
+   "Total cost `O(log P)`."
+  ],
+  "related": [
+   "t15-6",
+   "t15-8"
+  ]
+ },
+ {
+  "id": "t15-8",
+  "title": "Peak index in a mountain array",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q6, LeetCode 852)",
+  "simple": "A mountain array rises and then falls. Binary search finds the top by asking one question at `mid`: is the next item smaller?",
+  "detailed": [
+   "If `arr[mid] > arr[mid + 1]` you are in the **descending** part. `mid` may be the answer, so keep it: `end = mid`.",
+   "Otherwise (`arr[mid] < arr[mid + 1]`) you are in the **ascending** part. `mid` cannot be the peak, so `start = mid + 1`.",
+   "Loop `while (start < end)`. When `start == end` both point at the largest number, which is the peak.",
+   "Return `start` (or `end`, both are the same)."
+  ],
+  "why": "The same idea solves LeetCode 162 (Find Peak Element) and is the first step of the harder Find in Mountain Array and rotated-array problems.",
+  "internals": "Every step discards half of the range and the check uses only the two items `mid` and `mid + 1`, so `O(log N)` time and `O(1)` space. The loop ends with one item left, and the two branches guarantee that item is the maximum.",
+  "concepts": [
+   "mountain / bitonic array",
+   "peak",
+   "`start < end` loop",
+   "`end = mid`"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-044",
+    "LeetCode 852",
+    "Peak Index in a Mountain Array (Easy). A mountain has `arr[0] < ... < arr[i] > ... > arr[n-1]`. `[0,1,0]` gives 1 and `[0,2,1,0]` gives 1."
+   ],
+   [
+    "bsq-045",
+    "Bitonic array",
+    "`[1,2,3,5,7,6,3,2]`: it goes up to 7 and then down. An array that increases and then decreases is called a **bitonic** array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-046",
+    "The question",
+    "Find the peak in a mountain array, for example `[0,2,1,0]` with answer index 1. Two ends are 0, so the largest value is in the middle.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-047",
+    "Start, mid, end",
+    "Array `[1,2,3,5,6,4,3,2]`. The marks `s`, `m` and `e` show how the range is cut by looking at `mid` and `mid + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-048",
+    "Case 1: descending part",
+    "`if arr[mid] > arr[mid+1]`: you are in the descending part, so `end = mid`. The comment says `// checking this` because `mid` itself could still be the peak."
+   ],
+   [
+    "bsq-049",
+    "Case 2: ascending part",
+    "`arr[mid] < arr[mid+1]`: you are in the ascending part, so `start = mid + 1`."
+   ],
+   [
+    "bsq-050",
+    "Both cases together",
+    "Case 1 keeps `mid` in the range (`s ... m e`), case 2 drops it (`s = mid + 1`).",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-051",
+    "When does the loop break?",
+    "Walks `[1,2,3,5,6,4,3,2]` down to the pair `6, 4` with `s`, `m`, `e` marked, narrowing toward 6.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-052",
+    "The last item",
+    "In the end `s` and `e` both point to 6, the largest number."
+   ],
+   [
+    "bsq-053",
+    "Why?",
+    "The two checks, 1 and 2, always move toward the larger neighbour, so the range can only collapse onto the peak."
+   ],
+   [
+    "bsq-054",
+    "Code: the loop head",
+    "`peakIndexInMountainArray`: `start = 0`, `end = arr.length - 1`, `while (start < end)`, `mid = start + (end - start) / 2`, then the `arr[mid] > arr[mid+1]` test."
+   ],
+   [
+    "bsq-055",
+    "Code: the two branches",
+    "Descending part: `end = mid` with the comment \"this is why end != mid - 1\". Ascending part: `start = mid + 1`, because `mid + 1` is bigger than `mid`."
+   ],
+   [
+    "bsq-056",
+    "Code: the return",
+    "The comments explain that `start` and `end` always chase the maximum. At the end they point at the same item, so `return start` (or `end`)."
+   ],
+   [
+    "bsq-057",
+    "On LeetCode",
+    "The same method pasted into the LeetCode editor for problem 852 (left: description, right: code)."
+   ],
+   [
+    "bsq-058",
+    "The submitted code",
+    "A closer view of the code and its comments on the LeetCode page."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Peak index in a mountain array",
+    "file": "t15-8/MountainPeak.java",
+    "walk": [
+     [
+      "while (start < end)",
+      "Not `<=`: the loop stops with exactly one item left."
+     ],
+     [
+      "if (arr[mid] > arr[mid + 1]) end = mid;",
+      "Descending part. `mid` may be the peak, so do not skip it."
+     ],
+     [
+      "else start = mid + 1;",
+      "Ascending part. `mid` is smaller than `mid + 1`, so skip it."
+     ],
+     [
+      "return start;",
+      "`start == end` here."
+     ]
+    ],
+    "flow": "Prints 1, 1 and 4 for the three arrays.",
+    "edge": [
+     "`mid + 1` is always valid because `mid < end` inside the loop."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `end = mid - 1` in the descending branch and skipping a possible peak.",
+   "Using `while (start <= end)` here, which can loop forever with `end = mid`."
+  ],
+  "practices": [
+   "Use `start < end` whenever one branch keeps `mid` (`end = mid`)."
+  ],
+  "qa": [
+   [
+    "Why is `end = mid` and not `end = mid - 1`?",
+    "`arr[mid]` is bigger than its right neighbour, so it might be the peak. `mid - 1` would throw it away."
+   ],
+   [
+    "What does the array guarantee?",
+    "At least 3 items, strictly increasing and then strictly decreasing, so the peak is unique."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Return the peak value instead of its index."
+   ],
+   [
+    "Intermediate",
+    "LeetCode 162: the array may have several peaks. Does the same code still return a valid one?"
+   ]
+  ],
+  "summary": [
+   "Compare `arr[mid]` with `arr[mid + 1]`.",
+   "Descending: `end = mid`. Ascending: `start = mid + 1`.",
+   "Stop when `start == end`."
+  ],
+  "related": [
+   "t15-1",
+   "t15-9"
+  ]
+ },
+ {
+  "id": "t15-9",
+  "title": "Find in a mountain array",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q7, LeetCode 162 and 1095)",
+  "simple": "Find the peak, then run an order-agnostic binary search on the rising side and, if needed, on the falling side.",
+  "detailed": [
+   "LeetCode 162 (Find Peak Element) accepts the same solution as problem 852.",
+   "LeetCode 1095 (Find in Mountain Array) asks for the **smallest** index of a target. Plan: 1) find the peak, 2) binary search the ascending part `[0, peak]`, 3) if not found, binary search the descending part `[peak + 1, end]`.",
+   "The ascending half is searched first so the smaller index wins.",
+   "Both halves use `orderAgnosticBS`, which first checks `arr[start] < arr[end]` to learn the direction."
+  ],
+  "why": "It shows how to combine two known building blocks (peak finding and order-agnostic search) to solve a hard problem.",
+  "internals": "Peak search `O(log N)`, two binary searches `O(log N)` each, so `O(log N)` in all with `O(1)` space.",
+  "concepts": [
+   "peak first",
+   "order-agnostic search",
+   "smallest index"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-059",
+    "LeetCode 162",
+    "Find Peak Element (Medium). A peak is strictly greater than its neighbours and `nums[-1] = nums[n] = -infinity`. Must run in `O(log n)`. Your typed note: the same solution works."
+   ],
+   [
+    "bsq-060",
+    "LeetCode 1095",
+    "Find in Mountain Array (Hard, interactive). You can only call `get(index)` and `length()`. Return the minimum index of the target, or -1."
+   ],
+   [
+    "bsq-061",
+    "peakIndexInMountainArray again",
+    "The peak method from the previous topic, reused as step 1."
+   ],
+   [
+    "bsq-062",
+    "The plan",
+    "`arr = [1,2,3,4,5,3,1]`, `target = 3`. Step 1: peak is at index 4. Step 2: binary search the ascending array `(0, 4)`. Step 3: if not found, binary search the descending array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-063",
+    "search()",
+    "`peak = peakIndexInMountainArray(arr)`, then `firstTry = orderAgnosticBS(arr, target, 0, peak)`. If it is not -1 return it, else search `peak + 1 ... arr.length - 1`."
+   ],
+   [
+    "bsq-064",
+    "orderAgnosticBS with bounds",
+    "`isAsc = arr[start] < arr[end]`, then the usual loop starting with `if (arr[mid] == target) return mid;`."
+   ],
+   [
+    "bsq-065",
+    "The two directions",
+    "Ascending: `target < arr[mid]` gives `end = mid - 1`, else `start = mid + 1`. Descending: the comparisons are flipped."
+   ],
+   [
+    "bsq-066",
+    "Peak method (with comments)",
+    "The peak method as typed in the IDE, with the long comment about `start == end`."
+   ],
+   [
+    "bsq-067",
+    "Plain binarySearch",
+    "A plain binary search method (highlighted) kept in the same file, used by the later rotated-array problems."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Find in mountain array",
+    "file": "t15-9/FindInMountain.java",
+    "walk": [
+     [
+      "int p = peak(arr);",
+      "Step 1."
+     ],
+     [
+      "int firstTry = orderAgnosticBS(arr, target, 0, p);",
+      "Step 2: the ascending side includes the peak."
+     ],
+     [
+      "return orderAgnosticBS(arr, target, p + 1, arr.length - 1);",
+      "Step 3: only if the first search failed."
+     ]
+    ],
+    "flow": "`3` is found at index 2 (the smaller index), `1` at 0, `9` gives -1.",
+    "edge": [
+     "A peak that equals the target is found in step 2.",
+     "A one-item side: `arr[start] < arr[end]` is false, so it is treated as descending, which is still correct for one item."
+    ]
+   }
+  ],
+  "uses": [
+   "Searching a bitonic sequence such as a price curve."
+  ],
+  "mistakes": [
+   "Searching the descending side first and returning a larger index.",
+   "Forgetting that a one-item half makes `isAsc` false (harmless but surprising)."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why search the left half first?",
+    "The problem wants the minimum index and every index on the left of the peak is smaller."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Count how many times `get` is called by your solution (LeetCode limits it)."
+   ]
+  ],
+  "summary": [
+   "Peak, then ascending half, then descending half.",
+   "Order-agnostic search handles both directions."
+  ],
+  "related": [
+   "t14-4",
+   "t15-8"
+  ]
+ },
+ {
+  "id": "t15-10",
+  "title": "Search in a rotated sorted array: the idea",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q8, LeetCode 33)",
+  "simple": "A rotated sorted array is two sorted pieces glued together. Find the **pivot** (the largest element, where the drop happens) and search the right piece.",
+  "detailed": [
+   "Rotating moves the last items to the front: `[2,4,5,7,8,9,10,12]` becomes `[12,2,4,5,7,8,9,10]` after one rotation and `[10,12,2,4,5,7,8,9]` after two.",
+   "The pivot is the index of the largest element. Everything before it is ascending and everything after it is ascending again.",
+   "Finding the pivot has four cases: 1) `arr[mid] > arr[mid + 1]`: `mid` is the pivot. 2) `arr[mid] < arr[mid - 1]`: `mid - 1` is the pivot. 3) `arr[start] >= arr[mid]`: the pivot is on the left, `end = mid - 1`. 4) `arr[start] < arr[mid]`: the left part is sorted, `start = mid + 1`.",
+   "Then search: if `arr[pivot] == target` return the pivot. If `target >= arr[start]` search `(start, pivot - 1)`, otherwise search `(pivot + 1, end)`."
+  ],
+  "why": "Rotated arrays are among the most common binary-search interview questions and a good test of case analysis.",
+  "internals": "Finding the pivot and the final search are each `O(log N)`, so `O(log N)` total with `O(1)` space. LeetCode 33 requires distinct values.",
+  "concepts": [
+   "rotation",
+   "pivot",
+   "four cases",
+   "two ascending halves"
+  ],
+  "corrections": [
+   "On the board (screenshots 74-75) case 3 is written as `start element > mid element`. The code that follows uses `arr[mid] <= arr[start]`. The `=` part matters when `start == mid` (a range of one or two items), so the code is the safe version."
+  ],
+  "review": [
+   "bsq-074/075/080: handwriting is partly covered by the video window; the explanation follows the typed code."
+  ],
+  "shots": [
+   [
+    "bsq-068",
+    "LeetCode 33",
+    "Search in Rotated Sorted Array (Medium). Distinct values, rotated at an unknown pivot, must run in `O(log n)`. `[4,5,6,7,0,1,2]` with target 0 gives 4."
+   ],
+   [
+    "bsq-069",
+    "One rotation",
+    "`[2,4,5,7,8,9,10,12]` after 1 rotation becomes `[12,2,4,5,7,8,9,10]`: the last element moves to the front."
+   ],
+   [
+    "bsq-070",
+    "Two rotations, and the plan",
+    "After the 2nd rotation: `[10,12,2,4,5,7,8,9]`, pivot is the 12. Step 1: find the pivot in the array. Pivot is the point from where the next numbers are ascending.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-071",
+    "What a pivot is",
+    "`[3,4,5,6,7,0,1,2]`: ascending, then the pivot 7, then ascending again."
+   ],
+   [
+    "bsq-072",
+    "The plan in words",
+    "Search in the first half with simple BS `(0, pivot)`. Otherwise search the second half `(pivot + 1, end)`. Then the question: how to find the pivot.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-073",
+    "Case 1",
+    "When `mid` is bigger than `mid + 1`, `mid` is the pivot. Only these two neighbours form a decreasing pair."
+   ],
+   [
+    "bsq-074",
+    "Case 3",
+    "`start` element greater than `mid` element. In `[4,5,6,3,2,1,0]` the items after `mid` are all smaller than `start`, so the pivot is on the left: ignore the right.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-075",
+    "Case 3, closer",
+    "The same figure, showing the red range to the right of `mid` that can be dropped.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-076",
+    "Case 4",
+    "`start` element less than `mid` element: the left side is sorted, so the pivot cannot be there. Move `start = mid + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-077",
+    "Proof for case 4",
+    "If `mid` were the pivot it would have been returned by case 1 or 2. Hence bigger numbers lie ahead: ignore `mid` and put `start = mid + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-078",
+    "Do rotated binary search using the pivot",
+    "Example `[4,5,6,7,0,1,2]` with `s` at the left."
+   ],
+   [
+    "bsq-079",
+    "Search cases 1 and 2",
+    "Case 1: the pivot element equals the target, answer found. Case 2: `target > start element` (search for 6): search space is `(s, p - 1)`, because all numbers after the pivot are smaller than `s`."
+   ],
+   [
+    "bsq-080",
+    "Search case 3",
+    "`target < start element` (target = 1): all elements from `s` to the pivot are bigger than the target, so the search space starts after the pivot.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-081",
+    "Search case 3, finished",
+    "Search space is `(pivot + 1, end)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [],
+  "uses": [
+   "Searching a circular buffer or a sorted list that was rotated."
+  ],
+  "mistakes": [
+   "Treating the pivot as the **smallest** element. In this lesson the pivot is the largest one, the last item of the first ascending run.",
+   "Using `arr[mid] < arr[start]` without `=`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why do we compare with `arr[start]`?",
+    "If `arr[mid] >= arr[start]` the left part is sorted; if `arr[mid] < arr[start]` the drop is on the left side."
+   ],
+   [
+    "What if the array is not rotated?",
+    "No case returns a pivot and `findPivot` gives -1, so do a normal binary search."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write the four cases as a table of `(start, mid, end)` comparisons and the action for each."
+   ]
+  ],
+  "summary": [
+   "Pivot = largest element.",
+   "Four cases decide the pivot, three cases decide the search half."
+  ],
+  "related": [
+   "t15-11",
+   "t15-12"
+  ]
+ },
+ {
+  "id": "t15-11",
+  "title": "Rotated sorted array in Java",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q8, LeetCode 33)",
+  "simple": "Two methods: `findPivot` implements the four cases and `search` uses the pivot to pick a half.",
+  "detailed": [
+   "`search`: `pivot = findPivot(nums)`. If it is -1 the array is not rotated, so run a plain binary search.",
+   "If `nums[pivot] == target` return the pivot.",
+   "If `target >= nums[0]` binary search `(0, pivot - 1)`, otherwise `(pivot + 1, nums.length - 1)`.",
+   "`findPivot` loops `while (start <= end)` and returns `mid`, `mid - 1`, or moves `end` / `start`."
+  ],
+  "why": "This is the complete solution to a very common interview problem.",
+  "internals": "`O(log N)` time and `O(1)` space.",
+  "concepts": [
+   "findPivot",
+   "plain binary search reuse"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-082",
+    "search() part 1",
+    "In `RBS.java`: `pivot = findPivot(nums)`. If `pivot == -1` it just does normal binary search (the array was not rotated). If `nums[pivot] == target` return `pivot`."
+   ],
+   [
+    "bsq-083",
+    "search() part 2",
+    "`if (target >= nums[0]) return binarySearch(nums, target, 0, pivot - 1);` otherwise `binarySearch(nums, target, pivot + 1, nums.length - 1)`."
+   ],
+   [
+    "bsq-084",
+    "findPivot",
+    "Four cases over here: `mid < end && arr[mid] > arr[mid + 1]` returns `mid`; `mid > start && arr[mid] < arr[mid - 1]` returns `mid - 1`; `arr[mid] <= arr[start]` gives `end = mid - 1`; otherwise `start = mid + 1`."
+   ],
+   [
+    "bsq-085",
+    "End of the method",
+    "`return -1` when no pivot is found, then the closing braces."
+   ],
+   [
+    "bsq-086",
+    "LeetCode 33",
+    "The finished solution pasted in the LeetCode editor next to the problem."
+   ],
+   [
+    "bsq-087",
+    "binarySearch on LeetCode",
+    "The plain `binarySearch` method in the LeetCode editor."
+   ],
+   [
+    "bsq-088",
+    "findPivot on LeetCode",
+    "`findPivot` with its `// 4 cases over here` comment in the LeetCode editor."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Rotated binary search",
+    "file": "t15-11/RotatedSearch.java",
+    "walk": [
+     [
+      "if (mid < end && arr[mid] > arr[mid + 1]) return mid;",
+      "Case 1. The `mid < end` guard keeps `mid + 1` in range."
+     ],
+     [
+      "if (mid > start && arr[mid] < arr[mid - 1]) return mid - 1;",
+      "Case 2. The `mid > start` guard keeps `mid - 1` in range."
+     ],
+     [
+      "if (arr[mid] <= arr[start]) end = mid - 1;",
+      "Case 3: pivot is on the left."
+     ],
+     [
+      "else start = mid + 1;",
+      "Case 4: left is sorted."
+     ],
+     [
+      "if (target >= nums[0]) return binarySearch(nums, target, 0, pivot - 1);",
+      "The target belongs to the first ascending run."
+     ]
+    ],
+    "flow": "Pivot index is 3. Targets 0, 5, 2 give 4, 1, 6 and 3 gives -1.",
+    "edge": [
+     "A not-rotated array returns -1 from `findPivot`.",
+     "Duplicates break case 3 (see the next topic)."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Forgetting the `mid < end` and `mid > start` guards, which throws `ArrayIndexOutOfBoundsException`.",
+   "Searching `(0, pivot)` when `nums[pivot]` was already checked."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Can this be done in a single binary search?",
+    "Yes. Compare `target` and `arr[mid]` with `arr[start]` to decide which sorted half to keep. The two-step version is easier to reason about."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Write the single-pass version and compare it with this one on 10 random inputs."
+   ]
+  ],
+  "summary": [
+   "Find the pivot, then search one half.",
+   "Guard `mid + 1` and `mid - 1`."
+  ],
+  "related": [
+   "t15-10",
+   "t15-12",
+   "t15-13"
+  ]
+ },
+ {
+  "id": "t15-12",
+  "title": "Rotated sorted array with duplicates",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q8 follow-up)",
+  "simple": "When `start`, `mid` and `end` are all equal you cannot tell which side the pivot is on, so skip the duplicates one step at a time, checking first whether they are the pivot.",
+  "detailed": [
+   "Your note before the screenshots: for duplicate values finding the pivot is not working; the lecture shows how to fix it.",
+   "`[2,2,2,2,9]` rotated twice is `[2,9,2,2,2]`: `start`, `mid` and `end` are all 2.",
+   "In that case check `arr[start] > arr[start + 1]` (then `start` is the pivot) and `arr[end] < arr[end - 1]` (then `end - 1` is the pivot). If neither, do `start++` and `end--`.",
+   "Otherwise if the left side is sorted (`arr[start] < arr[mid]`, or equal with `arr[mid] > arr[end]`) the pivot is on the right: `start = mid + 1`; else `end = mid - 1`."
+  ],
+  "why": "It teaches why duplicates can break a logarithmic algorithm: the worst case drops to `O(N)`.",
+  "internals": "Average `O(log N)`, worst case `O(N)` when almost everything is equal (for example all 2s except one item).",
+  "concepts": [
+   "duplicates",
+   "skip equal ends",
+   "worst case O(N)"
+  ],
+  "corrections": [
+   "The first typed note in the document says finding the pivot is not working with duplicates and mentions recursion. The code in the screenshots fixes it by skipping duplicates in a loop, not by recursion."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "bsq-089",
+    "The example",
+    "`[2,2,2,2,9]` rotated twice gives `[2,9,2,2,2]` with `s` at index 0 and `e` at index 4."
+   ],
+   [
+    "bsq-090",
+    "Why it fails",
+    "With `start`, `mid` and `end` all equal to 2 (circled), no comparison tells us which half holds the 9."
+   ],
+   [
+    "bsq-091",
+    "findPivotWithDuplicates: first checks",
+    "Same start as before: `mid < end && arr[mid] > arr[mid+1]` returns `mid`, and `mid > start && arr[mid] < arr[mid-1]` returns `mid - 1`."
+   ],
+   [
+    "bsq-092",
+    "Equal start, mid and end",
+    "Skip the duplicates. First check whether `start` is the pivot (`arr[start] > arr[start + 1]`), then `start++`. Then check whether `end` is the pivot (`arr[end] < arr[end - 1]` returns `end - 1`), then `end--`."
+   ],
+   [
+    "bsq-093",
+    "Choosing a side",
+    "`else if (arr[start] < arr[mid] || (arr[start] == arr[mid] && arr[mid] > arr[end]))` the left side is sorted, so `start = mid + 1`; otherwise `end = mid - 1`. Finally `return -1`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Pivot with duplicates",
+    "file": "t15-12/RotatedDuplicates.java",
+    "walk": [
+     [
+      "if (arr[mid] == arr[start] && arr[mid] == arr[end])",
+      "Cannot decide a side."
+     ],
+     [
+      "if (arr[start] > arr[start + 1]) return start;",
+      "The skipped item might itself be the pivot."
+     ],
+     [
+      "start++;",
+      "Now it is safe to drop `start`."
+     ],
+     [
+      "if (arr[end] < arr[end - 1]) return end - 1;",
+      "Same check for the right end."
+     ],
+     [
+      "end--;",
+      "Drop `end`."
+     ]
+    ],
+    "flow": "Prints 1, -1, 3, 2, -1 (-1 means \"not rotated\").",
+    "edge": [
+     "`[2,2,2,2,9]` is already sorted, so no pivot is reported."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Skipping `start` or `end` without checking whether it is the pivot: you would lose the answer.",
+   "Expecting `O(log N)` for every input."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What is the worst case?",
+    "`O(N)`, for example `[2,2,2,2,2,9,2]`: only one item differs, so the duplicates are skipped one by one."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Build an input of length 16 that forces the most `start++`/`end--` steps."
+   ]
+  ],
+  "summary": [
+   "Equal `start`, `mid`, `end` means skip them one at a time.",
+   "Check each skipped item for being the pivot."
+  ],
+  "related": [
+   "t15-11"
+  ]
+ },
+ {
+  "id": "t15-13",
+  "title": "Rotation count of a rotated sorted array",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q9, lecture 84, GeeksforGeeks)",
+  "simple": "The number of rotations is `pivot + 1`, where `pivot` is the index of the largest element.",
+  "detailed": [
+   "The array was rotated clockwise `k` times; find `k`. Example `{15, 18, 2, 3, 6, 12}` gives 2.",
+   "Reuse `findPivot`. After `k` rotations the largest element has moved to index `k - 1`, so `k = pivot + 1`.",
+   "If there is no pivot (-1) the array is not rotated and `-1 + 1 = 0` is correct."
+  ],
+  "why": "It is a one-line reuse of a harder solved problem, which is a typical interview follow-up.",
+  "internals": "`O(log N)` time, `O(1)` space (distinct values; with duplicates use the duplicate-aware pivot).",
+  "concepts": [
+   "rotation count",
+   "pivot + 1"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-094",
+    "The problem",
+    "GeeksforGeeks: Find the rotation count in a rotated sorted array (Easy). `{15, 18, 2, 3, 6, 12}` gives 2 because the sorted array is `{2, 3, 6, 12, 15, 18}`."
+   ],
+   [
+    "bsq-095",
+    "Recap of the cases",
+    "A repeat of case 4 from the pivot lesson on `[3,4,5,6,2]`, with the numbers `2,3,4,5,6` arcs drawn on the right. The `S =` at the edge is cut off.",
+    {
+     "unclear": "Cropped by the video window; the meaning follows the previous topic."
+    }
+   ],
+   [
+    "bsq-096",
+    "New file",
+    "`RotationCount` class: `main` with `{4,5,6,7,0,1,2}` and an empty `countRotations`."
+   ],
+   [
+    "bsq-097",
+    "The method",
+    "`int pivot = findPivot(arr); return pivot + 1;`"
+   ],
+   [
+    "bsq-098",
+    "Why plus one",
+    "`[4,5,6,7,0,1,2]`: the pivot is index 3 (value 7), so `pivot + 1 = 4` rotations. The sketch compares it with the original sorted order.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Count rotations",
+    "file": "t15-13/RotationCount.java",
+    "walk": [
+     [
+      "int pivot = findPivot(arr);",
+      "Reused from the previous topic."
+     ],
+     [
+      "return pivot + 1;",
+      "Items before the pivot moved from the end."
+     ]
+    ],
+    "flow": "Prints 4, 2, 0.",
+    "edge": [
+     "Duplicates need the duplicate-aware pivot."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [],
+  "practices": [],
+  "qa": [
+   [
+    "Is the rotation count the index of the smallest element?",
+    "Yes, for distinct values: the smallest is at `pivot + 1`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Return the index of the smallest element using `findPivot`."
+   ]
+  ],
+  "summary": [
+   "Rotations = `pivot + 1`."
+  ],
+  "related": [
+   "t15-11"
+  ]
+ },
+ {
+  "id": "t15-14",
+  "title": "Split array largest sum: the idea",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q10, LeetCode 410)",
+  "simple": "Binary search on the **answer**: the best largest-sum lies between the biggest single item and the sum of everything, and for a guess you can check in one pass whether `m` pieces are enough.",
+  "detailed": [
+   "LeetCode 410: split `nums` into `m` non-empty contiguous subarrays so that the largest subarray sum is as small as possible. `[7,2,5,10,8]`, `m = 2` gives 18.",
+   "With `m = 1` the answer is the sum of the whole array (32 here). With `m = N` the answer is the maximum element (10). So the answer lies in `[10, 32]`.",
+   "Take `mid` of that range, say 21, and ask: with every piece having sum at most 21, how many pieces do I need?",
+   "If `pieces <= m` the guess works, so try smaller: `end = mid`. If `pieces > m` the guess is too small: `start = mid + 1`."
+  ],
+  "why": "\"Binary search on the answer\" is a pattern behind many hard problems (book allocation, painter's partition, minimum capacity).",
+  "internals": "`O(N log(sum))`: about `log(sum - max)` guesses, each checked in one pass. `O(1)` space.",
+  "concepts": [
+   "binary search on the answer",
+   "range [max, sum]",
+   "greedy check of pieces"
+  ],
+  "corrections": [
+   "The numbers on the board say the guess 18 keeps 2 pieces (`[7,2,5]`, `[8,10]`) and the guess 17 needs 3. That agrees with the code: 18 is the smallest largest-sum that works."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "bsq-099",
+    "LeetCode 410",
+    "Split Array Largest Sum (Hard). Split into `m` non-empty continuous subarrays and minimise the largest sum. Example 1: `[7,2,5,10,8]`, `m = 2`, output 18."
+   ],
+   [
+    "bsq-100",
+    "All the ways to split",
+    "For `m = 2`: `[7,2,5,10] | [8]` has largest 24; `[7,2,5] | [10,8]` has 18; `[7,2] | [5,10,8]` has 23; `[7] | [2,5,10,8]` has 25 (the board's last total is hard to read). The smallest largest sum is 18.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-101",
+    "Minimum and maximum pieces",
+    "1) The minimum number of partitions is 1. 2) The maximum is N, for example `[3,4,1,2]` gives `[3] [4] [1] [2]`. What is the answer in case 1? The sum of the entire array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-102",
+    "Answer for one piece",
+    "With one partition the answer is the sum of the whole array `[7,2,5,10,8]`."
+   ],
+   [
+    "bsq-103",
+    "Answer for N pieces",
+    "In case 2 the answer is the maximum element of the array (4 for `[3,4,1,2]`). So the maximum possible answer is case 1 and the minimum possible answer is case 2.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-104",
+    "The splits again",
+    "A second pass over the same splits, with 18 and 23 circled.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-105",
+    "The range of the answer",
+    "`minAns = max value in array`, `maxAns = sum of all values in array`. The answer is somewhere in between."
+   ],
+   [
+    "bsq-106",
+    "First guess",
+    "`start = 10`, `end = 32`, `mid = (s + e) / 2 = 42 / 2 = 21`. Try to see if you can split the array with 21 as the max sum.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-107",
+    "Checking 21",
+    "Greedily fill pieces: `[7,2,5]`... the first piece closes before it would pass 21. The handwritten list is `7,2,5,8,10`.",
+    {
+     "unclear": "The board lists the array as 7, 2, 5, 8, 10 while the problem has 10 before 8. The piece counts are the same."
+    }
+   ],
+   [
+    "bsq-108",
+    "Two pieces are enough",
+    "`[7,2,5]` and `[8,10]`, so pieces = 2. `if (pieces <= m) {` the guess is feasible.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-109",
+    "Why binary search",
+    "\"Here it differs that we use BS.\" The range `[10, 32]` and `mid = 21` are written next to the check."
+   ],
+   [
+    "bsq-110",
+    "Feasible: shrink",
+    "`if (pieces <= m) => end = mid`. New range `s = 10`, `end = 21`, `mid = 15`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-111",
+    "Guess 15",
+    "With 15: `[7,2,5]`, `[8]`, `[10]`, so pieces = 3, which is more than `m`. `check: if (pieces > m) => start = mid + 1`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-112",
+    "Range moves up",
+    "`s = 16`, `e = 21`, `m = 18`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-113",
+    "Guess 17 and the end",
+    "With `m = 17`: `[7,2,5]`, `[8]`, `[10]` gives 3 pieces so `s = m + 1 = 18`. Then `s = 18`, `e = 18`, so `m = 18` is the answer.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "bsq-114",
+    "The whole trace",
+    "`s = 16, e = 21, m = 18` gives 2 pieces and `e = 18`; then `s = 16, e = 18, m = 17` gives 3 pieces and `s = 18`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [],
+  "uses": [
+   "Book allocation, painter's partition, capacity to ship packages in D days, koko eating bananas."
+  ],
+  "mistakes": [
+   "Starting `start` at 0 or 1: a piece can never be smaller than the biggest item.",
+   "Searching for the pieces instead of for the sum."
+  ],
+  "practices": [
+   "Write the lower and upper bound of the answer first (max item, total sum)."
+  ],
+  "qa": [
+   [
+    "Why is the answer in `[max, sum]`?",
+    "Some piece holds the max item, so the largest sum is at least that. One piece holds everything, so it is at most the total."
+   ],
+   [
+    "Why is the check monotonic?",
+    "If a limit `L` works with `p` pieces, any larger limit also works with `p` or fewer pieces, so binary search is valid."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Run the trace for `[1,2,3,4,5]`, `m = 2` (answer 9)."
+   ]
+  ],
+  "summary": [
+   "The answer lies in `[max, sum]`.",
+   "Check a guess greedily; shrink if it fits, grow if not."
+  ],
+  "related": [
+   "t15-15",
+   "t15-6"
+  ]
+ },
+ {
+  "id": "t15-15",
+  "title": "Split array largest sum in Java",
+  "source": "17-BINARY SEARCH -INTERVIEW QUESTIONS.docx (Q10, LeetCode 410)",
+  "simple": "The code is the trace from the previous topic: compute `start` and `end`, then binary search on `mid`, counting pieces with a greedy loop.",
+  "detailed": [
+   "`start` = the maximum item, `end` = the sum, both computed in one loop.",
+   "For a `mid`, walk the array adding to `sum`. If `sum + num > mid`, close the piece: `sum = num` and `pieces++`.",
+   "`pieces > m` means `mid` is too small: `start = mid + 1`; otherwise `end = mid`.",
+   "Return `end` (`start == end`)."
+  ],
+  "why": "A reusable template for \"minimise the maximum\" problems.",
+  "internals": "`O(N log S)` time where `S` is the total sum, `O(1)` space.",
+  "concepts": [
+   "greedy count",
+   "`start < end`",
+   "`end = mid`"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "bsq-115",
+    "Setting the bounds",
+    "`splitArray(nums, m)`: `start = 0`, `end = 0`, then a loop with `start = Math.max(start, nums[i])` (at the end of the loop this holds the max item) and `end += nums[i]`."
+   ],
+   [
+    "bsq-116",
+    "Binary search head",
+    "`while (start < end)`: `mid = start + (end - start) / 2`, then `sum = 0` and `pieces = 1` to count how many pieces fit under this `mid`."
+   ],
+   [
+    "bsq-117",
+    "Counting pieces",
+    "`for (int num : nums) { if (sum + num > mid) { sum = num; pieces++; } else { sum += num; } }`, then `if (pieces > m) start = mid + 1; else end = mid;`."
+   ],
+   [
+    "bsq-118",
+    "The return",
+    "`return end; // here start == end`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Split array largest sum",
+    "file": "t15-15/SplitArray.java",
+    "walk": [
+     [
+      "start = Math.max(start, n);",
+      "Lower bound of the answer."
+     ],
+     [
+      "end += n;",
+      "Upper bound of the answer."
+     ],
+     [
+      "if (sum + num > mid) { sum = num; pieces++; }",
+      "The new item does not fit: start a new subarray with it."
+     ],
+     [
+      "if (pieces > m) start = mid + 1;",
+      "Too many pieces, so `mid` is too small."
+     ],
+     [
+      "else end = mid;",
+      "It fits, so `mid` might be the answer; keep it."
+     ]
+    ],
+    "flow": "Prints 18, 9, 4 and 10.",
+    "edge": [
+     "`m = 1` gives the total sum, `m = N` gives the maximum item."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Starting `pieces` at 0: the first piece exists before any item is added.",
+   "Using `sum + num >= mid`: a piece may equal `mid`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Can the values be negative?",
+    "Not for this method: the greedy check relies on sums never shrinking. The problem says non-negative."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Use the same template for the painter's partition problem."
+   ]
+  ],
+  "summary": [
+   "Template: bounds, `mid`, greedy count, shrink or grow."
+  ],
+  "related": [
+   "t15-14"
+  ]
+ }
+]

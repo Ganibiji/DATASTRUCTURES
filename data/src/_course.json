@@ -1,0 +1,10 @@
+{
+ "title": "Data Structures & Algorithms in Java - Personal Course Notes",
+ "shortTitle": "DSA in Java - Notes",
+ "subtitle": "Built from your own screenshots of a Udemy course. Original images are shown unmodified; explanations marked \"Added\" are written for revision.",
+ "intro": [
+  "**How to read a topic.** Each topic starts with plain-language explanations, then shows your screenshots one by one with an explanation under each, then runnable Java code with a line-by-line walkthrough, then interview questions and exercises.",
+  "**What is original and what is added.** Screenshots, and code transcribed from them, are tagged *From your course*. Everything else is an *Added explanation* or *Added example*. Where the source looks wrong or is cut off, the topic says so under *Corrections* or *Flagged for manual review* rather than guessing.",
+  "**Scope.** Your notes cover Sections 2 and 4 to 19 (Section 19 only in part) of a Java DSA course of at least 123 lectures. The syllabus in Chapter 0 shows what the remaining sections contain; they are not invented here because you have not captured them yet."
+ ]
+}

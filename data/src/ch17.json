@@ -1,0 +1,1684 @@
+[
+ {
+  "id": "t17-1",
+  "title": "Linear search: the idea and its cost",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 95, Part 1)",
+  "simple": "Look at the items one by one from the start until you find the target, or run out of items. It works on any array, sorted or not.",
+  "detailed": [
+   "Example: `arr = [18, 12, 9, 14, 77, 50]` (size 6). Find whether 14 exists. If no value is found, return -1.",
+   "The array is unsorted, so binary search is not allowed. Linear search is the tool.",
+   "**Best case `O(1)`:** the target is at index 0, so one comparison, no matter how big the array is (200 items or 1 lakh).",
+   "**Worst case `O(N)`:** the target is missing (or last). Size 100 needs 100 comparisons, 200 needs 200, one lakh needs 100000.",
+   "On a graph of time against size, the worst case is a straight rising line and the best case is a flat line."
+  ],
+  "why": "It is the baseline all other searches are compared with, and the right choice for small or unsorted data.",
+  "internals": "`O(N)` time worst case, `O(1)` space.",
+  "concepts": [
+   "unsorted data",
+   "best O(1)",
+   "worst O(N)",
+   "return -1"
+  ],
+  "corrections": [
+   "Screenshot 9 shows \"500 items = 500 ms\". Those milliseconds are only an illustration of linear growth, not a measurement."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "lin-001",
+    "Section 19 lecture list",
+    "Section 19: Linear Search Algorithm and Cycle Sort (Amazon, Google, Microsoft), 6 lectures, 2 hr 45 min: lectures 95-97 linear search, lectures 98-100 cycle sort interview questions."
+   ],
+   [
+    "lin-002",
+    "The problem",
+    "`arr = [18, 12, 9, 14, 77, 50]`, `size = 6`. Find whether 14 exists in the array or not. If no value is found, return -1.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-003",
+    "The array is unsorted",
+    "The array is marked **unsorted** and the heading \"Time Complexity\" is started.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-004",
+    "Best and worst",
+    "Best: `O(1)` constant. Worst case: `O(N)` where `N` is the size of the array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-005",
+    "Best case: 1 comparison",
+    "How many checks will the loop make in the best case, that is the element found at index 0? For `[8, 9, 12, 18, ...]` (200 elements) and `target = 8`, only 1 comparison.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-006",
+    "Best case on 1 lakh items",
+    "The array is now of size 1 lakh. The target 18 is the first item: only 1 comparison.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-007",
+    "Worst case",
+    "Worst case: you do not find the target item. Iterate through every item, and in the end it says I did not find it. Size of array 100 means 100 comparisons.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-008",
+    "Size against comparisons",
+    "100 items: 100 comparisons. 200: 200. 1 lakh: 100000.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-009",
+    "The graphs",
+    "Time (ms) against size for the worst case: a straight line rising from 100 to 400 items (500 items is about 500 ms). Best case: a flat line, `O(1)`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [],
+  "uses": [
+   "Small arrays.",
+   "Unsorted data.",
+   "Linked lists, where binary search is not possible."
+  ],
+  "mistakes": [
+   "Using linear search on huge sorted data where binary search would do."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "When is linear search better than binary search?",
+    "When the data is unsorted or very small, since sorting first costs `O(N log N)`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Write the worst-case number of comparisons for an array of size 1,000,000."
+   ]
+  ],
+  "summary": [
+   "Check items one by one.",
+   "Best `O(1)`, worst `O(N)`."
+  ],
+  "related": [
+   "t17-2",
+   "t14-2"
+  ]
+ },
+ {
+  "id": "t17-2",
+  "title": "Linear search in Java",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 95)",
+  "simple": "One `for` loop and an `if`. The return type decides what you get back: the index, the element, or just true/false.",
+  "detailed": [
+   "`linearSearch` returns the **index** of the target, or -1.",
+   "`linearSearch2` returns the **element** itself (the screenshot's note: \"above one returns element\"). It is mostly a demonstration since you already have the value.",
+   "`linearSearch3` returns `true` or `false` and uses the enhanced `for (int element : arr)` loop, which has no index.",
+   "All three first return early for an empty array, and fall through to the final return when nothing matched."
+  ],
+  "why": "The three variants cover the usual forms of the question: where is it, is it there, and what is it.",
+  "internals": "`O(N)` for all three.",
+  "concepts": [
+   "index vs element vs boolean",
+   "enhanced for loop",
+   "early return"
+  ],
+  "corrections": [
+   "`linearSearch2` returns -1 for \"not found\", but -1 can also be a real element. That is why the index version is the one to use."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "lin-010",
+    "main",
+    "`nums = {23, 45, 1, 2, 8, 19, -3, 16, -11, 28}`, `target = 19`, `ans = linearSearch(nums, target)` and a print."
+   ],
+   [
+    "lin-011",
+    "Return the index",
+    "`linearSearch`: `if (arr.length == 0) return -1;`, then `for (int index = 0; index < arr.length; index++)`, `element = arr[index]`, `if (element == target) return index;`, and `return -1` (this line runs if none of the returns above ran, hence not found)."
+   ],
+   [
+    "lin-012",
+    "Return the element",
+    "`linearSearch2` is the same but `return element;`. Your note: \"above one is return index\" and \"above one return element\"."
+   ],
+   [
+    "lin-013",
+    "Return true or false",
+    "`linearSearch3(int[] arr, int target)` returns `boolean` and loops `for (int element : arr)`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Three forms of linear search",
+    "file": "t17-2/LinearSearch.java",
+    "walk": [
+     [
+      "for (int index = 0; index < arr.length; index++)",
+      "Index-based loop: lets you return the position."
+     ],
+     [
+      "return element;",
+      "Returns the value, not the position."
+     ],
+     [
+      "for (int element : arr)",
+      "No index, so only true/false can be returned."
+     ],
+     [
+      "return -1;",
+      "Reached only if no `return` in the loop ran."
+     ]
+    ],
+    "flow": "Prints 5, 19, true, -1 and false.",
+    "edge": [
+     "`linearSearch2` cannot tell \"found -1\" from \"not found\".",
+     "Empty array returns -1 or false."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning `false` inside the loop in an `else`: the loop would stop at the first non-matching item."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why return -1 for not found?",
+    "-1 is never a valid index."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Add a version that counts how many times the target occurs."
+   ]
+  ],
+  "summary": [
+   "Loop, compare, return early.",
+   "-1 or false means not found."
+  ],
+  "related": [
+   "t17-1",
+   "t17-3"
+  ]
+ },
+ {
+  "id": "t17-3",
+  "title": "Linear search in a string",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 96, Part 2)",
+  "simple": "A string is a sequence of characters, so the same loop works with `charAt(i)` or with a `toCharArray()` for-each.",
+  "detailed": [
+   "`search(String str, char target)`: empty string returns `false`; `for (int i = 0; i < str.length(); i++)` and `if (target == str.charAt(i)) return true;`.",
+   "`search2` loops `for (char ch : str.toCharArray())` and compares `ch == target`.",
+   "`toCharArray()` creates a new array of the characters, which costs `O(N)` extra space; `charAt` does not."
+  ],
+  "why": "Searching text for a character is one of the most common small tasks.",
+  "internals": "`O(N)` time. `charAt` version `O(1)` space, `toCharArray` version `O(N)` space.",
+  "concepts": [
+   "`charAt`",
+   "`toCharArray`"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-014",
+    "Lecture 96",
+    "Linear Search Algorithms Part 2 (24 min)."
+   ],
+   [
+    "lin-015",
+    "Search with charAt",
+    "`SearchInStrings.main`: `name = \"Kunal\"`, `target = 'u'`. `search` loops `i` from 0 to `str.length()` and returns `true` when `target == str.charAt(i)`."
+   ],
+   [
+    "lin-016",
+    "Search with toCharArray",
+    "`search2` uses `for (char ch : str.toCharArray())`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Search a character in a string",
+    "file": "t17-3/SearchInStrings.java",
+    "walk": [
+     [
+      "str.charAt(i)",
+      "Character at index `i`."
+     ],
+     [
+      "str.toCharArray()",
+      "Copies the string into a `char[]`."
+     ]
+    ],
+    "flow": "Prints true, false and false.",
+    "edge": [
+     "The empty string returns false."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `str.length` (no parentheses): it is a method for `String`, a field for arrays.",
+   "Comparing a `char` with a `String` such as `\"u\"`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Which version is cheaper?",
+    "`charAt`: it does not copy the string."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Return the index of the first vowel in a string."
+   ]
+  ],
+  "summary": [
+   "Same loop, `charAt` or `toCharArray`."
+  ],
+  "related": [
+   "t17-2"
+  ]
+ },
+ {
+  "id": "t17-4",
+  "title": "Linear search in a range",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 96)",
+  "simple": "Add `start` and `end` parameters and loop only over that part of the array.",
+  "detailed": [
+   "Question: search for 3 in the range of indexes `[1, 4]` of `[18, 12, -7, 3, 14, 28]`.",
+   "The loop becomes `for (int index = start; index <= end; index++)`. The end is inclusive.",
+   "The call `linearSearch(arr, target, 1, 4)` finds 3 at index 3. The value 18 exists but outside the range, so searching for it gives -1."
+  ],
+  "why": "Range searches appear as a helper inside bigger problems (for example the left or right part of a split).",
+  "internals": "`O(end - start + 1)` time, `O(1)` space.",
+  "concepts": [
+   "inclusive range"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-017",
+    "The question",
+    "`arr = [18, 12, -7, 3, 14, 28]`. Search for 3 in the range of index `[1, 4]`. The part from index 1 to 4 is boxed.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-018",
+    "main",
+    "`SearchInRange.main`: `target = 3456` and `linearSearch(arr, target, start: 1, end: 4)`."
+   ],
+   [
+    "lin-019",
+    "The method",
+    "`linearSearch(arr, target, start, end)`: the loop is `for (int index = start; index <= end; index++)`; the rest matches the earlier version."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Linear search in an index range",
+    "file": "t17-4/SearchInRange.java",
+    "walk": [
+     [
+      "for (int index = start; index <= end; index++)",
+      "Only the asked range."
+     ]
+    ],
+    "flow": "Prints 3, -1, -1.",
+    "edge": [
+     "An `end` past the array throws; clamp it or validate it."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `index < end` when the range is inclusive."
+  ],
+  "practices": [
+   "Validate `0 <= start <= end < arr.length` before the loop."
+  ],
+  "qa": [
+   [
+    "What if `start > end`?",
+    "The loop body never runs and -1 is returned."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Make `end` exclusive and update the loop."
+   ]
+  ],
+  "summary": [
+   "Same loop with `start` and `end`."
+  ],
+  "related": [
+   "t17-2"
+  ]
+ },
+ {
+  "id": "t17-5",
+  "title": "Find the minimum element",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 96)",
+  "simple": "Assume the first item is the smallest, then walk the rest and replace the answer whenever something smaller shows up.",
+  "detailed": [
+   "`ans = arr[0]`, then `for (int i = 1; i < arr.length; i++)` and `if (arr[i] < ans) ans = arr[i];`.",
+   "The board tracks `min` as 18, then 12 (when it meets 12), and later -7.",
+   "The code assumes `arr.length != 0` (comment in the screenshot)."
+  ],
+  "why": "It introduces the \"running best answer\" pattern used for max, min, longest and shortest.",
+  "internals": "`O(N)` time, `O(1)` space.",
+  "concepts": [
+   "running minimum",
+   "assume non-empty"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-020",
+    "The question",
+    "Find the min element in the array `[18, 12, -7, 3, 14, 28]`. The `min` column starts at 18 and becomes 12.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-021",
+    "main",
+    "`FindMin.main` prints `min(arr)`; the comment says: assume `arr.length != 0`."
+   ],
+   [
+    "lin-022",
+    "The method",
+    "`ans = arr[0]`, `for (i = 1; ...)`, `if (arr[i] < ans) ans = arr[i]`, `return ans`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Minimum of an array",
+    "file": "t17-5/FindMin.java",
+    "walk": [
+     [
+      "int ans = arr[0];",
+      "Needs a non-empty array."
+     ],
+     [
+      "for (int i = 1; i < arr.length; i++)",
+      "Start at 1: item 0 is already `ans`."
+     ],
+     [
+      "if (arr[i] < ans) ans = arr[i];",
+      "Keep the smaller one."
+     ]
+    ],
+    "flow": "Prints -7, 5 and -9.",
+    "edge": [
+     "Empty array throws `ArrayIndexOutOfBoundsException`."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Starting `ans` at 0: wrong when all items are positive.",
+   "Starting the loop at 0 is harmless but wasteful."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why not start `ans` at `Integer.MAX_VALUE`?",
+    "That works too, but `arr[0]` is simpler and works for any type."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Return the index of the minimum."
+   ]
+  ],
+  "summary": [
+   "Start from `arr[0]`, keep the smaller."
+  ],
+  "related": [
+   "t17-6"
+  ]
+ },
+ {
+  "id": "t17-6",
+  "title": "Linear search and maximum in a 2D array",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 96 and 97)",
+  "simple": "A 2D array is an array of arrays. Use a nested loop: the outer loop picks a row, the inner loop walks the columns of that row.",
+  "detailed": [
+   "`for (int row = 0; row < arr.length; row++)` and `for (int col = 0; col < arr[row].length; col++)`. Use `arr[row].length` for the inner loop because rows can have different lengths (a jagged array).",
+   "`search` returns `{row, col}` on a match and `{-1, -1}` at the end.",
+   "`max(int[][] arr)`: start `max` at `Integer.MIN_VALUE` (the smallest `int`, -2147483648), and use for-each: `for (int[] ints : arr) for (int element : ints)`.",
+   "Starting at 0 would give the wrong answer for an all-negative array."
+  ],
+  "why": "Matrix problems are everywhere in interviews and every one begins with this nested loop.",
+  "internals": "`O(R * C)` time, `O(1)` space.",
+  "concepts": [
+   "nested loops",
+   "jagged array",
+   "`Integer.MIN_VALUE`"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-023",
+    "main",
+    "`SearchIn2DArray.main`: a jagged `int[][]` `{23,4,1}, {18,12,3,9}, {78,99,34,56}, {18,12}`, `target = 34`, and an empty `search`."
+   ],
+   [
+    "lin-024",
+    "The loops on the board",
+    "A 3 x 3 grid with `for(row = 0; row < len(arr); row++)`, `for(c = 0; c < len(r); c++)`, `if (arr[r][c] == target) // found ans`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-025",
+    "main with the result format",
+    "`int[] ans = search(arr, target); // format of return value {row, col}` and `Arrays.toString(ans)`."
+   ],
+   [
+    "lin-026",
+    "search",
+    "Two nested loops, `return new int[]{row, col}` on a match, `return new int[]{-1, -1}` at the end."
+   ],
+   [
+    "lin-027",
+    "max",
+    "`max(int[][] arr)` with `Integer.MIN_VALUE`, `for (int[] ints : arr)`, `for (int element : ints)`, `if (element > max) max = element;`."
+   ],
+   [
+    "lin-028",
+    "main: testing max",
+    "`target = 56`, prints `search` and `max(arr)`, then prints `Integer.MIN_VALUE` to show its value."
+   ],
+   [
+    "lin-029",
+    "Lecture 97",
+    "Linear Search Algorithms Part 3 (27 min)."
+   ],
+   [
+    "lin-030",
+    "Max on the board",
+    "`max` starts at -2147483648 (crossed out) and moves 1, 2, 3, 9, 18; the answer is 18 (circled).",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Search and maximum in a 2D array",
+    "file": "t17-6/SearchIn2DArray.java",
+    "walk": [
+     [
+      "col < arr[row].length",
+      "Per-row length: safe for jagged arrays."
+     ],
+     [
+      "int max = Integer.MIN_VALUE;",
+      "Smaller than any real `int`."
+     ],
+     [
+      "for (int[] ints : arr)",
+      "One row at a time."
+     ]
+    ],
+    "flow": "Prints `[2, 2]`, `[2, 3]`, `[-1, -1]`, 99, -2 and -2147483648.",
+    "edge": [
+     "An all-negative array shows why the start value is `MIN_VALUE`."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `arr[0].length` for every row.",
+   "Starting `max` at 0."
+  ],
+  "practices": [
+   "Name the loops `row` and `col`; `i` and `j` are easy to swap by mistake."
+  ],
+  "qa": [
+   [
+    "What is `Integer.MIN_VALUE`?",
+    "-2147483648, the smallest 32-bit `int`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the index of the maximum as `{row, col}`."
+   ]
+  ],
+  "summary": [
+   "Nested loops, `arr[row].length`.",
+   "Start max at `Integer.MIN_VALUE`."
+  ],
+  "related": [
+   "t17-5",
+   "t17-8"
+  ]
+ },
+ {
+  "id": "t17-7",
+  "title": "Find numbers with an even number of digits",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 97, LeetCode 1295)",
+  "simple": "Count the digits of each number and keep the numbers whose digit count is even.",
+  "detailed": [
+   "`[12, 345, 2, 6, 7896]` gives 2 (12 has 2 digits, 7896 has 4).",
+   "Counting digits, method 1: `while (n > 0) { count++; n = n / 10; }`. For 1764: 1764, 176, 17, 1, 0 gives 4.",
+   "Method 2: convert to a string `\"1764\"` and take the length.",
+   "Method 3 (the code in the last screenshot): `(int)(Math.log10(num)) + 1`.",
+   "Handle negatives with `num = num * -1` and zero separately (zero has one digit; `log10(0)` is undefined)."
+  ],
+  "why": "A simple problem that teaches helper methods and a little math.",
+  "internals": "`O(N * D)` with the loop (D = digits per number, at most 10), or `O(N)` with the formula.",
+  "concepts": [
+   "helper methods",
+   "`n / 10`",
+   "`Math.log10`"
+  ],
+  "corrections": [
+   "The formula in screenshot 40 fails for `num == 0`: `Math.log10(0)` is `-Infinity`, and casting it to `int` gives a huge negative number. The added example returns 1 for zero before using the formula."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "lin-031",
+    "LeetCode 1295",
+    "Find Numbers with Even Number of Digits (Easy): return how many of them contain an even number of digits. `[12,345,2,6,7896]` gives 2."
+   ],
+   [
+    "lin-032",
+    "Two approaches",
+    "`nums = [18, 124, 9, 1764, 98, 1]`, answer 3. Approach 1: count the number of digits (`while (n > 0)`). Approach 2: convert 1764 to the string \"1764\" and take the length.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-033",
+    "Counting by dividing",
+    "1764 becomes 176, 17, 1, 0 and `count` reaches 4. The loop is `while (n > 0) { count++; n = n / 10; }`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-034",
+    "even()",
+    "`even(int num)`: `numberOfDigits = digits(num)`, then the commented-out `if (numberOfDigits % 2 == 0) return true; return false;`."
+   ],
+   [
+    "lin-035",
+    "findNumbers",
+    "`count = 0`, `for (int num : nums) { if (even(num)) count++; }`, `return count`."
+   ],
+   [
+    "lin-036",
+    "Testing digits()",
+    "`main` prints `digits(54637)` to test the helper."
+   ],
+   [
+    "lin-037",
+    "even(), simplified",
+    "The `if` block is replaced by `return numberOfDigits % 2 == 0;`."
+   ],
+   [
+    "lin-038",
+    "digits(): edge cases",
+    "`if (num < 0) num = num * -1;` and `if (num == 0) return 1;`, then `int count = 0;`."
+   ],
+   [
+    "lin-039",
+    "digits(): the loop",
+    "`while (num > 0) { count++; num = num / 10; // num /= 10 }`, `return count`."
+   ],
+   [
+    "lin-040",
+    "digits2: the formula",
+    "`digits2`: `(int)(Math.log10(num)) + 1`, again after making `num` positive."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Even digit counts",
+    "file": "t17-7/EvenDigits.java",
+    "walk": [
+     [
+      "return numberOfDigits % 2 == 0;",
+      "The comparison is already a boolean."
+     ],
+     [
+      "num = num / 10;",
+      "Drops the last digit."
+     ],
+     [
+      "(int) (Math.log10(num)) + 1",
+      "Digits of a positive number."
+     ]
+    ],
+    "flow": "Prints 2, 1, `5 5` and `1 3`.",
+    "edge": [
+     "`digits2` is missing the `num == 0` check in the lecture screenshot, so `log10(0)` would give -Infinity. The added version returns 1 first."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `while (num >= 0)` which never ends.",
+   "Forgetting that 0 has one digit."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why does `floor(log10(n)) + 1` count digits?",
+    "10^(d-1) <= n < 10^d for a d-digit number, so `log10(n)` is in `[d-1, d)`."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Count the numbers with an odd number of digits."
+   ],
+   [
+    "Intermediate",
+    "Count digits without division using `String.valueOf`."
+   ]
+  ],
+  "summary": [
+   "Split the work: `findNumbers`, `even`, `digits`.",
+   "Handle 0 and negatives."
+  ],
+  "related": [
+   "t17-6"
+  ]
+ },
+ {
+  "id": "t17-8",
+  "title": "Richest customer wealth",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 97, LeetCode 1672)",
+  "simple": "Each row is a customer and each column is a bank account. Sum every row and keep the biggest sum.",
+  "detailed": [
+   "Wealth of a customer = the sum of the money in all their accounts (one row).",
+   "Outer loop over rows. At the start of every row reset `sum = 0`. Inner loop adds each element. After the inner loop compare `sum` with `ans` and update.",
+   "Start `ans` at `Integer.MIN_VALUE`.",
+   "`[[1,2,3],[3,2,1]]` gives 6 (both customers have 6)."
+  ],
+  "why": "A direct use of the nested loop from the previous topic with a row-wise sum.",
+  "internals": "`O(M * N)` time, `O(1)` space.",
+  "concepts": [
+   "row sum",
+   "reset per row",
+   "running max"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-041",
+    "LeetCode 1672",
+    "Richest Customer Wealth (Easy): `accounts[i][j]` is the money of customer `i` in bank `j`. Return the wealth of the richest customer. `[[1,2,3],[3,2,1]]` gives 6."
+   ],
+   [
+    "lin-042",
+    "On the board",
+    "Rows `[1,2,3]`, `[9,1,6]`, `[3,3,7]`. Loops: `for r`, `rowSum = 0`, `for c`, `rowSum += arr[r][c]`, then `if (rowSum > max)`. The `max sum` column reads 0, 6, 16 and the `rowSum` column 6, 0, 16.",
+    {
+     "unclear": "Small handwriting; read visually."
+    }
+   ],
+   [
+    "lin-043",
+    "Code",
+    "`maximumWealth(int[][] accounts)`: comment \"person = row, account = col\", `ans = Integer.MIN_VALUE`, an outer for-each over rows, `sum` reset per row, an inner for-each adding `anInt`, then `if (sum > ans) ans = sum`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Richest customer",
+    "file": "t17-8/RichestCustomer.java",
+    "walk": [
+     [
+      "int sum = 0;",
+      "Inside the outer loop: a fresh sum per customer."
+     ],
+     [
+      "sum += anInt;",
+      "All accounts of this customer."
+     ],
+     [
+      "if (sum > ans) ans = sum;",
+      "Track the richest so far."
+     ]
+    ],
+    "flow": "Prints 6, 10 and 17.",
+    "edge": [
+     "With no customers the method returns `Integer.MIN_VALUE`; LeetCode guarantees at least one."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Declaring `sum` outside the outer loop, so wealth accumulates across customers."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why `Integer.MIN_VALUE` and not 0?",
+    "Either works here (money is not negative) but `MIN_VALUE` is the general pattern."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return the index of the richest customer."
+   ]
+  ],
+  "summary": [
+   "Row sum per customer, keep the max."
+  ],
+  "related": [
+   "t17-6"
+  ]
+ },
+ {
+  "id": "t17-9",
+  "title": "Cycle sort: the idea",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 98, Cycle Sort Part 1)",
+  "simple": "When the numbers are exactly the range `1 .. N`, each number has a known home index (`value - 1`), so you can place every item directly.",
+  "detailed": [
+   "Rule from the board: when given numbers from the range `1, N`, use cycle sort.",
+   "`[3, 5, 2, 1, 4]`, `N = 5`. After sorting: `[1, 2, 3, 4, 5]`, where the index equals the value minus 1.",
+   "Why: indexes start at 0, so the number 4 belongs at index 3.",
+   "The algorithm (shown in the added example): at index `i`, look at `correct = arr[i] - 1`. If `arr[i]` is not already at `correct`, swap them; otherwise move on with `i++`."
+  ],
+  "why": "It sorts in `O(N)` and is the key to a family of interview questions (missing number, duplicate number, all missing numbers) that you will meet in lectures 99 and 100.",
+  "internals": "Each swap puts one number at its final place, so at most `N - 1` swaps and `O(N)` time overall, with `O(1)` space.",
+  "concepts": [
+   "cycle sort",
+   "range 1..N",
+   "index = value - 1"
+  ],
+  "corrections": [],
+  "review": [
+   "The idea is in these three screenshots; the swapping, the cost and the code continue in the next topic. The code shown here is an added illustration, not from the course."
+  ],
+  "shots": [
+   [
+    "lin-044",
+    "Lecture 98",
+    "Cycle Sort - Amazon, Google, Microsoft Interview Questions Part 1 (27 min)."
+   ],
+   [
+    "lin-045",
+    "When to use it",
+    "Cycle sort on `[3, 5, 2, 1, 4]`. NOTE: when given numbers from the range `1, N`, use cycle sort.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-046",
+    "After sorting",
+    "`N = 5` and the sorted array `[1,2,3,4,5]`: the number 4 sits at index 3, so `index = value - 1`. Why? Because the index starts from 0.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ]
+  ],
+  "code": [
+   {
+    "title": "Cycle sort (added example)",
+    "file": "t17-9/CycleSort.java",
+    "walk": [
+     [
+      "int correct = arr[i] - 1;",
+      "Home index of the value."
+     ],
+     [
+      "if (arr[i] != arr[correct]) swap(arr, i, correct);",
+      "Send it home; whatever came back is checked next."
+     ],
+     [
+      "else i++;",
+      "Already home, or a duplicate of what is there."
+     ]
+    ],
+    "flow": "Prints `[1, 2, 3, 4, 5]`.",
+    "edge": [
+     "The `arr[i] != arr[correct]` test also stops an endless loop when a duplicate exists."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using cycle sort for numbers outside `1..N`: `arr[i] - 1` can be out of bounds."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is it `O(N)` when there is a loop and a swap?",
+    "`i` only moves forward when the item is home, and every swap puts one item home for good, so there are at most `N` swaps plus `N` steps."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Trace `[3,5,2,1,4]` and write the array after every swap."
+   ]
+  ],
+  "summary": [
+   "Numbers `1..N`: home index is `value - 1`.",
+   "Swap until home, then move on."
+  ],
+  "related": [
+   "t16-6"
+  ]
+ },
+ {
+  "id": "t17-10",
+  "title": "Cycle sort: how it works and its cost",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 98, Part 1)",
+  "simple": "Look at the item at `i`. If it is not at its home index (`value - 1`), swap it there. Keep checking index `i` until the right item arrives, then move on.",
+  "detailed": [
+   "Trace `[3, 5, 2, 1, 4]`: 3 goes to index 2 (swap with index 2), the 2 that came back goes to index 1 (swap with index 1), then the 5 goes to index 4, and so on.",
+   "The code is a `while (i < arr.length)` loop: `correct = arr[i] - 1`; if `arr[i] != arr[correct]` then `swap(arr, i, correct)` else `i++`.",
+   "Cost: at most `N - 1` swaps (each swap puts one number home for good) and `N` times `i++`, so about `(N - 1) + N = 2N - 1` steps. That is `O(N)`, linear.",
+   "The test `arr[i] != arr[correct]` compares **values**, not indexes, so a duplicate sitting at the home index does not cause an infinite loop."
+  ],
+  "why": "It sorts numbers `1..N` in linear time and in place, which beats any comparison sort. It is also the engine behind the next family of questions.",
+  "internals": "Each swap fixes one value forever, so the number of swaps is below `N`. `i` only moves forward when the item at `i` is home. Total `O(N)` time, `O(1)` space.",
+  "concepts": [
+   "swap with home index",
+   "at most N-1 swaps",
+   "2N - 1 steps",
+   "O(N)"
+  ],
+  "corrections": [
+   "The board counts \"(N-1) swaps + N\" as `2N - 1 swaps`. The code does at most `N - 1` swaps plus `N` increments of `i`; `2N - 1` is the number of loop steps, not swaps."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "lin-047",
+    "Why index = value - 1",
+    "Continues from the sorted array `1,2,3,4,5`: the number 4 is at index 3 because the index starts from 0. Below, the unsorted `[3, 5, 2, 1, 4]` starts with the first item circled.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-048",
+    "Swapping step by step",
+    "3 is swapped with index 2, then the 2 that arrived is swapped with index 1, then the 5 is sent to its place, and so on. Worst-case example: `4 swaps made + 5 swaps made = (N-1) + N = (2N - 1)` on the board.",
+    {
+     "unclear": "The board calls the second count \"swaps\"; in the code it is the `N` times `i++`, so read it as steps."
+    }
+   ],
+   [
+    "lin-049",
+    "Result: linear",
+    "`(N - 1) + N = 2N - 1`, circled with \"linear\" and `O(N)`. The row below shows the array reaching `1,2,3,4,5`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-050",
+    "Code: main",
+    "`CyclicSort` with `arr = {5, 4, 3, 2, 1}`, `sort(arr)` and a print."
+   ],
+   [
+    "lin-051",
+    "Code: sort",
+    "`i = 0`; `while (i < arr.length)`; `correct = arr[i] - 1`; `if (arr[i] != arr[correct]) swap(arr, i, correct); else i++;`."
+   ],
+   [
+    "lin-052",
+    "Code: swap",
+    "The usual three-line swap with a temporary variable."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Cycle sort with a swap counter",
+    "file": "t17-10/CyclicSort.java",
+    "walk": [
+     [
+      "int correct = arr[i] - 1;",
+      "Home index of the current value."
+     ],
+     [
+      "if (arr[i] != arr[correct]) { swap(arr, i, correct); swaps++; }",
+      "Send it home. `i` stays, because a new value arrived at `i`."
+     ],
+     [
+      "else i++;",
+      "Home, or a duplicate: move on."
+     ]
+    ],
+    "flow": "`[3,5,2,1,4]` takes 4 swaps and 9 steps (2N - 1). `[5,4,3,2,1]` takes 2 swaps, and an already sorted array takes 0 swaps.",
+    "edge": [
+     "Values outside `1..N` index out of bounds."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Writing `i++` after every swap: the value that just arrived at `i` is never checked.",
+   "Comparing `arr[i] != correct` (a value with an index) instead of `arr[i] != arr[correct]`."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is a loop inside a loop not needed?",
+    "The `while` loop does two jobs (swap or advance) but every iteration either fixes one value or advances `i`, so there are fewer than `2N` iterations."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Count swaps and steps for `[2,3,4,5,1]`."
+   ]
+  ],
+  "summary": [
+   "Swap the item to its home, stay at `i`; advance only when home.",
+   "`O(N)`."
+  ],
+  "related": [
+   "t17-9",
+   "t17-11"
+  ]
+ },
+ {
+  "id": "t17-11",
+  "title": "Missing number (LeetCode 268)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 98, Amazon question)",
+  "simple": "The numbers come from `0..N` with one missing. Use cycle sort with home index = value (not value - 1) and skip the value `N`, which has no home. The first index that holds the wrong value is the missing number.",
+  "detailed": [
+   "`nums` has `n` distinct numbers from `[0, n]`, so there are `n + 1` possible values for only `n` slots.",
+   "Example `N = 4`, `[4, 0, 2, 1]`: the sorted version would be `[0,1,2,3,4]` where element == index.",
+   "Sorting step: if `arr[i] < arr.length` and `arr[i] != arr[arr[i]]` swap `arr[i]` to index `arr[i]`; otherwise `i++`. The value 4 cannot go anywhere, so it is ignored.",
+   "Case 1: after sorting, find the first `index` with `arr[index] != index`; that index is the answer (here `[0,1,2,4]` gives 3).",
+   "Case 2: when `N` itself is the missing number (`[1,0,3,2]` becomes `[0,1,2,3]`), no index is wrong and the answer is `arr.length` (4)."
+  ],
+  "why": "It is the first of the cycle-sort interview problems and shows the standard recipe: sort into place, then scan for the first mismatch.",
+  "internals": "`O(N)` time, `O(1)` extra space (the follow-up asks exactly for this).",
+  "concepts": [
+   "range 0..N",
+   "ignore N",
+   "first mismatch",
+   "case 2: N is missing"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-053",
+    "LeetCode 268",
+    "Missing Number (Easy): given `nums` containing `n` distinct numbers in the range `[0, n]`, return the only number missing. Follow-up: `O(1)` extra space and `O(n)` time. `[3,0,1]` gives 2."
+   ],
+   [
+    "lin-054",
+    "Idea",
+    "Numbers from 0 till N means there will be `N + 1` numbers. Example `N = 4`, `arr = [4, 0, 2, 1]`. In the sorted version `[0,1,2,3,4]` element == index.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-055",
+    "4 has no index",
+    "In `[4, 0, 2, 1]` (indexes 0-3) the 4 does not exist as an index: ignore. The sorted arrangement is `0,1,2,3,4`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-056",
+    "Trace",
+    "`4` is ignored, `0` goes to index 0, `2` is placed, and so on, leaving `[0, 1, 2, 4]`. The 4 sits at index 3, so the answer is 3.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-057",
+    "Case 2: N is missing",
+    "`N = 4`, `arr = [1, 0, 3, 2]` becomes `[0, 1, 2, 3]`, so the missing number is 4 (the answer box).",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-058",
+    "Code",
+    "`missingNumber`: the cycle-sort loop with an extra check `arr[i] < arr.length`, then `// search for first missing number` returning `index`, and `// case 2 return arr.length`."
+   ],
+   [
+    "lin-059",
+    "swap",
+    "The swap helper."
+   ],
+   [
+    "lin-060",
+    "main",
+    "`MissingNumber` class (comment: Amazon question, link to leetcode.com/problems/missing-number) with `arr = {4, 0, 2, 1}`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Missing number",
+    "file": "t17-11/MissingNumber.java",
+    "walk": [
+     [
+      "int correct = arr[i];",
+      "Range starts at 0: value `v` lives at index `v`."
+     ],
+     [
+      "if (arr[i] < arr.length && arr[i] != arr[correct])",
+      "`arr[i] < arr.length` skips `N`, which has no index."
+     ],
+     [
+      "if (arr[index] != index) return index;",
+      "First wrong slot."
+     ],
+     [
+      "return arr.length;",
+      "All slots right: `N` is the missing one."
+     ]
+    ],
+    "flow": "Prints 3, 4 and 2.",
+    "edge": [
+     "Without the `arr[i] < arr.length` check, `arr[correct]` throws for the value `N`."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Using `arr[i] - 1` (the `1..N` rule) for a `0..N` range."
+  ],
+  "practices": [
+   "Say the range out loud first: `0..N` means home = value, `1..N` means home = value - 1."
+  ],
+  "qa": [
+   [
+    "Could you use the sum formula?",
+    "Yes: `N(N+1)/2 - sum(nums)` is `O(N)` time and `O(1)` space too, but cycle sort generalises to the next problems."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Solve it with the sum formula and compare overflow risk."
+   ]
+  ],
+  "summary": [
+   "Home index = value (range 0..N).",
+   "Skip `N`.",
+   "First mismatch, or `arr.length`."
+  ],
+  "related": [
+   "t17-10",
+   "t17-12"
+  ]
+ },
+ {
+  "id": "t17-12",
+  "title": "Find all numbers disappeared in an array (LeetCode 448)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 99, Google question)",
+  "simple": "Numbers are `1..N` and some are missing because others repeat. Cycle sort puts every value home; the slots that still hold the wrong value tell you which numbers are missing (`index + 1`).",
+  "detailed": [
+   "Tips from the board: if the range is `[0, N]`, every element will be at `index = value`. If the range is `[1, N]`, every element will be at `index = value - 1`.",
+   "`[4,3,2,7,8,2,3,1]` (`N = 8`): 4 goes to index 3, 7 to index 6, 3 to index 2, and so on. When a value's home already holds the same value, the loop moves on.",
+   "Final arrangement `[1,2,3,4,3,2,7,8]`. At index 4 there is a 3 and at index 5 a 2, so the numbers 5 and 6 are missing.",
+   "Collect `index + 1` for every index where `nums[index] != index + 1`."
+  ],
+  "why": "A direct use of the same loop with a different last step. It is a very common Google-style question.",
+  "internals": "`O(N)` time, `O(1)` extra space (the answer list is not counted).",
+  "concepts": [
+   "range 1..N",
+   "index + 1 is missing",
+   "duplicates stay out of place"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-061",
+    "LeetCode 448",
+    "Find All Numbers Disappeared in an Array (Easy): `nums` of `n` integers in `[1, n]`; return all the integers in `[1, n]` that do not appear. `[4,3,2,7,8,2,3,1]` gives `[5,6]`."
+   ],
+   [
+    "lin-062",
+    "Tips",
+    "If range `[0, N]`: every element will be at index = value. If range `[1, N]`: every element will be at index = value - 1.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-063",
+    "Question 2 (Google)",
+    "`N = 8`, `arr = [4,3,2,7,8,2,3,1]`. The first 4 is swapped to index 3, giving `[7,3,2,4,8,2,3,1]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-064",
+    "More swaps",
+    "The 7 goes to index 6: `[3,3,2,4,8,2,7,1]`. Then 3 goes to index 2: `[2,3,3,4,8,2,7,1]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-065",
+    "The end result",
+    "After all swaps `[1,2,3,4,3,2,7,8]`. The circled values at the wrong places are the duplicates. The slots hold 3 and 2 where 5 and 6 should be, so the answer is `5, 6`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-066",
+    "Code: sorting loop",
+    "`FindAllMissing.findDisappearedNumbers`: the same `while` loop (`correct = nums[i] - 1`, swap or `i++`), then the comment \"just find missing numbers\"."
+   ],
+   [
+    "lin-067",
+    "Code: collecting the answer",
+    "`List<Integer> ans = new ArrayList<>()`, `for index`, `if (nums[index] != index + 1) ans.add(index + 1)`, `return ans`, then `swap`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Find all disappeared numbers",
+    "file": "t17-12/FindAllMissing.java",
+    "walk": [
+     [
+      "if (nums[i] != nums[correct]) swap(nums, i, correct);",
+      "Duplicates stop here because the home already holds the same value."
+     ],
+     [
+      "if (nums[index] != index + 1) ans.add(index + 1);",
+      "This slot lacks its own number, so that number is missing."
+     ]
+    ],
+    "flow": "Prints `[5, 6]` and `[2]`.",
+    "edge": [
+     "No missing numbers gives an empty list."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Adding `nums[index]` instead of `index + 1` to the answer."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "What sits at an index of a missing number?",
+    "A duplicate that could not find a free home."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Run `[1,1]` by hand (answer `[2]`)."
+   ]
+  ],
+  "summary": [
+   "Cycle sort, then every wrong slot gives `index + 1` as a missing number."
+  ],
+  "related": [
+   "t17-11",
+   "t17-14"
+  ]
+ },
+ {
+  "id": "t17-13",
+  "title": "Find the duplicate number (LeetCode 287)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 99, Amazon question)",
+  "simple": "There are `n + 1` numbers in `1..n`, so one value repeats. Do cycle sort, and the moment a value's home is already occupied by the same value, that value is the duplicate.",
+  "detailed": [
+   "`[1, 3, 4, 2, 2]`: index 1 holds 3, which belongs at index 2: swap. Then 4 goes to index 3, then 2 goes to index 1. Finally index 4 holds a 2 whose home (index 1) already has a 2.",
+   "Code: if `arr[i] != i + 1` look at `correct = arr[i] - 1`; if `arr[i] != arr[correct]` swap, **else return `arr[i]`**. If `arr[i] == i + 1` do `i++`.",
+   "Return -1 if no duplicate exists (it always does here)."
+  ],
+  "why": "An `O(N)`, `O(1)`-space solution that is very easy to explain after cycle sort.",
+  "internals": "`O(N)` time, `O(1)` space.",
+  "concepts": [
+   "n + 1 numbers in 1..n",
+   "occupied home means duplicate"
+  ],
+  "corrections": [
+   "LeetCode 287 asks you not to modify the array. Cycle sort rearranges `nums`, so it breaks that rule (LeetCode may still accept it). For a strict solution use Floyd's cycle detection or a binary search on the value range."
+  ],
+  "review": [],
+  "shots": [
+   [
+    "lin-068",
+    "LeetCode 287",
+    "Find the Duplicate Number (Medium): `n + 1` integers in `[1, n]`, only one repeated number. `[1,3,4,2,2]` gives 2. The statement also says to solve it **without modifying** `nums` and with constant extra space."
+   ],
+   [
+    "lin-069",
+    "Amazon: tracing",
+    "`[1,3,4,2,2]`: 3 goes to index 2, 4 goes to index 3, 2 goes to index 1: `1, 2, 3, 4, 2`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-070",
+    "The final step",
+    "At the last index `2` is not at its home because the 2 is already at index 1: if the element does not equal `index + 1`, check; **else, you have found the duplicate**.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-071",
+    "Code",
+    "`FindDuplicate.findDuplicate`: `while (i < arr.length)`, `if (arr[i] != i + 1)` with `correct = arr[i] - 1` and `if (arr[i] != arr[correct]) swap(...) else return arr[i];`, `else i++`, `return -1`, then `swap`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Find the duplicate",
+    "file": "t17-13/FindDuplicate.java",
+    "walk": [
+     [
+      "if (arr[i] != i + 1)",
+      "Not home yet."
+     ],
+     [
+      "else return arr[i];",
+      "Its home already has this same value: duplicate."
+     ]
+    ],
+    "flow": "Prints 2, 3 and 2.",
+    "edge": [
+     "A value repeated many times (`[2,2,2,2,2]`) is still found."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Looping forever on duplicates because the swap test compares indexes rather than values."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why can the loop not run forever?",
+    "A swap only happens when the home value is different, so each swap places one value permanently."
+   ]
+  ],
+  "exercises": [
+   [
+    "Advanced",
+    "Solve it with binary search on the answer: count how many numbers are `<= mid`."
+   ]
+  ],
+  "summary": [
+   "Home taken by the same value: duplicate found.",
+   "Modifies the input."
+  ],
+  "related": [
+   "t17-10",
+   "t17-14"
+  ]
+ },
+ {
+  "id": "t17-14",
+  "title": "Find all duplicates in an array (LeetCode 442)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 99)",
+  "simple": "Numbers are in `1..N`, each appears once or twice. After cycle sort, every slot that holds the wrong value holds a duplicate.",
+  "detailed": [
+   "`[4,3,2,7,8,2,3,1]` ends as `[1,2,3,4,3,2,7,8]`. Indexes 4 and 5 hold 3 and 2 instead of 5 and 6, so the duplicates are 3 and 2.",
+   "The loop is exactly the one from the previous topic. The last step is `if (arr[index] != index + 1) ans.add(arr[index])`.",
+   "Compare with Find All Missing: that one adds `index + 1` (the number that is absent), this one adds `arr[index]` (the number that is extra)."
+  ],
+  "why": "It shows how one pass of cycle sort answers both \"what is missing\" and \"what is repeated\".",
+  "internals": "`O(N)` time, `O(1)` extra space (the answer list is output).",
+  "concepts": [
+   "`arr[index]` is the duplicate",
+   "`index + 1` is the missing"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-072",
+    "LeetCode 442",
+    "Find All Duplicates in an Array (Medium): `n` integers in `[1, n]`, each appears once or twice; return those that appear twice, in `O(n)` time and constant extra space. `[4,3,2,7,8,2,3,1]` gives `[2,3]`."
+   ],
+   [
+    "lin-073",
+    "Trace (part)",
+    "The swaps from the previous problem, redrawn: `[7,3,2,4,8,2,3,1]`, `[3,3,2,4,8,2,7,1]`, `[2,3,3,4,8,2,7,1]` and the circled numbers 3, 2, 3, 4 that are now at home.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-074",
+    "Trace (start)",
+    "The starting array with indexes 0-7: `[4,3,2,7,8,2,3,1]`, the first swap arrow and the next array.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-075",
+    "Code: loop",
+    "`FindAllDuplicates.findDuplicates`: imports `ArrayList` and `List`; the same `while` loop with `correct = arr[i] - 1`."
+   ],
+   [
+    "lin-076",
+    "Code: collecting",
+    "`for (index ...) if (arr[index] != index + 1) ans.add(arr[index]);`, `return ans`, then `swap`."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Find all duplicates",
+    "file": "t17-14/FindAllDuplicates.java",
+    "walk": [
+     [
+      "ans.add(arr[index]);",
+      "The value in a wrong slot is the one that appeared twice."
+     ]
+    ],
+    "flow": "Prints `[3, 2]` (index order; any order is accepted by LeetCode), `[1]` and `[]`.",
+    "edge": [
+     "The answer order follows the positions, not the sorted order."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Adding `index + 1` here: that is the missing number, not the duplicate."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "How do the answers of 448 and 442 relate?",
+    "Same loop; the slot holds the duplicate, and `index + 1` is the missing number."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Return both lists from one pass."
+   ]
+  ],
+  "summary": [
+   "Wrong slot holds a duplicate."
+  ],
+  "related": [
+   "t17-12",
+   "t17-15"
+  ]
+ },
+ {
+  "id": "t17-15",
+  "title": "Set mismatch (LeetCode 645)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 99)",
+  "simple": "Numbers `1..N` with one repeated and so one missing. After cycle sort the single wrong slot gives both answers: `arr[index]` is the repeated number and `index + 1` is the missing one.",
+  "detailed": [
+   "`N = 6`, `[2, 1, 4, 2, 6, 5]`: the sorted attempt is `[1, 2, 2, 4, 5, 6]`. Index 2 holds 2 where 3 should be.",
+   "Missing = `index + 1` (3). Duplicate = the number at the missing index (2). The board states: `missing = index + 1`, `duplicate = no. at the missing index`.",
+   "Return `{arr[index], index + 1}`, or `{-1, -1}` if every slot is right."
+  ],
+  "why": "It combines the previous two problems and is easy to ask as a follow-up.",
+  "internals": "`O(N)` time, `O(1)` space.",
+  "concepts": [
+   "one duplicate and one missing",
+   "`{dup, missing}`"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-077",
+    "LeetCode 645",
+    "Set Mismatch (Easy): a set of `1..n` lost one number and gained a duplicate. Find the number that occurs twice and the number that is missing and return them as an array. `[1,2,2,4]` gives `[2,3]`."
+   ],
+   [
+    "lin-078",
+    "Tracing it",
+    "`N = 6`, `arr = [2,1,4,2,6,5]`. Circled: \"one no. is missing, one no. is repeating\". After swaps the array is brought towards sorted order, with ticks over the places that are home.",
+    {
+     "unclear": "The last rows are partly hidden; the final rows read like `1,3,2,4,5,6`, but with this input the array should end as `1,2,2,4,5,6`."
+    }
+   ],
+   [
+    "lin-079",
+    "Conclusion on the board",
+    "`missing = index + 1` and `duplicate = no. at the missing index`. The final row shows indexes 0-5 over `1,3,2,4,5,6` with ticks on the first three.",
+    {
+     "unclear": "Handwriting; the order of the middle items is hard to read."
+    }
+   ],
+   [
+    "lin-080",
+    "Code: findErrorNums",
+    "`SetMismatch.findErrorNums`: the cycle-sort loop, `// search for first missing number`, `if (arr[index] != index + 1) return new int[]{arr[index], index + 1};`, `return new int[]{-1, -1};`."
+   ],
+   [
+    "lin-081",
+    "swap",
+    "The swap helper."
+   ]
+  ],
+  "code": [
+   {
+    "title": "Set mismatch",
+    "file": "t17-15/SetMismatch.java",
+    "walk": [
+     [
+      "return new int[]{arr[index], index + 1};",
+      "`{duplicate, missing}` from one slot."
+     ]
+    ],
+    "flow": "Prints `[2, 3]`, `[2, 3]` and `[1, 2]`.",
+    "edge": [
+     "Only one slot is wrong, so the first mismatch is the only mismatch."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Returning `{missing, duplicate}`: LeetCode wants the duplicate first."
+  ],
+  "practices": [],
+  "qa": [
+   [
+    "Why is there exactly one wrong slot?",
+    "One number is lost and one is doubled, so exactly one slot lacks its home value."
+   ]
+  ],
+  "exercises": [
+   [
+    "Beginner",
+    "Run `[1,1]` (answer `[1,2]`)."
+   ]
+  ],
+  "summary": [
+   "One wrong slot gives both numbers."
+  ],
+  "related": [
+   "t17-14",
+   "t17-16"
+  ]
+ },
+ {
+  "id": "t17-16",
+  "title": "First missing positive (LeetCode 41)",
+  "source": "19-LINEARSEARCH_CYCLESORT.docx (lecture 100, LeetCode Hard, Amazon)",
+  "simple": "The smallest missing positive number is always in `1..N+1`. Cycle-sort only the values in `1..N`, ignore everything else, then the first slot with the wrong value tells you the answer.",
+  "detailed": [
+   "`[3, 4, -1, 1]` sorts to `[-1, 1, 3, 4]` in effect: ignore negatives, because positive numbers are asked for, and start checking from 1. The first slot that is wrong is index 1, so the answer is `index + 1 = 2`.",
+   "`[1, 2, 0]` becomes `[0, 1, 2]`: all slots right for 1 and 2, so the answer is 3.",
+   "`[3, 4, 2, 1]` becomes `[1, 2, 3, 4]`: nothing is missing inside, so the answer is `N + 1 = 5` (case 2: `return arr.length + 1`).",
+   "In the loop only swap when `0 < arr[i] <= arr.length` and `arr[i] != arr[correct]`; otherwise `i++`. Without the range checks `arr[correct]` would be out of bounds."
+  ],
+  "why": "A hard problem that becomes short once the cycle-sort pattern is clear; it needs `O(N)` time and `O(1)` space.",
+  "internals": "`O(N)` time, `O(1)` space.",
+  "concepts": [
+   "ignore out-of-range values",
+   "answer in 1..N+1",
+   "case 2"
+  ],
+  "corrections": [],
+  "review": [],
+  "shots": [
+   [
+    "lin-082",
+    "LeetCode 41",
+    "First Missing Positive (Hard): given an unsorted integer array, return the smallest missing positive integer in `O(n)` time and constant extra space. `[1,2,0]` gives 3."
+   ],
+   [
+    "lin-083",
+    "Question (LeetCode Hard, Amazon)",
+    "`[3, 4, -1, 1]` becomes `[-1, 1, 3, 4]`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-084",
+    "Ignore negatives",
+    "Ignore -ve numbers because +ve numbers are asked. Start checking from 1. In `[-1, 1, 3, 4]` the answer is 2.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-085",
+    "Second example",
+    "`[1, 2, 0]` becomes `[0, 1, 2]` with answer 3. Below: ignore the elements that are negative and ...",
+    {
+     "unclear": "The last line is cut off."
+    }
+   ],
+   [
+    "lin-086",
+    "Walking the array",
+    "`[3, 4, -1, 1]`: after the swaps, index 1 holds -1 where the 2 should be. `index + 1 = Ans` and the answer is 2.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-087",
+    "Case 2",
+    "`[3, 4, 2, 1]` becomes `[1, 2, 3, 4]`; the answer is `N + 1 = 5`.",
+    {
+     "unclear": "Handwriting; read visually."
+    }
+   ],
+   [
+    "lin-088",
+    "Code",
+    "`MissingPositive.firstMissingPositive`: the loop with `if (arr[i] > 0 && arr[i] <= arr.length && arr[i] != arr[correct]) swap(...) else i++`, then `// search for first missing number` returning `index + 1`, then `// case 2 return arr.length + 1`."
+   ],
+   [
+    "lin-089",
+    "Code: the tail",
+    "The scan loop, `// case 2`, `return arr.length + 1;` and the `swap` helper."
+   ]
+  ],
+  "code": [
+   {
+    "title": "First missing positive",
+    "file": "t17-16/MissingPositive.java",
+    "walk": [
+     [
+      "arr[i] > 0 && arr[i] <= arr.length",
+      "Only values `1..N` have a home."
+     ],
+     [
+      "&& arr[i] != arr[correct]",
+      "A duplicate at the home stops the swapping."
+     ],
+     [
+      "return index + 1;",
+      "First slot without its number."
+     ],
+     [
+      "return arr.length + 1;",
+      "All of `1..N` present."
+     ]
+    ],
+    "flow": "Prints 2, 3, 5 and 1.",
+    "edge": [
+     "Order matters in the `if`: the range checks come before `arr[correct]` is read, thanks to `&&` short-circuiting.",
+     "Computing `correct = arr[i] - 1` before the check is fine; it is only an `int` until it is used."
+    ]
+   }
+  ],
+  "uses": [],
+  "mistakes": [
+   "Reading `arr[correct]` before checking `arr[i]` is in `1..N`: index out of bounds for -1, 0 or large values."
+  ],
+  "practices": [
+   "Write the range check first; `&&` stops at the first false."
+  ],
+  "qa": [
+   [
+    "Why is the answer at most `N + 1`?",
+    "If `1..N` are all present, the array is full, so the next positive number, `N + 1`, is the first missing."
+   ]
+  ],
+  "exercises": [
+   [
+    "Intermediate",
+    "Trace `[7, 8, 9, 11, 12]` (answer 1)."
+   ]
+  ],
+  "summary": [
+   "Only `1..N` has a home; answer is the first wrong slot or `N + 1`."
+  ],
+  "related": [
+   "t17-11",
+   "t17-10"
+  ]
+ }
+]
