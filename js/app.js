@@ -174,14 +174,32 @@
     document.querySelectorAll('.ptree-ch').forEach((c) => { if (q) c.classList.add('open'); c.hidden = !!q && ![...c.querySelectorAll('li')].some((li) => !li.hidden); });
   });
 
+  /* dropdown groups, matched against the "data structure" text of each row */
+  const DS_GROUPS = [['Array', /\barrays?\b/i], ['ArrayList', /arraylist/i], ['String', /string/i], ['Matrix / grid', /matrix|grid|2d/i], ['Linked list', /linked list/i],
+    ['Stack', /(^|[^l] )stacks?\b/i], ['Queue / Deque', /queue|deque/i], ['Binary tree', /binary tree/i], ['Binary search tree', /binary search tree/i], ['AVL tree', /avl/i],
+    ['Segment tree', /segment tree/i], ['Recursion / call stack', /call stack|recursion/i], ['Backtracking', /backtracking/i], ['Two / three pointers', /pointers/i]];
+  function applyCheatFilter() {
+    const q = $('csFilter').value.trim().toLowerCase(), group = DS_GROUPS[$('csDs').value], ch = $('csCh').value;
+    let shown = 0;
+    const rows = document.querySelectorAll('.cheat-table tbody tr');
+    rows.forEach((tr) => {
+      tr.hidden = !((!q || tr.dataset.q.includes(q)) && (!group || group[1].test(tr.dataset.ds)) && (!ch || tr.dataset.ch === ch));
+      if (!tr.hidden) shown++;
+    });
+    $('csCount').textContent = shown ? `Showing ${shown} of ${rows.length} problems` : 'No problems match these filters.';
+  }
   function renderCheatSheet() {
     const rows = allProblems().map((p, n) => {
       const [ds = '', exp = '', hint = ''] = (window.CHEATSHEET || {})[p.c.file] || [];
       const q = [p.c.title, p.t.title, p.ch.title, statement(p.c), ds, exp, hint].join(' ').toLowerCase();
-      return `<tr data-q="${esc(q)}"><td>${n + 1}</td><td><a href="#/problems/${p.key}"><strong>${esc(p.c.title)}</strong></a><div class="small">${esc(statement(p.c))}</div></td><td>${esc(ds)}</td><td><details><summary>View</summary><p><strong>Explanation:</strong> ${esc(exp)}</p><p><strong>Hint:</strong> ${esc(hint)}</p></details></td></tr>`;
+      return `<tr data-q="${esc(q)}" data-ds="${esc(ds)}" data-ch="${p.ci}"><td>${n + 1}</td><td><a href="#/problems/${p.key}"><strong>${esc(p.c.title)}</strong></a><div class="small">${esc(statement(p.c))}</div></td><td>${esc(ds)}</td><td><details><summary>View</summary><p><strong>Explanation:</strong> ${esc(exp)}</p><p><strong>Hint:</strong> ${esc(hint)}</p></details></td></tr>`;
     }).join('');
+    const probs = allProblems();
+    const dsOpts = DS_GROUPS.map(([name, re], i) => `<option value="${i}">${esc(name)} (${probs.filter((p) => re.test(((window.CHEATSHEET || {})[p.c.file] || [''])[0])).length})</option>`).join('');
+    const chOpts = C.chapters.map((ch, ci) => { const n = probs.filter((p) => p.ch === ch).length; return n ? `<option value="${ci}">${ci + 1}. ${esc(ch.title)} (${n})</option>` : ''; }).join('');
     return `<div class="cheat"><h1>Cheat Sheet</h1><p class="muted">Which data structure to use for each problem. Open <b>View</b> for the explanation and hint.</p>
-      <div class="cheat-tools"><input id="csFilter" type="search" placeholder="Filter by problem or data structure..." aria-label="Filter cheat sheet"><button class="btn" id="csAll" type="button">Expand all</button></div>
+      <div class="cheat-tools"><input id="csFilter" type="search" placeholder="Filter by problem or data structure..." aria-label="Filter cheat sheet"><select id="csDs" aria-label="Filter by data structure"><option value="">All data structures</option>${dsOpts}</select><select id="csCh" aria-label="Filter by chapter"><option value="">All chapters</option>${chOpts}</select><button class="btn" id="csClear" type="button">Clear</button><button class="btn" id="csAll" type="button">Expand all</button></div>
+      <p class="small muted" id="csCount" aria-live="polite">Showing ${probs.length} of ${probs.length} problems</p>
       <div class="cheat-scroll"><table class="walk cheat-table"><thead><tr><th>#</th><th>Problem</th><th>Data structure to use</th><th>Explanation &amp; hints</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }
   function routeCheatSheet() {
@@ -194,9 +212,12 @@
     window.scrollTo(0, 0);
   }
   document.addEventListener('input', (e) => {
-    if (e.target.id !== 'csFilter') return;
-    const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('.cheat-table tbody tr').forEach((tr) => { tr.hidden = !!q && !tr.dataset.q.includes(q); });
+    if (['csFilter', 'csDs', 'csCh'].includes(e.target.id)) applyCheatFilter();
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.id !== 'csClear') return;
+    ['csFilter', 'csDs', 'csCh'].forEach((id) => { $(id).value = ''; });
+    applyCheatFilter();
   });
   document.addEventListener('click', (e) => {
     if (e.target.id !== 'csAll') return;
