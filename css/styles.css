@@ -186,3 +186,18 @@ body.pmode .content{margin:var(--top-h) 0 0 0;padding:0;max-width:none}
 .pcard:hover,.pcard:focus-visible{background:var(--accent-soft);border-color:var(--accent)}.pcard[hidden]{display:none}
 .pcard strong{color:#102a43;line-height:1.35}.pstmt{font-size:14px;line-height:1.5}.pnum,.ptopic{font-size:12px;color:var(--muted)}.ptopic{margin-top:auto;padding-top:6px}
 body.pmode #inSearch,body.pmode #inCount{display:none}
+
+/* header navigation */
+.mainnav{display:flex;gap:4px;flex:none}
+.mainnav a{padding:6px 10px;border-radius:6px;font-size:14px;font-weight:600;color:var(--text);text-decoration:none;white-space:nowrap}
+.mainnav a:hover{background:var(--accent-soft)}.mainnav a.active{background:var(--accent);color:#fff}
+body.pmode .topbar{padding-left:16px}body.pmode #menuBtn{display:none}
+@media (max-width:1300px){:root{--top-h:96px}.topbar{flex-wrap:wrap;align-content:center;row-gap:6px}.mainnav{order:-1;width:100%;overflow-x:auto}.topbar-actions{margin-left:auto}}
+
+/* cheat sheet */
+.cheat{padding:24px 24px 80px;max-width:1200px;margin:0 auto}
+.cheat-tools{display:flex;gap:8px;margin:12px 0}.cheat-tools input{flex:1;min-width:0}
+.cheat-scroll{overflow-x:auto}.cheat-table{width:100%}.cheat-table td{vertical-align:top}
+.cheat-table td:nth-child(2){width:42%}.cheat-table td:nth-child(3){width:20%}
+.cheat-table summary{cursor:pointer;color:var(--accent);font-weight:600}.cheat-table tr[hidden]{display:none}
+@media print{.cheat-tools{display:none}}

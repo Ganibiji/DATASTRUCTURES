@@ -9,6 +9,7 @@
 <body>
 <header class="topbar">
   <button id="menuBtn" class="icon-btn" aria-label="Toggle navigation">&#9776;</button>
+  <nav class="mainnav" aria-label="Main"><a href="#/" data-nav="home">Overview</a><a href="#/problems" data-nav="problems">&#128187; Problems &amp; Code</a><a href="#/cheatsheet" data-nav="cheatsheet">&#128203; Cheat Sheet</a></nav>
   <div class="crumbs" id="crumbs"></div>
   <div class="topbar-actions">
     <input id="inSearch" type="search" placeholder="Find in this topic..." aria-label="Search within topic">
@@ -31,7 +32,6 @@
     <button class="link" id="expAll">Expand all</button> <button class="link" id="colAll">Collapse all</button>
   </div>
   <a class="ov-link" id="ovLink" href="#/">&#9638; Overview <span class="muted small">all chapters &amp; topics</span></a>
-  <a class="ov-link" id="probLink" href="#/problems">&#128187; Problems &amp; Code <span class="muted small">programs only, tree list</span></a>
   <nav id="tree" aria-label="Course topics"></nav>
   <div class="side-block"><h4>Bookmarks</h4><ul id="bmList"></ul></div>
   <div class="side-block"><h4>Recently viewed</h4><ul id="recentList"></ul></div>
@@ -53,6 +53,7 @@
 
 <script src="data/course-content.js"></script>
 <script src="data/problem-statements.js"></script>
+<script src="data/cheatsheet.js"></script>
 <script src="js/search.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/app.js"></script>

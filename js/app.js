@@ -109,7 +109,6 @@
       return `<section class="ovcard"><header><span class="ovnum">${ci + 1}</span><div><h3>${esc(ch.title)}</h3><div class="small muted">${ch.topics.length} topic${ch.topics.length === 1 ? '' : 's'} &middot; ${done} complete</div></div></header><div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div><ul class="sublist">${rows}</ul></section>`;
     }).join('');
     return `<h1>Overview</h1><p class="muted">${esc(C.subtitle || '')}</p>
-    <a class="probcta" href="#/problems"><span class="probicon">&#128187;</span><span><strong>Problems &amp; Code</strong><span class="small muted">${allProblems().length} programs in a tree list. Click one to see its code, example output and detailed explanation.</span></span><span class="go">Open &rarr;</span></a>
     <div class="callout"><strong>${p.d} of ${p.n}</strong> topics complete (${p.pct}%). Click any topic card to open it.</div>
     <div class="ovgrid">${cards}</div>
     ${C.intro ? '<h2>About these notes</h2>' + paras(C.intro) : ''}`;
@@ -175,8 +174,42 @@
     document.querySelectorAll('.ptree-ch').forEach((c) => { if (q) c.classList.add('open'); c.hidden = !!q && ![...c.querySelectorAll('li')].some((li) => !li.hidden); });
   });
 
+  function renderCheatSheet() {
+    const rows = allProblems().map((p, n) => {
+      const [ds = '', exp = '', hint = ''] = (window.CHEATSHEET || {})[p.c.file] || [];
+      const q = [p.c.title, p.t.title, p.ch.title, statement(p.c), ds, exp, hint].join(' ').toLowerCase();
+      return `<tr data-q="${esc(q)}"><td>${n + 1}</td><td><a href="#/problems/${p.key}"><strong>${esc(p.c.title)}</strong></a><div class="small">${esc(statement(p.c))}</div></td><td>${esc(ds)}</td><td><details><summary>View</summary><p><strong>Explanation:</strong> ${esc(exp)}</p><p><strong>Hint:</strong> ${esc(hint)}</p></details></td></tr>`;
+    }).join('');
+    return `<div class="cheat"><h1>Cheat Sheet</h1><p class="muted">Which data structure to use for each problem. Open <b>View</b> for the explanation and hint.</p>
+      <div class="cheat-tools"><input id="csFilter" type="search" placeholder="Filter by problem or data structure..." aria-label="Filter cheat sheet"><button class="btn" id="csAll" type="button">Expand all</button></div>
+      <div class="cheat-scroll"><table class="walk cheat-table"><thead><tr><th>#</th><th>Problem</th><th>Data structure to use</th><th>Explanation &amp; hints</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  function routeCheatSheet() {
+    current = null;
+    document.body.classList.add('pmode');
+    $('content').innerHTML = renderCheatSheet();
+    $('crumbs').innerHTML = '<a href="#/">Overview</a> &rsaquo; <b>Cheat Sheet</b>';
+    ['bmBtn', 'doneBtn', 'printBtn'].forEach((b) => ($(b).hidden = b !== 'printBtn'));
+    document.title = 'Cheat Sheet - DSA in Java';
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'csFilter') return;
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.cheat-table tbody tr').forEach((tr) => { tr.hidden = !!q && !tr.dataset.q.includes(q); });
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.id !== 'csAll') return;
+    const open = e.target.textContent === 'Expand all';
+    document.querySelectorAll('.cheat-table details').forEach((d) => { d.open = open; });
+    e.target.textContent = open ? 'Collapse all' : 'Expand all';
+  });
+
   let current = null;
   function route() {
+    const tab = /^#\/problems/.test(location.hash) ? 'problems' : location.hash === '#/cheatsheet' ? 'cheatsheet' : 'home';
+    document.querySelectorAll('.mainnav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === tab));
+    if (tab === 'cheatsheet') { routeCheatSheet(); return; }
     const pm = location.hash.match(/^#\/problems(?:\/([\w.-]+))?$/);
     if (pm) { routeProblems(pm[1]); return; }
     document.body.classList.remove('pmode');
@@ -187,7 +220,7 @@
     if (!t) {
       current = null;
       content.innerHTML = renderHome();
-      $('crumbs').innerHTML = '<b>Overview</b>';
+      $('crumbs').innerHTML = '';
       ['bmBtn', 'doneBtn', 'printBtn'].forEach((b) => ($(b).hidden = b !== 'printBtn'));
       $('toc').innerHTML = ''; $('concepts').innerHTML = ''; $('related').innerHTML = '';
       Nav.renderTree(C, null); Nav.renderLists(null);
