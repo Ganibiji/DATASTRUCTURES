@@ -49,6 +49,9 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:11px;
 .sidehead a{display:flex;align-items:center;gap:8px;margin-right:auto;color:var(--ink)}
 .sidehead button{display:grid;place-items:center;border:0;background:none;color:var(--blue)}
 .side ol{list-style:none;margin:0;padding:0}
+.sidestmt{display:flex;align-items:center;gap:9px;margin-bottom:8px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;color:var(--blue);font-weight:700}
+.sidestmt:hover{background:var(--tint)}
+body.statements .sidestmt{background:var(--blue);border-color:var(--blue);color:#fff}
 .side li a{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:9px;color:var(--ink)}
 .side li a:hover{background:var(--tint)}
 .side li a.on{background:var(--blue);color:#fff}
@@ -171,6 +174,24 @@ svg.dg{display:block;max-width:100%;height:auto;stroke:none;stroke-linecap:round
 .hint{margin-top:14px}
 .hint summary{color:var(--blue);font-weight:700}
 
+/* Problem Statements tab: the question of every program, no code */
+.qview,.stmthead{display:none}
+body.statements .stmthead{display:block;margin:16px 0 0}
+.stmthead h1{margin:0;font-size:24px}
+.stmthead p{margin:2px 0 0;color:var(--soft);font-size:14px}
+body.statements :is(.cover,.secret,.shared,#look,#recall,#nocode,#tall),body.statements .card .reveal{display:none!important}
+body.statements .grid{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));align-items:stretch}
+body.statements .card{display:flex;flex-direction:column;cursor:pointer}
+body.statements h3{font-size:14px}
+body.statements .qview{display:block;margin-top:8px}
+.qview .stmt{margin:0 0 8px;font-size:14px;line-height:1.45}
+.qview .figs{margin:0 0 8px;padding:8px;gap:10px}
+.qview svg.dg{zoom:.85}
+.qview h4,.qview dl~p{display:none}
+.qview dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;padding:7px 10px;border-left:3px solid var(--a);border-radius:0 8px 8px 0;background:var(--tint);font-size:12px}
+.qview dt{font-weight:700}
+.qview dd{margin:0;font-family:Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+
 /* Look: Flashcards */
 body[data-look=flash] .grid{align-items:stretch}
 body[data-look=flash] .card{display:flex;flex-direction:column;min-height:230px}
@@ -224,6 +245,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
   .grid{display:block}.card{margin-bottom:6px;box-shadow:none}
   .card pre{max-height:none}pre{white-space:pre-wrap;font-size:9px}
   .card header,.hook{break-after:avoid}
+  body.statements .card{break-inside:avoid;margin-bottom:6px}
   .chapter{break-before:page}
   body .card .secret{display:block!important}
 }
@@ -261,7 +283,8 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     <a href="index.html#/">Overview</a>
     <a href="index.html#/problems">Problems &amp; Code</a>
     <a href="index.html#/cheatsheet">Cheat Sheet</a>
-    <a href="pocket-book.html" class="active" aria-current="page">Pocket Book</a>
+    <a href="pocket-book.html" id="navBook" class="active" aria-current="page">Pocket Book</a>
+    <a href="pocket-book.html#statements" id="navStmt">Problem Statements</a>
   </nav>
   <span class="break"></span>
   <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search topics, programs, LeetCode number... (e.g. cycle, BST, 41)" aria-label="Search programs"><kbd>/</kbd></label>
@@ -284,6 +307,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
 
 <nav class="side" aria-label="Chapters">
   <div class="sidehead"><a href="#top"><svg><use href="#i-chart"/></svg>Top &amp; Patterns</a><button type="button" id="closeSide" aria-label="Hide chapters"><svg><use href="#i-close"/></svg></button></div>
+  <a class="sidestmt" href="#statements"><svg><use href="#i-list"/></svg>Problem Statements</a>
   <ol>@@TOC@@</ol>
 </nav>
 
@@ -309,6 +333,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     <h3 class="title"><svg><use href="#i-stack"/></svg>9 Patterns that solve most of them</h3>
     <div class="patterns">@@PATTERNS@@</div>
   </div>
+  <div class="stmthead"><h1>Problem Statements</h1><p>All @@COUNT@@ problems at a glance. Click a card to see the Java and JavaScript solutions.</p></div>
   @@CHAPTERS@@
   <p id="none" class="hidden">Nothing matches. Clear the search or switch off the filter buttons.</p>
 </main>
@@ -364,6 +389,7 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
   /* search + filters */
   var text = cards.map(function(c){
     return [c.querySelector("h3"), c.querySelector(".hook"), c.querySelector(".lc"), c.closest(".chapter").querySelector("h2")]
+      .concat(c.querySelector("template.q").content.querySelector(".stmt"))
       .map(function(e){ return e ? e.textContent : ""; }).join(" ").toLowerCase();
   });
   function on(id){ return $(id).getAttribute("aria-pressed") === "true"; }
@@ -540,6 +566,54 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     tocLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#" + currentId); });
   }
   addEventListener("scroll", spy, {passive: true});
+
+  /* Problem Statements tab (#statements) */
+  var filled = false;
+  function setStatements(yes){
+    if (yes && !filled) {
+      filled = true;
+      cards.forEach(function(c){
+        var view = document.createElement("div");
+        view.className = "qview";
+        view.appendChild(c.querySelector("template.q").content.cloneNode(true));
+        c.appendChild(view);
+      });
+    }
+    body.classList.toggle("statements", yes);
+    body.dataset.look = yes ? "studio" : look.value;
+    [["navStmt", yes], ["navBook", !yes]].forEach(function(n){
+      $(n[0]).classList.toggle("active", n[1]);
+      if (n[1]) $(n[0]).setAttribute("aria-current", "page"); else $(n[0]).removeAttribute("aria-current");
+    });
+    document.title = yes ? "Problem Statements - DSA in Java" : "DSA Java Pocket Book";
+  }
+  function goTab(e, yes){
+    e.preventDefault();
+    history.pushState(null, "", yes ? "#statements" : location.pathname + location.search);
+    setStatements(yes);
+    scrollTo(0, 0);
+    spy();
+  }
+  $("navStmt").onclick = function(e){ goTab(e, true); };
+  $("navBook").onclick = function(e){ goTab(e, false); };
+  document.querySelector(".sidestmt").onclick = function(e){ goTab(e, true); if (narrow.matches) body.classList.add("noside"); };
+  addEventListener("popstate", function(){ setStatements(location.hash === "#statements"); });
+  // chapter links must scroll without replacing #statements in the address
+  [].forEach.call(document.querySelectorAll('.side a[href^="#"]:not(.sidestmt), .up'), function(a){
+    a.addEventListener("click", function(e){
+      if (!body.classList.contains("statements")) return;
+      e.preventDefault();
+      $(a.getAttribute("href").slice(1)).scrollIntoView();
+    });
+  });
+  cards.forEach(function(c){
+    c.addEventListener("click", function(e){
+      if (!body.classList.contains("statements") || e.target.closest("button,a,summary")) return;
+      tab("q");
+      show(c);
+    });
+  });
+  setStatements(location.hash === "#statements");
 
   var bar = document.querySelector(".bar");
   if (window.ResizeObserver) new ResizeObserver(function(){
