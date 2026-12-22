@@ -121,6 +121,14 @@
     C.chapters.forEach((ch, ci) => ch.topics.forEach((t) => (t.code || []).forEach((c, i) => out.push({ key: t.id + '.' + i, ch, ci, t, c, i }))));
     return out;
   }
+  const statement = (c) => (window.STATEMENTS || {})[c.file] || '';
+  function problemCards(probs) {
+    return C.chapters.map((ch, ci) => {
+      const items = probs.filter((p) => p.ch === ch);
+      if (!items.length) return '';
+      return `<section class="pgroup"><h2>${ci + 1}. ${esc(ch.title)}</h2><div class="pcards">${items.map((p) => `<a class="pcard" href="#/problems/${p.key}" data-q="${esc((p.c.title + ' ' + p.t.title + ' ' + statement(p.c)).toLowerCase())}"><span class="pnum">Problem ${probs.indexOf(p) + 1}</span><strong>${esc(p.c.title)}</strong><span class="pstmt">${esc(statement(p.c))}</span><span class="ptopic">${esc(p.t.title)}</span></a>`).join('')}</div></section>`;
+    }).join('');
+  }
   function renderProblems(sel) {
     const probs = allProblems();
     const cur = probs.find((p) => p.key === sel) || null;
@@ -131,12 +139,14 @@
     }).join('');
     let right;
     if (!cur) {
-      right = `<h1>Problems &amp; Code</h1><p class="muted">Only the programs, no theory. Pick a problem in the tree on the left to see its code, example output and a detailed explanation.</p>
-        <div class="callout"><strong>${probs.length}</strong> problems across ${C.chapters.filter((ch) => probs.some((p) => p.ch === ch)).length} chapters.</div>`;
+      right = `<h1>Problems &amp; Code</h1><p class="muted">Only the programs, no theory. Pick a card, or a problem in the tree on the left, to see its code, example output and a detailed explanation.</p>
+        <div class="callout"><strong>${probs.length}</strong> problems across ${C.chapters.filter((ch) => probs.some((p) => p.ch === ch)).length} chapters.</div>
+        ${problemCards(probs)}`;
     } else {
       const i = probs.indexOf(cur), prev = probs[i - 1], next = probs[i + 1];
       right = `<div class="pcrumb"><a href="#/problems">Problems</a> &rsaquo; ${esc(cur.ch.title)} &rsaquo; <b>${esc(cur.t.title)}</b></div>
         <h1>${esc(cur.c.title)}</h1>
+        <div class="callout"><strong>Problem statement:</strong> ${esc(statement(cur.c))}</div>
         <p class="muted">From topic: <a href="#/${cur.t.id}">${esc(cur.t.title)}</a> &middot; problem ${i + 1} of ${probs.length}</p>
         ${codeBox(cur.c, false, cur.t)}
         <div class="pager">${prev ? `<a href="#/problems/${prev.key}"><small>&larr; Previous problem</small>${esc(prev.c.title)}</a>` : '<span></span>'}${next ? `<a class="next" href="#/problems/${next.key}"><small>Next problem &rarr;</small>${esc(next.c.title)}</a>` : '<span></span>'}</div>`;
@@ -160,6 +170,8 @@
     if (e.target.id !== 'pFilter') return;
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll('.ptree li').forEach((li) => { li.hidden = !!q && !li.firstChild.dataset.q.includes(q); });
+    document.querySelectorAll('.pcard').forEach((a) => { a.hidden = !!q && !a.dataset.q.includes(q); });
+    document.querySelectorAll('.pgroup').forEach((g) => { g.hidden = !!q && !g.querySelector('.pcard:not([hidden])'); });
     document.querySelectorAll('.ptree-ch').forEach((c) => { if (q) c.classList.add('open'); c.hidden = !!q && ![...c.querySelectorAll('li')].some((li) => !li.hidden); });
   });
 

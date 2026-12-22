@@ -181,4 +181,8 @@ body.pmode .content{margin:var(--top-h) 0 0 0;padding:0;max-width:none}
 .pmain{padding:24px 40px 80px;min-width:0}.pcrumb{font-size:13px;color:var(--muted)}
 @media(max-width:800px){.pwrap{grid-template-columns:1fr}.ptree{position:static;height:auto;max-height:40vh}}
 @media print{.ptree{display:none}.pwrap{display:block}}
+.pgroup h2{margin:28px 0 12px}.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:8px;background:#fff;color:var(--text);text-decoration:none}
+.pcard:hover,.pcard:focus-visible{background:var(--accent-soft);border-color:var(--accent)}.pcard[hidden]{display:none}
+.pcard strong{color:#102a43;line-height:1.35}.pstmt{font-size:14px;line-height:1.5}.pnum,.ptopic{font-size:12px;color:var(--muted)}.ptopic{margin-top:auto;padding-top:6px}
 body.pmode #inSearch,body.pmode #inCount{display:none}
