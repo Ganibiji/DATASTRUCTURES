@@ -143,11 +143,33 @@ body.nocode .card:not(.open) .code{display:none}
 dialog{width:min(1100px,94vw);height:92vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(5,12,30,.6)}
+.vhead button[hidden]{display:none}
 .vhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
 .vhead h3{font-size:14px;min-width:200px}
-#vhook{margin:8px 10px 0}
-#vlinks .lc{margin:6px 10px 0}
+.vtabs{display:flex;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line)}
+.vtabs button{padding:6px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft);font-weight:700;font-size:14px}
+.vtabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.pane[hidden]{display:none}
 #vcode{flex:1;min-height:0;margin:8px 10px 10px;font-size:14px;line-height:1.55}
+#vq{display:block;overflow:auto;padding:12px 18px 18px;font-size:15px;line-height:1.55}
+#vq .lc{margin:0 0 8px}
+.stmt{margin:0 0 12px;font-size:17px;font-weight:600}
+#vq h4{margin:14px 0 6px;font-size:14px;color:var(--blue)}
+#vq dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;padding:10px 14px;border-left:4px solid var(--blue);border-radius:0 8px 8px 0;background:var(--tint)}
+#vq dt{font-weight:700}
+#vq dd{margin:0;font-family:Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+.figs{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--code)}
+.figs figure{margin:0;max-width:100%;overflow-x:auto}
+.figs figcaption{margin-top:4px;font-size:12px;color:var(--soft)}
+svg.dg{display:block;max-width:100%;height:auto;stroke:none;stroke-linecap:round;fill:var(--ink);font:600 14px Consolas,ui-monospace,monospace;text-anchor:middle}
+.dg .cell{fill:var(--page);stroke:var(--blue);stroke-width:2}
+.dg .hot{fill:color-mix(in srgb,#ffa116 45%,var(--page));stroke:#d98e04;stroke-width:2}
+.dg .wall{fill:var(--soft);stroke:var(--soft)}
+.dg .edge{fill:none;stroke:var(--soft);stroke-width:2}
+.dg .sm{fill:var(--soft);font-size:11px;font-weight:400}
+.hint{margin-top:14px}
+.hint summary{color:var(--blue);font-weight:700}
 
 /* Look: Flashcards */
 body[data-look=flash] .grid{align-items:stretch}
@@ -302,9 +324,18 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     <button type="button" class="tool" id="vcopy">Copy</button>
     <button type="button" class="tool" id="vclose" title="Close (Esc)" aria-label="Close">&#10005;</button>
   </div>
-  <p class="hook" id="vhook"></p>
-  <div id="vlinks"></div>
-  <pre class="ln" id="vcode"></pre>
+  <div class="vtabs" role="tablist">
+    <button type="button" role="tab" id="tab-q" data-tab="q" aria-controls="vq">Question</button>
+    <button type="button" role="tab" id="tab-code" data-tab="code" aria-controls="vcodepane">Code</button>
+  </div>
+  <div id="vq" class="pane" role="tabpanel" aria-labelledby="tab-q">
+    <div id="vlinks"></div>
+    <div id="vqbody"></div>
+    <details class="hint"><summary>Show hint</summary><p class="hook" id="vhook"></p></details>
+  </div>
+  <div id="vcodepane" class="pane" role="tabpanel" aria-labelledby="tab-code">
+    <pre class="ln" id="vcode"></pre>
+  </div>
 </dialog>
 
 <script>
@@ -387,15 +418,15 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     });
     var copy = c.querySelector(".copy");
     copy.addEventListener("click", function(){
-      copyText(c.querySelector("template").content.textContent, function(){
+      copyText(c.querySelector("template.src").content.textContent, function(){
         var icon = copy.querySelector("use");
         icon.setAttribute("href", "#i-check");
         setTimeout(function(){ icon.setAttribute("href", "#i-copy"); }, 1200);
       });
     });
-    c.querySelector(".view").addEventListener("click", function(){ show(c); });
+    c.querySelector(".view").addEventListener("click", function(){ tab("q"); show(c); });
     var expand = c.querySelector(".expand");
-    if (expand) expand.addEventListener("click", function(){ show(c); });
+    if (expand) expand.addEventListener("click", function(){ tab("code"); show(c); });
   });
 
   /* full code viewer */
@@ -409,11 +440,22 @@ body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
     $("vlinks").textContent = "";
     if (links) $("vlinks").appendChild(links.cloneNode(true));
     vcode.textContent = "";
-    vcode.appendChild(card.querySelector("template").content.cloneNode(true));
+    vcode.appendChild(card.querySelector("template.src").content.cloneNode(true));
+    $("vqbody").textContent = "";
+    $("vqbody").appendChild(card.querySelector("template.q").content.cloneNode(true));
+    document.querySelector(".hint").open = false;
     $("vcopy").textContent = "Copy";
     if (!viewer.open) viewer.showModal();
-    vcode.scrollTop = vcode.scrollLeft = 0;
+    vcode.scrollTop = vcode.scrollLeft = $("vq").scrollTop = 0;
   }
+  var tabs = [].slice.call(document.querySelectorAll(".vtabs button"));
+  function tab(name){
+    tabs.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab === name); });
+    $("vq").hidden = name !== "q";
+    $("vcodepane").hidden = name !== "code";
+    $("vsmall").hidden = $("vbig").hidden = $("vcopy").hidden = name !== "code";
+  }
+  tabs.forEach(function(b){ b.addEventListener("click", function(){ tab(b.dataset.tab); }); });
   function step(by){
     var list = cards.filter(function(c){ return !c.classList.contains("hidden"); });
     if (list.length) show(list[(list.indexOf(current) + by + list.length) % list.length]);

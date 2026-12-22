@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 from java_format import beautify
 from java_split import TOKEN, split_main
 from leetcode import links
+from questions import question
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -297,6 +298,8 @@ def build():
         notes[key] = rest
 
     course = json.loads((ROOT / "data" / "course-content.json").read_text(encoding="utf-8"))
+    js = (ROOT / "data" / "problem-statements.js").read_text(encoding="utf-8")
+    statements = json.loads(js[js.index("{", js.index("STATEMENTS")):js.rindex("}") + 1])
     chapters, toc, seen, n = [], [], set(), 0
     for ch in course["chapters"]:
         num = int(ch["id"][2:])
@@ -319,18 +322,19 @@ def build():
                 cards.append(
                     '<article class="card" id="{id}" data-key="{key}"><header><span class="no">{n}</span>'
                     '<h3>{title}<small>{name}.java</small></h3>'
-                    '<button class="ib view" type="button" title="View full code" aria-label="View full code">{eye}</button>'
+                    '<button class="ib view" type="button" title="View question and code" aria-label="View question and code">{eye}</button>'
                     '<button class="ib mark" type="button" title="Bookmark" aria-label="Bookmark" aria-pressed="false">{mark}</button>'
                     '<button class="got" type="button" aria-pressed="false">{check}Got it</button></header>{lc}'
                     '<div class="secret"><p class="hook">{bulb}<span>{hook}</span></p><p class="keyline"><code>{line}</code></p>{warn}'
                     '<p class="big"><span>Time <b>{time}</b></span><span>Space <b>{space}</b></span></p>'
                     '<div class="code"><button class="ib copy" type="button" title="Copy file" aria-label="Copy file">{copy}</button>'
-                    '{body}<template>{full}</template></div></div>'
+                    '{body}<template class="src">{full}</template><template class="q">{question}</template></div></div>'
                     '<button class="reveal" type="button">Show answer</button></article>'.format(
                         id="p%d" % n, key=key, n=n, title=html.escape(topic["title"]), name=key.split("/")[1],
                         lc=links(key), eye=icon("eye"), mark=icon("mark"), check=icon("check"), bulb=icon("bulb"),
                         copy=icon("copy"), hook=html.escape(remember), line=html.escape(keyline), warn=warn,
-                        time=html.escape(time), space=html.escape(space), body=body, full=numbered(full)))
+                        time=html.escape(time), space=html.escape(space), body=body, full=numbered(full),
+                        question=question(key, statements[ex["file"]])))
         if not cards:
             continue
         extra = ""
