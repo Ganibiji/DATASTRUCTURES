@@ -110,6 +110,7 @@
     }).join('');
     return `<h1>Overview</h1><p class="muted">${esc(C.subtitle || '')}</p>
     <div class="callout"><strong>${p.d} of ${p.n}</strong> topics complete (${p.pct}%). Click any topic card to open it.</div>
+    <div class="callout">&#128216; <a href="pocket-book.html"><strong>Open the Pocket Book</strong></a> - every program on one page with a memory line, code and LeetCode links.</div>
     <div class="ovgrid">${cards}</div>
     ${C.intro ? '<h2>About these notes</h2>' + paras(C.intro) : ''}`;
   }

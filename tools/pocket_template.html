@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Java Pocket Book</title>
+<style>
+:root{
+  --bg:#f5f8ff;--page:#fff;--ink:#0f1b3d;--soft:#5b6785;--line:#dde5f5;--blue:#1262d6;--tint:#eaf1ff;
+  --code:#f8faff;--warn:#9a3f06;--kw:#b0176f;--str:#1d7a3a;--num:#c25e00;--top:60px;--side:262px;--a:#1262d6;
+}
+body[data-mode=dark]{
+  --bg:#0a0f1c;--page:#121a2b;--ink:#e6ecfa;--soft:#8e9ab8;--line:#25304a;--blue:#4f93ff;--tint:#19253f;
+  --code:#0c1220;--warn:#ffb066;--kw:#ff7ab2;--str:#8fdc9b;--num:#ffb86c;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 8px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,"Segoe UI",sans-serif}
+a{color:var(--blue);text-decoration:none}
+button,select,input{font:inherit;color:var(--ink)}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:var(--top);padding:8px 14px;background:var(--page);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;margin-right:12px;color:var(--ink);font-size:18px;font-weight:800;white-space:nowrap}
+.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--blue);color:#fff}
+.search{flex:1;display:flex;align-items:center;gap:8px;min-width:200px;max-width:620px;margin-right:auto;padding:0 11px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--soft)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:0}
+.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--tint)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:11px;background:var(--page)}
+.tool{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--page);font-weight:600;white-space:nowrap}
+.tool:hover{border-color:var(--blue);color:var(--blue)}
+.tool[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.theme{display:flex;height:36px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px}
+.theme button{display:grid;place-items:center;width:30px;border:0;border-radius:6px;background:none;color:var(--soft)}
+.theme button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+
+.mainnav{display:flex;gap:4px;max-width:100%;overflow-x:auto;margin-right:auto}
+.mainnav a{padding:7px 11px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.mainnav a:hover{background:var(--tint)}.mainnav a.active{background:var(--blue);color:#fff}
+.break{flex-basis:100%;height:0}
+
+/* sidebar */
+.side{position:fixed;z-index:15;top:var(--top);bottom:0;left:0;width:var(--side);overflow:auto;padding:12px 10px;background:var(--page);border-right:1px solid var(--line);scrollbar-width:thin}
+.sidehead{display:flex;align-items:center;gap:8px;padding:0 4px 8px;font-weight:700}
+.sidehead a{display:flex;align-items:center;gap:8px;margin-right:auto;color:var(--ink)}
+.sidehead button{display:grid;place-items:center;border:0;background:none;color:var(--blue)}
+.side ol{list-style:none;margin:0;padding:0}
+.side li a{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:9px;color:var(--ink)}
+.side li a:hover{background:var(--tint)}
+.side li a.on{background:var(--blue);color:#fff}
+.side .idx{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--a) 18%,var(--page));color:var(--a);font-weight:700;font-size:11px}
+.side .name{flex:1;line-height:1.25}
+.side .count{min-width:28px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;background:var(--page);color:var(--ink);text-align:center;font-weight:600;font-size:11px}
+body[data-mode=dark] .side .idx{color:color-mix(in srgb,var(--a) 50%,#fff)}
+main{margin-left:var(--side);padding:0 14px 40px}
+body.noside .side{display:none}
+body.noside main{margin-left:0}
+
+/* hero */
+.hero{position:relative;margin:0 -14px 4px;padding:16px 26px 6px;overflow:hidden;background:linear-gradient(180deg,var(--tint),transparent)}
+.hero .art{position:absolute;right:24px;top:6px;width:330px;height:118px;stroke:none;fill:initial}
+.hero h1{display:flex;align-items:center;gap:14px;margin:0;font-size:30px;line-height:1.2}
+.hero h1 .logo{width:42px;height:42px}
+.hero h1 .logo svg{width:24px;height:24px}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p{max-width:calc(100% - 350px);margin:4px 0 0 56px;font-size:14px}
+.chip{display:inline-block;padding:0 9px;border-radius:6px;font-weight:700;font-size:12px}
+.chip.blue{background:var(--blue);color:#fff}
+.chip.green{border:1px solid #9ed5ae;background:color-mix(in srgb,#22a04a 12%,var(--page));color:var(--str)}
+.title{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:17px}
+.title svg{width:21px;height:21px;color:var(--blue)}
+
+/* pattern tiles */
+.patterns{display:grid;grid-template-columns:repeat(20,1fr);gap:10px}
+.pat{grid-column:span 4;min-width:0;padding:8px;border:1px solid color-mix(in srgb,var(--a) 28%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--a) 5%,var(--page))}
+.pat:nth-child(n+6){grid-column:span 5}
+.pathead{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.pathead .tile{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--a) 16%,var(--page));color:var(--a)}
+.pathead .tile svg{width:22px;height:22px}
+.pat h4{margin:0;font-size:14px}
+.pat p{margin:0;font-size:11.5px;color:var(--soft)}
+.pat pre{white-space:pre-wrap;font-size:11.5px}
+
+/* code */
+pre{margin:0;padding:7px 9px;overflow:auto;border-radius:8px;background:var(--code);font:11.5px/1.45 Consolas,ui-monospace,monospace;tab-size:4;scrollbar-width:thin}
+code{font-family:Consolas,ui-monospace,monospace}
+pre i{font-style:normal}pre .k{color:var(--kw)}pre .s{color:var(--str)}pre .c{color:var(--soft)}pre .n{color:var(--num)}
+pre.ln{counter-reset:ln}
+pre.ln span::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.2em;margin-right:1.1em;text-align:right;color:var(--soft);opacity:.65;user-select:none}
+
+/* chapters and cards */
+h2{display:flex;align-items:center;gap:10px;margin:20px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+h2::after{content:"";position:absolute;left:0;bottom:-2px;width:44px;height:3px;border-radius:3px;background:var(--a)}
+h2 svg{width:22px;height:22px;color:var(--a)}
+.shared{margin-bottom:10px;padding:5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--page)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
+.card{min-width:0;padding:9px;border:1px solid var(--line);border-radius:13px;background:var(--page);box-shadow:0 4px 14px -10px rgba(16,40,100,.35);transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:var(--a);box-shadow:0 12px 26px -16px var(--a)}
+.card header{display:flex;align-items:center;gap:6px}
+.no{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px;background:var(--a);color:#fff;font-weight:800}
+h3{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.25}
+h3 small{display:block;color:var(--soft);font-weight:400;font-size:11.5px;overflow-wrap:anywhere}
+.ib{display:grid;place-items:center;flex:none;width:28px;height:28px;border:0;border-radius:7px;background:none;color:var(--blue)}
+.ib:hover{background:var(--tint)}
+.mark[aria-pressed=true] svg{fill:currentColor}
+.got{display:inline-flex;align-items:center;gap:4px;flex:none;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--soft);font-weight:700;font-size:11.5px;white-space:nowrap}
+.got svg{width:14px;height:14px;stroke-width:3}
+.got:hover{border-color:#4bb46b}
+.got[aria-pressed=true]{border-color:#9ed5ae;background:color-mix(in srgb,#22a04a 14%,var(--page));color:var(--str)}
+.card.done .no{background:#1f9d50}
+.lc{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.lc a{padding:0 8px;border:1px solid #e09a12;border-radius:999px;background:color-mix(in srgb,#ffa116 14%,var(--page));color:var(--ink);font:600 11px/1.6 system-ui,"Segoe UI",sans-serif}
+.lc a:hover{background:#ffa116;color:#000}
+.hook{display:flex;gap:8px;align-items:flex-start;margin:7px 0 6px;padding:6px 8px;border-radius:8px;background:var(--tint);font-weight:500}
+.hook svg{color:#e3a008}
+.keyline{margin:0 0 4px;padding:0 2px;font-size:12px}
+.keyline code{color:var(--blue);font-weight:700}
+.warn{margin:0 0 6px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,#f59e0b 15%,var(--page));color:var(--warn);font-size:12px}
+.big{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px;font-size:11px;color:var(--soft)}
+.big span{padding:0 8px;border:1px solid var(--line);border-radius:999px}
+.big b{color:var(--ink)}
+.code{position:relative}
+.card pre{max-height:200px;border:1px solid var(--line)}
+body.tall .card pre{max-height:none}
+.copy{position:absolute;z-index:1;right:12px;top:5px;background:var(--code)}
+.mainbar{display:flex;align-items:flex-start;gap:4px;margin-top:6px;padding:0 3px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--tint)}
+.mainbar details{flex:1;min-width:0}
+.mainbar summary{padding:5px 9px;font-weight:600}
+.mainbar summary::marker{color:var(--blue)}
+.mainbar pre{margin:0 0 4px 4px}
+.reveal{display:none;width:100%;margin-top:9px;padding:6px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:700}
+body.recall .card:not(.open) .secret{display:none}
+body.recall .card:not(.open) .reveal{display:block}
+body.nocode .card:not(.open) .code{display:none}
+#none{padding:30px;text-align:center;color:var(--soft)}
+.up{position:fixed;z-index:10;right:18px;bottom:18px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 8px 20px -8px var(--blue)}
+
+/* full code viewer */
+dialog{width:min(1100px,94vw);height:92vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(5,12,30,.6)}
+.vhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.vhead h3{font-size:14px;min-width:200px}
+#vhook{margin:8px 10px 0}
+#vlinks .lc{margin:6px 10px 0}
+#vcode{flex:1;min-height:0;margin:8px 10px 10px;font-size:14px;line-height:1.55}
+
+/* Look: Flashcards */
+body[data-look=flash] .grid{align-items:stretch}
+body[data-look=flash] .card{display:flex;flex-direction:column;min-height:230px}
+body[data-look=flash] .secret{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+body[data-look=flash] .hook{justify-content:center;background:none;font-size:18px;line-height:1.4}
+body[data-look=flash] .hook svg,body[data-look=flash] .code{display:none}
+body[data-look=flash] .big{justify-content:center}
+body[data-look=flash] .card:not(.open) :is(.keyline,.warn,.big){visibility:hidden}
+body[data-look=flash] .reveal{display:block}
+body[data-look=flash].recall .card:not(.open) .secret{display:flex}
+body[data-look=flash].recall .card:not(.open) .hook{visibility:hidden}
+
+/* Look: List */
+body[data-look=list] .grid{grid-template-columns:1fr;gap:5px}
+body[data-look=list] .card{display:grid;grid-template-columns:minmax(290px,370px) 1fr;column-gap:10px;align-items:center;padding:5px 9px;border-left:4px solid var(--a)}
+body[data-look=list] .card header{grid-column:1}
+body[data-look=list] .card .lc{grid-column:1;margin:3px 0 0 38px}
+body[data-look=list] .secret{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;align-items:center}
+body[data-look=list] .hook{margin:0;padding:0;background:none}
+body[data-look=list] .keyline,body[data-look=list] .big{margin:0}
+body[data-look=list] :is(.code,.warn){display:none}
+body[data-look=list].recall .card:not(.open) .secret{display:none}
+body[data-look=list] .reveal{grid-column:2;grid-row:1;margin:0;padding:3px}
+
+@media (max-width:1400px){
+  .hero .art{display:none}.hero p{max-width:none}
+  .patterns{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .pat,.pat:nth-child(n+6){grid-column:auto}
+}
+@media (max-width:1000px){
+  .side{box-shadow:10px 0 30px rgba(0,0,0,.25)}
+  main{margin-left:0}
+  .brand span:last-child,kbd,.break{display:none}
+  body[data-look=list] .card,body[data-look=list] .secret{grid-template-columns:1fr}
+  body[data-look=list] .secret,body[data-look=list] .reveal{grid-column:1;grid-row:auto}
+}
+@media (max-width:600px){
+  :root{--top:0px}
+  .bar{position:static}
+  .side{top:0}
+  .hero p{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+@media print{
+  @page{size:A5;margin:9mm}
+  body,body[data-mode=dark]{--bg:#fff;--page:#fff;--ink:#000;--soft:#444;--line:#bbb;--tint:#f2f2f2;--code:#f7f7f7;--kw:#8a0f55;--str:#145a2a;--num:#8a4200;font-size:11px}
+  .bar,.mainnav,.side,.art,.up,dialog,.ib,.got,.lc,.reveal,.mainbar{display:none!important}
+  main{margin:0;padding:0}
+  .hero{margin:0;padding:0;background:none}.hero p{margin:4px 0;max-width:none}
+  .patterns{display:block}.pat{margin-bottom:5px;break-inside:avoid}
+  .grid{display:block}.card{margin-bottom:6px;box-shadow:none}
+  .card pre{max-height:none}pre{white-space:pre-wrap;font-size:9px}
+  .card header,.hook{break-after:avoid}
+  .chapter{break-before:page}
+  body .card .secret{display:block!important}
+}
+</style>
+</head>
+<body data-look="studio" data-mode="light">
+<svg style="display:none">
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-2h6z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-nodes" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.500L6 17M13 7.5L18 17M8 19h8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+</svg>
+
+<header class="bar">
+  <button type="button" class="tool" id="menu" title="Show or hide chapters" aria-label="Show or hide chapters"><svg><use href="#i-menu"/></svg></button>
+  <a class="brand" href="index.html"><span class="logo"><svg><use href="#i-code"/></svg></span><span>DSA Java Pocket Book</span></a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="index.html#/">Overview</a>
+    <a href="index.html#/problems">Problems &amp; Code</a>
+    <a href="index.html#/cheatsheet">Cheat Sheet</a>
+    <a href="pocket-book.html" class="active" aria-current="page">Pocket Book</a>
+  </nav>
+  <span class="break"></span>
+  <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search topics, programs, LeetCode number... (e.g. cycle, BST, 41)" aria-label="Search programs"><kbd>/</kbd></label>
+  <div class="theme" role="group" aria-label="Colour theme">
+    <button type="button" data-mode="light" title="Light" aria-label="Light theme"><svg><use href="#i-sun"/></svg></button>
+    <button type="button" data-mode="dark" title="Dark" aria-label="Dark theme"><svg><use href="#i-moon"/></svg></button>
+  </div>
+  <select class="tool" id="look" aria-label="Card template" title="Card template">
+    <option value="studio">Look: Studio</option>
+    <option value="flash">Look: Flashcards</option>
+    <option value="list">Look: List</option>
+  </select>
+  <button type="button" class="tool" id="recall" aria-pressed="false"><svg><use href="#i-book"/></svg>Recall mode</button>
+  <button type="button" class="tool" id="nocode" aria-pressed="false">Hints only</button>
+  <button type="button" class="tool" id="tall" aria-pressed="false"><svg><use href="#i-code"/></svg>Full code</button>
+  <button type="button" class="tool" onclick="print()"><svg><use href="#i-print"/></svg>Print</button>
+  <button type="button" class="tool" id="saved" aria-pressed="false" title="Show only bookmarked programs"><svg><use href="#i-mark"/></svg><span id="savedN">0</span></button>
+  <button type="button" class="tool" id="todo" aria-pressed="false" title="Remembered. Click to hide the ones you know"><svg><use href="#i-check"/></svg><span id="score"></span></button>
+</header>
+
+<nav class="side" aria-label="Chapters">
+  <div class="sidehead"><a href="#top"><svg><use href="#i-chart"/></svg>Top &amp; Patterns</a><button type="button" id="closeSide" aria-label="Hide chapters"><svg><use href="#i-close"/></svg></button></div>
+  <ol>@@TOC@@</ol>
+</nav>
+
+<main id="top">
+  <div class="cover">
+    <div class="hero">
+      <svg class="art" viewBox="0 0 330 118" aria-hidden="true">
+        <path fill="#1262d6" opacity=".12" d="M0 100c50-40 90-10 130-30s70-40 120-10 50 20 80 10v48H0z"/>
+        <rect x="20" y="82" width="108" height="22" rx="5" fill="#f59e0b"/><rect x="28" y="60" width="104" height="22" rx="5" fill="#1262d6"/>
+        <g fill="#fff" font-family="Segoe UI,sans-serif" font-weight="800" font-size="14" text-anchor="middle"><text x="76" y="98">Java</text><text x="80" y="76">DSA</text></g>
+        <path fill="#fff" stroke="#1262d6" stroke-width="3" d="M58 40h34v10a10 10 0 0 1-10 10H68a10 10 0 0 1-10-10z"/>
+        <path fill="none" stroke="#1262d6" stroke-width="3" d="M92 44c10-2 10 10 0 10M68 32c-5-6 5-8 0-14M80 32c-5-6 5-8 0-14"/>
+        <rect x="142" y="26" width="108" height="72" rx="7" fill="#1262d6" stroke="#0b3d8c" stroke-width="3"/>
+        <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M180 48l-14 14 14 14M212 48l14 14-14 14M202 44l-12 36"/>
+        <path fill="#0b3d8c" d="M128 100h136l-8 10H136z"/>
+        <path fill="#22a04a" d="M292 76c-22-4-28-24-26-32 14 2 28 14 26 32zM292 76c2-28 14-40 26-42 2 20-8 38-26 42zM292 76c-12-20-6-44 2-52 10 12 12 36-2 52z"/>
+        <path fill="#fff" stroke="#9fb4dd" stroke-width="2" d="M274 76h36l-5 32h-26z"/>
+      </svg>
+      <h1><span class="logo"><svg><use href="#i-book"/></svg></span><span>DSA Java <em>Pocket Book</em></span></h1>
+      <p>@@COUNT@@ programs. Read the memory line, then the key line, then the code (scroll inside a box, or press <b>Full code</b>).</p>
+      <p><span class="chip blue">Recall mode</span> hides the answer: say it aloud, then tap to check. Tick <span class="chip green">&#10003; Got it</span> when you can write it from memory.</p>
+    </div>
+    <h3 class="title"><svg><use href="#i-stack"/></svg>9 Patterns that solve most of them</h3>
+    <div class="patterns">@@PATTERNS@@</div>
+  </div>
+  @@CHAPTERS@@
+  <p id="none" class="hidden">Nothing matches. Clear the search or switch off the filter buttons.</p>
+</main>
+<a class="up" href="#top" title="Back to top" aria-label="Back to top">&#8593;</a>
+
+<dialog id="viewer">
+  <div class="vhead">
+    <h3 id="vtitle"></h3>
+    <button type="button" class="tool" id="vprev" title="Previous (Left arrow)">&#8249; Prev</button>
+    <button type="button" class="tool" id="vnext" title="Next (Right arrow)">Next &#8250;</button>
+    <button type="button" class="tool" id="vsmall" title="Smaller text">A&minus;</button>
+    <button type="button" class="tool" id="vbig" title="Bigger text">A+</button>
+    <button type="button" class="tool" id="vcopy">Copy</button>
+    <button type="button" class="tool" id="vclose" title="Close (Esc)" aria-label="Close">&#10005;</button>
+  </div>
+  <p class="hook" id="vhook"></p>
+  <div id="vlinks"></div>
+  <pre class="ln" id="vcode"></pre>
+</dialog>
+
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll(".card"));
+  var body = document.body;
+  function $(id){ return document.getElementById(id); }
+  function load(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function save(key, value){ try { localStorage.setItem(key, value); } catch (e) {} }
+  function loadSet(key){ try { return JSON.parse(load(key)) || {}; } catch (e) { return {}; } }
+  var got = loadSet("dsa-pocket-got"), marks = loadSet("dsa-pocket-saved");
+
+  function copyText(text, done){
+    function old(){
+      var t = document.createElement("textarea");
+      t.value = text;
+      (viewer.open ? viewer : body).appendChild(t);
+      t.select();
+      if (document.execCommand("copy")) done();
+      t.remove();
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, old); else old();
+  }
+
+  /* search + filters */
+  var text = cards.map(function(c){
+    return [c.querySelector("h3"), c.querySelector(".hook"), c.querySelector(".lc"), c.closest(".chapter").querySelector("h2")]
+      .map(function(e){ return e ? e.textContent : ""; }).join(" ").toLowerCase();
+  });
+  function on(id){ return $(id).getAttribute("aria-pressed") === "true"; }
+  function filter(){
+    var q = $("q").value.trim().toLowerCase(), savedOnly = on("saved"), todo = on("todo"), any = false;
+    cards.forEach(function(c, i){
+      var k = c.dataset.key;
+      var hit = (!q || text[i].indexOf(q) > -1) && (!savedOnly || marks[k]) && (!todo || !got[k]);
+      c.classList.toggle("hidden", !hit);
+      any = any || hit;
+    });
+    [].forEach.call(document.querySelectorAll(".chapter"), function(s){
+      s.classList.toggle("hidden", !s.querySelector(".card:not(.hidden)"));
+    });
+    document.querySelector(".cover").classList.toggle("hidden", !!q || savedOnly || todo);
+    $("none").classList.toggle("hidden", any);
+  }
+  function counts(){
+    $("score").textContent = cards.filter(function(c){ return got[c.dataset.key]; }).length + " / " + cards.length;
+    $("savedN").textContent = cards.filter(function(c){ return marks[c.dataset.key]; }).length;
+  }
+  $("q").addEventListener("input", filter);
+  ["saved", "todo"].forEach(function(id){
+    $(id).addEventListener("click", function(){
+      $(id).setAttribute("aria-pressed", !on(id));
+      filter();
+      scrollTo(0, 0);
+    });
+  });
+
+  /* per card buttons */
+  cards.forEach(function(c){
+    var key = c.dataset.key;
+    function toggle(selector, store, storeKey){
+      var b = c.querySelector(selector);
+      function paint(){
+        b.setAttribute("aria-pressed", !!store[key]);
+        if (selector === ".got") c.classList.toggle("done", !!store[key]);
+      }
+      b.addEventListener("click", function(){
+        if (store[key]) delete store[key]; else store[key] = true;
+        save(storeKey, JSON.stringify(store));
+        paint();
+        counts();
+      });
+      paint();
+    }
+    toggle(".got", got, "dsa-pocket-got");
+    toggle(".mark", marks, "dsa-pocket-saved");
+    var flip = c.querySelector(".reveal");
+    flip.addEventListener("click", function(){
+      flip.textContent = c.classList.toggle("open") ? "Hide answer" : "Show answer";
+    });
+    var copy = c.querySelector(".copy");
+    copy.addEventListener("click", function(){
+      copyText(c.querySelector("template").content.textContent, function(){
+        var icon = copy.querySelector("use");
+        icon.setAttribute("href", "#i-check");
+        setTimeout(function(){ icon.setAttribute("href", "#i-copy"); }, 1200);
+      });
+    });
+    c.querySelector(".view").addEventListener("click", function(){ show(c); });
+    var expand = c.querySelector(".expand");
+    if (expand) expand.addEventListener("click", function(){ show(c); });
+  });
+
+  /* full code viewer */
+  var viewer = $("viewer"), vcode = $("vcode"), current, size = 14;
+  function show(card){
+    current = card;
+    var h = card.querySelector("h3");
+    $("vtitle").textContent = card.querySelector(".no").textContent + ". " + h.firstChild.textContent + " - " + h.querySelector("small").textContent;
+    $("vhook").textContent = card.querySelector(".hook").textContent;
+    var links = card.querySelector(".lc");
+    $("vlinks").textContent = "";
+    if (links) $("vlinks").appendChild(links.cloneNode(true));
+    vcode.textContent = "";
+    vcode.appendChild(card.querySelector("template").content.cloneNode(true));
+    $("vcopy").textContent = "Copy";
+    if (!viewer.open) viewer.showModal();
+    vcode.scrollTop = vcode.scrollLeft = 0;
+  }
+  function step(by){
+    var list = cards.filter(function(c){ return !c.classList.contains("hidden"); });
+    if (list.length) show(list[(list.indexOf(current) + by + list.length) % list.length]);
+  }
+  function zoom(by){ size = Math.min(24, Math.max(10, size + by)); vcode.style.fontSize = size + "px"; }
+  $("vprev").onclick = function(){ step(-1); };
+  $("vnext").onclick = function(){ step(1); };
+  $("vsmall").onclick = function(){ zoom(-1); };
+  $("vbig").onclick = function(){ zoom(1); };
+  $("vclose").onclick = function(){ viewer.close(); };
+  $("vcopy").onclick = function(){ copyText(vcode.textContent, function(){ $("vcopy").textContent = "Copied"; }); };
+  viewer.addEventListener("click", function(e){ if (e.target === viewer) viewer.close(); });
+  document.addEventListener("keydown", function(e){
+    if (viewer.open) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    } else if (e.key === "/" && document.activeElement !== $("q")) {
+      e.preventDefault();
+      $("q").focus();
+    }
+  });
+
+  /* view modes, theme, look */
+  function closeAll(){
+    cards.forEach(function(c){
+      c.classList.remove("open");
+      c.querySelector(".reveal").textContent = "Show answer";
+    });
+  }
+  ["recall", "nocode", "tall"].forEach(function(id){
+    $(id).addEventListener("click", function(){
+      $(id).setAttribute("aria-pressed", body.classList.toggle(id));
+      closeAll();
+    });
+  });
+  var modeButtons = [].slice.call(document.querySelectorAll(".theme button"));
+  function setMode(mode){
+    body.dataset.mode = mode;
+    modeButtons.forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.mode === mode); });
+  }
+  modeButtons.forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.dataset.mode); save("dsa-pocket-mode", b.dataset.mode); });
+  });
+  var savedLook = load("dsa-pocket-look");
+  setMode(load("dsa-pocket-mode") || (savedLook === "midnight" ? "dark" : "light"));
+  var look = $("look");
+  function setLook(name){
+    look.value = name;
+    if (!look.value) look.value = "studio";
+    body.dataset.look = look.value;
+    closeAll();
+  }
+  look.addEventListener("change", function(){ setLook(look.value); save("dsa-pocket-look", look.value); });
+  setLook(savedLook || "studio");
+
+  /* sidebar: show/hide, and highlight the chapter on screen */
+  var narrow = matchMedia("(max-width:1000px)");
+  if (narrow.matches) body.classList.add("noside");
+  $("menu").onclick = function(){ body.classList.toggle("noside"); };
+  $("closeSide").onclick = function(){ body.classList.add("noside"); };
+  var tocLinks = [].slice.call(document.querySelectorAll(".side li a"));
+  tocLinks.forEach(function(a){
+    a.addEventListener("click", function(){ if (narrow.matches) body.classList.add("noside"); });
+  });
+  function spy(){
+    var currentId = "";
+    [].forEach.call(document.querySelectorAll(".chapter:not(.hidden)"), function(s){
+      if (s.getBoundingClientRect().top < 160) currentId = s.id;
+    });
+    tocLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#" + currentId); });
+  }
+  addEventListener("scroll", spy, {passive: true});
+
+  var bar = document.querySelector(".bar");
+  if (window.ResizeObserver) new ResizeObserver(function(){
+    document.documentElement.style.setProperty("--top", (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0) + "px");
+  }).observe(bar);
+  counts();
+  spy();
+})();
+</script>
+</body>
+</html>
